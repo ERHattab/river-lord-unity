@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Building_camp
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
   buildingId: camp
-  displayNameTr: "Ate\u015F & Bal\u0131k\xE7\u0131 Kamp\u0131"
-  descriptionTr: "Kurtar\u0131lan k\xF6yl\xFCleri besler ve g\xFCnl\xFCk erzak \xFCretir."
+  displayNameTr: "Nehir Bal\u0131khanesi & \u0130skele"
+  descriptionTr: "\u0130skeleden erzak ve bal\u0131k geliri sa\u011Flar; r\u0131ht\u0131m hayat\u0131 k\xF6y\xFC besler."
   icon: {fileID: 0}
   producedResource: 3
   baseProductionPerMin: 18

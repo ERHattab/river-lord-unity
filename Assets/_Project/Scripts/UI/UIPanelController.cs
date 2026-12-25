@@ -1,9 +1,15 @@
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
+using RiverLord.Art;
 using RiverLord.Buildings;
+using RiverLord.Combat;
 using RiverLord.Core;
+using RiverLord.Cutscenes;
 using RiverLord.Economy;
+using RiverLord.Heroes;
+using RiverLord.Presentation;
+using RiverLord.Research;
 
 namespace RiverLord.UI
 {
@@ -48,7 +54,15 @@ namespace RiverLord.UI
         [SerializeField] private Image bossPortrait;
 
         private string _selectedBuildingId = "well";
+        private string _selectedHeroId = "lord";
         private float _toastClearTimer;
+        private GameObject _heroCardRoot;
+        private Text _heroCardText;
+        private GameObject _questPillRoot;
+        private Text _questPillText;
+        private GameObject _researchRoot;
+        private Text _researchText;
+        private bool _chromeReady;
 
         public void BindWidgets(
             Text gold, Text wood, Text stone, Text diamond, Text power,
@@ -96,24 +110,25 @@ namespace RiverLord.UI
 
         private void ApplyHudIcons()
         {
-            ApplyIcon(goldIcon, "RiverLordArt/icon_gold");
-            ApplyIcon(waterIcon, "RiverLordArt/icon_water");
-            ApplyIcon(diamondIcon, "RiverLordArt/icon_diamond");
-            ApplyIcon(powerIcon, "RiverLordArt/icon_power");
-            ApplyIcon(forgeIcon, "RiverLordArt/icon_forge");
-            ApplyIcon(speedUpIcon, "RiverLordArt/icon_speedup");
-            ApplyIcon(summonIcon, "RiverLordArt/icon_summon");
-            ApplyIcon(riverPassIcon, "RiverLordArt/icon_river_pass");
-            ApplyIcon(bannerIcon, "RiverLordArt/icon_banner");
-            ApplyIcon(bossPortrait, "RiverLordArt/boss");
+            ApplyIcon(goldIcon, "gold");
+            ApplyIcon(waterIcon, "water");
+            ApplyIcon(diamondIcon, "diamond");
+            ApplyIcon(powerIcon, "power");
+            ApplyIcon(forgeIcon, "forge");
+            ApplyIcon(speedUpIcon, "speedup");
+            ApplyIcon(summonIcon, "summon");
+            ApplyIcon(riverPassIcon, "river_pass");
+            ApplyIcon(bannerIcon, "banner");
+            ApplyIcon(bossPortrait, "boss");
         }
 
-        private static void ApplyIcon(Image target, string resourcePath)
+        private static void ApplyIcon(Image target, string iconId)
         {
             if (target == null) return;
             if (target.sprite == null)
             {
-                target.sprite = Resources.Load<Sprite>(resourcePath);
+                target.sprite = AssetOverrideRegistry.LoadIcon(iconId)
+                    ?? Resources.Load<Sprite>("RiverLordArt/" + (iconId == "boss" ? "boss" : "icon_" + iconId));
             }
             if (target.sprite != null)
             {
@@ -148,6 +163,8 @@ namespace RiverLord.UI
             RefreshAllHud();
             if (upgradeCardRoot != null) upgradeCardRoot.SetActive(false);
             if (speedUpDrawerRoot != null) speedUpDrawerRoot.SetActive(false);
+            EnsureStudioChrome();
+            WireHudButtons();
         }
 
         private void Update()
@@ -170,7 +187,8 @@ namespace RiverLord.UI
             if (woodText != null) woodText.text = $"Odun: {ResourceManager.FormatCompact(res.Get(ResourceType.Wood))}";
             if (stoneText != null) stoneText.text = $"Taş: {ResourceManager.FormatCompact(res.Get(ResourceType.Stone))}";
             if (diamondText != null) diamondText.text = $"Elmas: {ResourceManager.FormatCompact(res.Get(ResourceType.Diamonds))}";
-            if (squadPowerText != null) squadPowerText.text = $"Ordu Gücü: {GameManager.Instance.Heroes.GetTotalSquadPower():N0}";
+            if (squadPowerText != null) squadPowerText.text = $"Güç: {GameManager.Instance.Heroes.GetTotalSquadPower():N0}";
+            RefreshQuestPill();
 
             RefreshBuilderQueuePill();
             if (upgradeCardRoot != null && upgradeCardRoot.activeSelf)
@@ -220,10 +238,323 @@ namespace RiverLord.UI
         public void OnClickQuickExpedition()
         {
             int nextStage = GameManager.Instance.Expeditions.HighestClearedStage + 1;
-            var result = GameManager.Instance.Expeditions.RunExpeditionSimulation(nextStage);
-            string outcome = result.Victory ? "ZAFER!" : "GÜÇ YETERSİZ — Kahramanları geliştir!";
-            GameEvents.RaiseToast($"Aşama {result.StageNumber} ({result.ValleyNameTr}): {outcome}");
+            GameManager.Instance.Expeditions.RunExpeditionOrEncounter(nextStage);
             RefreshAllHud();
+        }
+
+        public void PulseSelection()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+        }
+
+        public void OpenHeroCard(string heroId)
+        {
+            _selectedHeroId = string.IsNullOrEmpty(heroId) ? "rowan" : heroId;
+            EnsureStudioChrome();
+            if (_heroCardRoot != null) _heroCardRoot.SetActive(true);
+            RefreshHeroCard();
+        }
+
+        public void EnsureStudioChrome()
+        {
+            if (_chromeReady) return;
+            _chromeReady = true;
+
+            var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+
+            if (upgradeCardRoot != null)
+            {
+                EnsureCardButton(upgradeCardRoot.transform, "UpgradeConfirm", "Yükselt", new Vector2(0.08f, 0.04f), new Vector2(0.48f, 0.18f), OnClickUpgradeSelectedBuilding);
+                EnsureCardButton(upgradeCardRoot.transform, "UpgradeClose", "Kapat", new Vector2(0.52f, 0.04f), new Vector2(0.92f, 0.18f), () => upgradeCardRoot.SetActive(false));
+            }
+
+            _heroCardRoot = CreateChromePanel(canvas.transform, "HeroCard", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.46f));
+            _heroCardText = CreateChromeLabel(_heroCardRoot.transform, "HeroBody", 16);
+            EnsureCardButton(_heroCardRoot.transform, "HeroLevel", "Seviye", new Vector2(0.06f, 0.06f), new Vector2(0.36f, 0.22f), OnClickLevelHero);
+            EnsureCardButton(_heroCardRoot.transform, "HeroStar", "Yıldız", new Vector2(0.38f, 0.06f), new Vector2(0.64f, 0.22f), OnClickStarHero);
+            EnsureCardButton(_heroCardRoot.transform, "HeroClose", "Kapat", new Vector2(0.66f, 0.06f), new Vector2(0.94f, 0.22f), () => _heroCardRoot.SetActive(false));
+            _heroCardRoot.SetActive(false);
+
+            _researchRoot = CreateChromePanel(canvas.transform, "ResearchCard", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.50f));
+            _researchText = CreateChromeLabel(_researchRoot.transform, "ResearchBody", 16);
+            EnsureCardButton(_researchRoot.transform, "ResearchStart", "Araştır", new Vector2(0.08f, 0.06f), new Vector2(0.48f, 0.20f), OnClickStartResearch);
+            EnsureCardButton(_researchRoot.transform, "ResearchClose", "Kapat", new Vector2(0.52f, 0.06f), new Vector2(0.92f, 0.20f), () => _researchRoot.SetActive(false));
+            _researchRoot.SetActive(false);
+
+            _questPillRoot = CreateChromePanel(canvas.transform, "QuestPill", new Vector2(0.60f, 0.84f), new Vector2(0.98f, 0.90f));
+            _questPillText = CreateChromeLabel(_questPillRoot.transform, "QuestText", 14);
+            var questBtn = _questPillRoot.GetComponent<Button>() ?? _questPillRoot.AddComponent<Button>();
+            questBtn.onClick.AddListener(OnClickQuestPill);
+
+            var settings = CreateChromePanel(canvas.transform, "ReplayButton", new Vector2(0.78f, 0.90f), new Vector2(0.98f, 0.915f));
+            CreateChromeLabel(settings.transform, "ReplayLabel", 13).text = "Sinematik";
+            var settingsBtn = settings.GetComponent<Button>() ?? settings.AddComponent<Button>();
+            settingsBtn.onClick.AddListener(() => OpeningCinematicDirector.Instance?.ReplayOpening());
+
+            var researchBtn = CreateChromePanel(canvas.transform, "ResearchPill", new Vector2(0.02f, 0.78f), new Vector2(0.28f, 0.83f));
+            CreateChromeLabel(researchBtn.transform, "ResearchPillLabel", 14).text = "Araştırma";
+            var rBtn = researchBtn.GetComponent<Button>() ?? researchBtn.AddComponent<Button>();
+            rBtn.onClick.AddListener(OpenResearchCard);
+        }
+
+        private void WireHudButtons()
+        {
+            BindNamedButton("SpeedUpButton", ToggleSpeedUpDrawer);
+            BindNamedButton("ForgeButton", OnClickForge);
+            BindNamedButton("SummonButton", OnClickSummon);
+            BindNamedButton("NehirYoluButton", OnClickPass);
+            BindNamedButton("PowerButton", OnClickQuickExpedition);
+            BindNamedButton("BuilderQueuePill", OnClickBuilderPill);
+        }
+
+        private void BindNamedButton(string objectName, UnityEngine.Events.UnityAction action)
+        {
+            var go = GameObject.Find(objectName);
+            if (go == null) return;
+            var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.onClick.RemoveListener(action);
+            btn.onClick.AddListener(action);
+        }
+
+        private void OnClickForge()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            OpenHeroCard("bram");
+            if (GameManager.Instance.Heroes.TryForgeGear(_selectedHeroId == "lord" ? "rowan" : _selectedHeroId, GearSlot.Weapon, out string reason))
+            {
+                GameEvents.RaiseToast("Silah dövüldü — metalik parıltı arttı!");
+            }
+            else GameEvents.RaiseToast(reason);
+            RefreshAllHud();
+        }
+
+        private void OnClickSummon()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            string[] locked = { "bram", "sera", "alparslan", "elara" };
+            for (int i = 0; i < locked.Length; i++)
+            {
+                var entry = GameManager.Instance.Heroes.GetEntry(locked[i]);
+                if (entry != null && !entry.Unlocked)
+                {
+                    if (GameManager.Instance.Heroes.TryStarUpHero(locked[i], out string reason))
+                    {
+                        OpenHeroCard(locked[i]);
+                        RefreshAllHud();
+                        return;
+                    }
+                    GameEvents.RaiseToast(reason);
+                    Object.FindFirstObjectByType<OneTapGuideRouter>()?.RouteToTarget("watchtower", "Kahraman Çağrısı");
+                    return;
+                }
+            }
+            GameEvents.RaiseToast("Tüm yoldaşlar saflarda. Yıldız yükseltmek için kahramana dokun.");
+            OpenHeroCard("alparslan");
+        }
+
+        private void OnClickPass()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            var pass = GameManager.Instance.Pass;
+            int tier = Mathf.Max(1, pass.CurrentTier);
+            if (pass.TryClaimTier(tier, false))
+            {
+                GameEvents.RaiseToast($"Nehir Yolu {tier}. kademe ödülü alındı!");
+            }
+            else
+            {
+                GameEvents.RaiseToast($"Nehir Yolu: {pass.TotalPoints} puan · Kademe {pass.CurrentTier}/30");
+            }
+            RefreshAllHud();
+        }
+
+        private void OnClickBuilderPill()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            var timers = GameManager.Instance.Timers;
+            foreach (var t in timers.ActiveTimers)
+            {
+                if (t.QueueType != TimerQueueType.Builder) continue;
+                if (timers.CanFreeFinish(t) && timers.TryFreeFinish(t.TimerId))
+                {
+                    GameEvents.RaiseToast("İnşaat ücretsiz tamamlandı!");
+                    return;
+                }
+                OpenBuildingUpgradeCard(t.TargetId);
+                GameEvents.RaiseToast("İnşaat sürüyor — hızlandırmak için Hızlandır'a dokun.");
+                return;
+            }
+            OpenBuildingUpgradeCard(_selectedBuildingId);
+        }
+
+        private void OnClickQuestPill()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            var weekly = GameManager.Instance.WeeklyEvents;
+            if (weekly == null) return;
+            for (int i = 0; i < weekly.DailyQuests.Count; i++)
+            {
+                var q = weekly.DailyQuests[i];
+                if (SaveManager.Instance.Data.CompletedDailyQuestIds.Contains(q.QuestId)) continue;
+                if (weekly.TryCompleteDailyQuest(q.QuestId))
+                {
+                    RefreshAllHud();
+                    return;
+                }
+            }
+            GameEvents.RaiseToast("Bugünün görevleri tamam. Yeni ufuklar yarın açılır.");
+        }
+
+        private void OnClickLevelHero()
+        {
+            string id = _selectedHeroId == "lord" ? "rowan" : _selectedHeroId;
+            if (GameManager.Instance.Heroes.TryLevelUpHero(id, out string reason))
+            {
+                GameEvents.RaiseToast("Kahraman güçlendi!");
+                RefreshHeroCard();
+                RefreshAllHud();
+            }
+            else GameEvents.RaiseToast(reason);
+        }
+
+        private void OnClickStarHero()
+        {
+            string id = _selectedHeroId == "lord" ? "rowan" : _selectedHeroId;
+            if (GameManager.Instance.Heroes.TryStarUpHero(id, out string reason))
+            {
+                RefreshHeroCard();
+                RefreshAllHud();
+            }
+            else GameEvents.RaiseToast(reason);
+        }
+
+        private void OnClickStartResearch()
+        {
+            var catalog = GameManager.Instance.Research.Catalog;
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                var tech = catalog[i];
+                if (tech == null) continue;
+                if (GameManager.Instance.Research.GetLevel(tech.techId) >= tech.maxLevel) continue;
+                if (GameManager.Instance.Research.TryStartResearch(tech.techId, out string reason))
+                {
+                    GameEvents.RaiseToast($"{tech.displayNameTr} araştırması başladı.");
+                    if (_researchRoot != null) _researchRoot.SetActive(false);
+                    return;
+                }
+                GameEvents.RaiseToast(reason);
+                return;
+            }
+            GameEvents.RaiseToast("Tüm araştırmalar tamamlandı.");
+        }
+
+        public void OpenResearchCard()
+        {
+            EnsureStudioChrome();
+            if (_researchRoot == null) return;
+            _researchRoot.SetActive(true);
+            if (_researchText != null)
+            {
+                _researchText.text = "İmparatorluk Araştırması\nUygun ilk teknolojiyi başlatmak için Araştır'a dokun.\nErken seviyeler saniyeler içinde biter.";
+            }
+        }
+
+        private void RefreshHeroCard()
+        {
+            if (_heroCardText == null || GameManager.Instance == null) return;
+            string id = _selectedHeroId == "lord" ? "rowan" : _selectedHeroId;
+            var def = GameManager.Instance.Heroes.GetDefinition(id);
+            var entry = GameManager.Instance.Heroes.GetEntry(id);
+            if (def == null || entry == null)
+            {
+                _heroCardText.text = "Bu yoldaş henüz köyde değil.";
+                return;
+            }
+            _heroCardText.text = $"{def.displayNameTr} — {def.titleTr}\nSv.{entry.Level}  {entry.Stars}★  Güç {GameManager.Instance.Heroes.GetHeroPower(id)}\n{def.villageBonusLabelTr}";
+        }
+
+        private void RefreshQuestPill()
+        {
+            if (_questPillText == null || GameManager.Instance?.WeeklyEvents == null) return;
+            var weekly = GameManager.Instance.WeeklyEvents;
+            var save = SaveManager.Instance?.Data;
+            for (int i = 0; i < weekly.DailyQuests.Count; i++)
+            {
+                var q = weekly.DailyQuests[i];
+                if (save != null && save.CompletedDailyQuestIds.Contains(q.QuestId)) continue;
+                _questPillText.text = "Görev: " + q.TitleTr;
+                return;
+            }
+            _questPillText.text = weekly.ActiveEventTitleTr;
+        }
+
+        private static GameObject CreateChromePanel(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            var existing = parent.Find(name);
+            if (existing != null) return existing.gameObject;
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = new Color(0.10f, 0.08f, 0.06f, 0.92f);
+            return go;
+        }
+
+        private static Text CreateChromeLabel(Transform parent, string name, int size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.05f, 0.24f);
+            rect.anchorMax = new Vector2(0.95f, 0.94f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var txt = go.GetComponent<Text>();
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.fontSize = size;
+            txt.color = new Color(1f, 0.90f, 0.62f);
+            txt.alignment = TextAnchor.UpperLeft;
+            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            return txt;
+        }
+
+        private static void EnsureCardButton(Transform parent, string name, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
+        {
+            var existing = parent.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            if (existing == null) go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = new Color(0.42f, 0.28f, 0.10f, 0.95f);
+            var btn = go.GetComponent<Button>();
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(action);
+            var textT = go.transform.Find("Label");
+            Text txt;
+            if (textT == null)
+            {
+                var tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                tgo.transform.SetParent(go.transform, false);
+                var tr = tgo.GetComponent<RectTransform>();
+                tr.anchorMin = Vector2.zero;
+                tr.anchorMax = Vector2.one;
+                tr.offsetMin = Vector2.zero;
+                tr.offsetMax = Vector2.zero;
+                txt = tgo.GetComponent<Text>();
+            }
+            else txt = textT.GetComponent<Text>();
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.fontSize = 16;
+            txt.color = new Color(1f, 0.92f, 0.62f);
+            txt.text = label;
         }
 
         public void ToggleSpeedUpDrawer()

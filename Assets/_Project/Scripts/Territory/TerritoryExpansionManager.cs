@@ -88,6 +88,8 @@ namespace RiverLord.Territory
             GameManager.Instance?.Audio?.PlaySfx("water");
             GameEvents.RaiseTerritoryExpanded(CurrentStage, unlockedName);
             GameEvents.RaiseToast($"Yeni Bölge Açıldı: {unlockedName}!");
+            Object.FindFirstObjectByType<Cutscenes.OpeningCinematicDirector>()?.PlayMiniBeat(
+                unlockedName, "Bram", $"{unlockedName} pusu çekildi. Yeni ocaklar seni bekliyor Beyim.", "bram");
         }
 
         private IEnumerator RetractMistCoroutine(TerritoryZoneBinding zone)

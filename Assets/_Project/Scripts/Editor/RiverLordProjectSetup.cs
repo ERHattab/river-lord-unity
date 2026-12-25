@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using RiverLord.Art;
 using RiverLord.Audio;
 using RiverLord.Buildings;
 using RiverLord.Core;
@@ -19,6 +20,7 @@ using RiverLord.Heroes;
 using RiverLord.Research;
 using RiverLord.Territory;
 using RiverLord.UI;
+using UnityEngine.InputSystem.UI;
 
 namespace RiverLord.EditorTools
 {
@@ -53,8 +55,7 @@ namespace RiverLord.EditorTools
             EnsureFolder($"{DataRoot}/Cutscenes");
             EnsureFolder(ScenesRoot);
 
-            ImportSpritesAs2D(ArtHeroesRoot);
-            ImportSpritesAs2D(ArtPortraitsRoot);
+            // Do not rewrite Assets/_Project/Art/ — teammate pack owns that folder.
             ImportSpritesAs2D(StudioArtRoot + "/Portraits");
             ImportSpritesAs2D(StudioArtRoot + "/Portraits/Heroes");
             ImportSpritesAs2D(StudioArtRoot + "/Portraits/NPCs");
@@ -65,6 +66,8 @@ namespace RiverLord.EditorTools
             ApplyDefaultAppIcon();
             EnsureUrpPipelineAsset();
             ApplyLowRamMobileQuality();
+            EnsureWaterAssets();
+            PopulateArtCatalog();
 
             var buildings = CreateBuildingAssets();
             var heroes = CreateHeroAssets();
@@ -84,10 +87,10 @@ namespace RiverLord.EditorTools
             };
 
             EditorSceneManager.OpenScene(villagePath, OpenSceneMode.Single);
-            Debug.Log("[River Lord] One-Click Setup complete! 5 Buildings, 6 Heroes, 9 Research Techs, 4 Cutscenes, Boot & Village scenes are ready. Press Play!");
+            Debug.Log("[River Lord] One-Click Setup complete! Buildings, heroes, research, cutscenes, water shader, art catalog, Boot & Village scenes are ready. Press Play!");
             EditorUtility.DisplayDialog(
                 "River Lord — Kurulum Tamamlandı",
-                "Tüm ScriptableObject verileri (5 Bina, 6 Kahraman, 9 Araştırma, 4 Ara Sahne) ve oynanabilir Boot + Village sahneleri oluşturuldu.\n\nPlay tuşuna basıp hemen test edebilirsin!",
+                "Beylik binaları, kahramanlar, araştırma, su shader'ı, sanat kataloğu ve oynanabilir Boot + Village sahneleri hazır.\n\nPlay tuşuna bas: açılış sinematiği canlı vadide başlar.",
                 "Harika!");
         }
 
@@ -95,11 +98,12 @@ namespace RiverLord.EditorTools
         {
             var defs = new (string id, string name, string desc, ResourceType res, float prod, long g, long w, long s, int stage)[]
             {
-                ("well", "Temiz Su Kuyusu", "Kurak kıyıya ilk pınarı getirir ve köyün can damarını açar.", ResourceType.Gold, 16f, 35, 15, 0, 0),
-                ("camp", "Ateş & Balıkçı Kampı", "Kurtarılan köylüleri besler ve günlük erzak üretir.", ResourceType.Food, 18f, 45, 25, 5, 0),
-                ("mill", "Su Değirmeni & Ocak", "Büyük Nehir Ocağı'nda kereste ve kervan geliri üretir.", ResourceType.Wood, 15f, 65, 35, 15, 1),
-                ("levee", "Taş Nehir Bendi", "Bram'ın taş bendi köyü selden korur ve taş ocağını işletir.", ResourceType.Stone, 14f, 90, 50, 30, 2),
-                ("watchtower", "Gözcü Kulesi", "Sera'nın gözcü kulesi vadi ticaretini ve savunmasını büyütür.", ResourceType.Gold, 28f, 130, 70, 45, 3),
+                ("well", "Beylik Konağı / Ocak", "Nehir Beyliği'nin kalbi. Seviye yükseldikçe vadi genişler ve ocak güçlenir.", ResourceType.Gold, 16f, 35, 15, 0, 0),
+                ("camp", "Nehir Balıkhanesi & İskele", "İskeleden erzak ve balık geliri sağlar; rıhtım hayatı köyü besler.", ResourceType.Food, 18f, 45, 25, 5, 0),
+                ("mill", "Kereste Atölyesi", "Su çarklı atölye kereste üretir ve köy yapılarını ayakta tutar.", ResourceType.Wood, 15f, 65, 35, 15, 1),
+                ("levee", "Taş Ocağı", "Bram'ın ocağı taş çıkarır; setler ve surlar bu taşla yükselir.", ResourceType.Stone, 14f, 90, 50, 30, 2),
+                ("watchtower", "Gözetleme Kulesi", "Sera'nın kulesi vadi ticaretini ve savunmasını büyütür.", ResourceType.Gold, 28f, 130, 70, 45, 3),
+                ("forge", "Demirci Ocağı", "Kılıç, kalkan ve mızrak döver; kahraman teçhizatının kalbidir.", ResourceType.Gold, 12f, 80, 40, 25, 1),
             };
 
             var list = new List<BuildingDataSO>();
@@ -391,6 +395,12 @@ namespace RiverLord.EditorTools
             camGo.AddComponent<AudioListener>();
 
             // Ground & River
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.86f, 0.74f, 0.52f);
+            RenderSettings.fogStartDistance = 28f;
+            RenderSettings.fogEndDistance = 78f;
+
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "VillageGround";
             ground.transform.localScale = new Vector3(6f, 1f, 6f);
@@ -400,7 +410,9 @@ namespace RiverLord.EditorTools
             river.name = "GreatRiver";
             river.transform.position = new Vector3(0f, 0.05f, 9f);
             river.transform.localScale = new Vector3(60f, 0.1f, 7f);
-            TintObject(river, new Color(0.16f, 0.62f, 0.84f, 1f));
+            var waterMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/RiverLordWater.mat");
+            if (waterMat != null) river.GetComponent<Renderer>().sharedMaterial = waterMat;
+            else TintObject(river, new Color(0.16f, 0.62f, 0.84f, 1f));
 
             // GameManager & Core Systems
             var gmGo = new GameObject("GameManager");
@@ -418,6 +430,7 @@ namespace RiverLord.EditorTools
             var pass = gmGo.AddComponent<RiverLord.LiveOps.NehirYoluPassManager>();
             var events = gmGo.AddComponent<RiverLord.LiveOps.WeeklyEventScheduler>();
             var audio = gmGo.AddComponent<AudioManager>();
+            gmGo.AddComponent<RiverLord.World.VillageRuntimeBootstrap>();
 
             bMgr.SetCatalog(buildings);
             hMgr.SetCatalog(heroes);
@@ -439,11 +452,12 @@ namespace RiverLord.EditorTools
 
             var buildingPositions = new (string id, Vector3 pos, Color color)[]
             {
-                ("well", new Vector3(-4f, 0f, 0f), new Color(0.28f, 0.78f, 0.92f)),
-                ("camp", new Vector3(4f, 0f, -1f), new Color(0.92f, 0.56f, 0.24f)),
-                ("mill", new Vector3(-7f, 0f, 4f), new Color(0.84f, 0.72f, 0.40f)),
-                ("levee", new Vector3(6f, 0f, 5f), new Color(0.62f, 0.64f, 0.68f)),
-                ("watchtower", new Vector3(0f, 0f, -7f), new Color(0.74f, 0.52f, 0.34f)),
+                ("well", new Vector3(-3.6f, 0f, -1.2f), new Color(0.28f, 0.78f, 0.92f)),
+                ("camp", new Vector3(6.8f, 0f, 4.2f), new Color(0.92f, 0.56f, 0.24f)),
+                ("mill", new Vector3(-7.4f, 0f, 3.8f), new Color(0.84f, 0.72f, 0.40f)),
+                ("levee", new Vector3(8.2f, 0f, -1.6f), new Color(0.62f, 0.64f, 0.68f)),
+                ("watchtower", new Vector3(0.2f, 0f, -8.4f), new Color(0.74f, 0.52f, 0.34f)),
+                ("forge", new Vector3(4.6f, 0f, -3.2f), new Color(0.72f, 0.32f, 0.16f)),
             };
 
             foreach (var bp in buildingPositions)
@@ -638,7 +652,8 @@ namespace RiverLord.EditorTools
 
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {
-                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                var es = new GameObject("EventSystem", typeof(EventSystem));
+                es.AddComponent<InputSystemUIInputModule>();
             }
             return canvasGo;
         }
@@ -674,6 +689,135 @@ namespace RiverLord.EditorTools
             txt.color = color;
             txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return txt;
+        }
+
+        private static void EnsureWaterAssets()
+        {
+            EnsureFolder("Assets/_Project/Materials");
+            EnsureFolder("Assets/_Project/Resources/RiverLord");
+            var shader = Shader.Find("RiverLord/Water");
+            if (shader == null)
+            {
+                Debug.LogWarning("[River Lord] RiverLord/Water shader henüz derlenmedi; kurulum materyali sonra bağlanacak.");
+                return;
+            }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/RiverLordWater.mat");
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, "Assets/_Project/Materials/RiverLordWater.mat");
+            }
+            else mat.shader = shader;
+
+            var resMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Resources/RiverLord/RiverLordWater.mat");
+            if (resMat == null)
+            {
+                AssetDatabase.CopyAsset("Assets/_Project/Materials/RiverLordWater.mat", "Assets/_Project/Resources/RiverLord/RiverLordWater.mat");
+            }
+
+            EditorUtility.SetDirty(mat);
+        }
+
+        private static void PopulateArtCatalog()
+        {
+            EnsureFolder("Assets/_Project/Resources");
+            const string catalogPath = "Assets/_Project/Resources/RiverLordArtCatalog.asset";
+            var catalog = LoadOrCreate<RiverLordArtCatalog>(catalogPath);
+
+            string[] characterIds =
+            {
+                "lord", "rowan", "lina", "bram", "sera", "alparslan", "elara", "keeper", "mira",
+                "villager_cc0", "worker_cc0", "warrior_cc0", "dam_guard", "beast", "axe_raider"
+            };
+            for (int i = 0; i < characterIds.Length; i++)
+            {
+                var prefab = LoadPrefabOverride(AssetOverrideRegistry.CharacterCandidates(characterIds[i]));
+                if (prefab != null) catalog.UpsertCharacter(characterIds[i], prefab);
+            }
+
+            string[] envIds = { "mv_hall", "mv_cottage", "mv_baker", "mv_watchtower", "nature_kit", "props_kit", "rl_mill", "rl_levee", "rl_watchtower", "rl_well", "rl_camp" };
+            for (int i = 0; i < envIds.Length; i++)
+            {
+                var prefab = LoadPrefabOverride(AssetOverrideRegistry.EnvironmentCandidates(envIds[i]));
+                if (prefab != null) catalog.UpsertEnvironment(envIds[i], prefab);
+            }
+
+            string[] portraits = { "alparslan", "bram", "elara", "lina", "rowan", "sera", "lord", "mira", "beast", "keeper", "orin", "boss", "boss_kaynak_bekcisi" };
+            for (int i = 0; i < portraits.Length; i++)
+            {
+                var sprite = LoadSpriteOverride(AssetOverrideRegistry.PortraitCandidates(portraits[i]));
+                if (sprite != null) catalog.UpsertPortrait(portraits[i], sprite);
+            }
+
+            string[] icons = { "water", "gold", "diamond", "power", "forge", "speedup", "summon", "river_pass", "banner", "research", "helmet", "boots", "quest", "chest", "village", "energy", "star", "settings" };
+            for (int i = 0; i < icons.Length; i++)
+            {
+                var sprite = LoadSpriteOverride(AssetOverrideRegistry.IconCandidates(icons[i]));
+                if (sprite != null) catalog.UpsertIcon("icon_" + icons[i], sprite);
+            }
+
+            string[] textures = { "dirt_color", "dirt_normal", "dirt_rough", "grass_color", "grass_normal", "grass_rough", "pebbles_color", "pebbles_normal", "pebbles_rough" };
+            for (int i = 0; i < textures.Length; i++)
+            {
+                var tex = LoadTextureOverride(AssetOverrideRegistry.TextureCandidates(textures[i]));
+                if (tex != null) catalog.UpsertTexture(textures[i], tex);
+            }
+
+            string[] audio = { "bgm_village", "bgm_battle", "bgm_hearth", "sfx_build", "sfx_click", "sfx_coin", "sfx_forge", "sfx_hit", "sfx_levelup", "sfx_slash", "sfx_victory", "sfx_water" };
+            for (int i = 0; i < audio.Length; i++)
+            {
+                var clip = LoadAudioOverride(AssetOverrideRegistry.AudioCandidates(audio[i]));
+                if (clip != null) catalog.UpsertAudio(audio[i], clip);
+            }
+
+            EditorUtility.SetDirty(catalog);
+            AssetOverrideRegistry.BindCatalog(catalog);
+        }
+
+        private static GameObject LoadPrefabOverride(string[] paths)
+        {
+            if (paths == null) return null;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(paths[i]);
+                if (prefab != null) return prefab;
+            }
+            return null;
+        }
+
+        private static Sprite LoadSpriteOverride(string[] paths)
+        {
+            if (paths == null) return null;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                // Read-only lookup: never reimport or rewrite teammate art under Assets/_Project/Art/.
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(paths[i]);
+                if (sprite != null) return sprite;
+            }
+            return null;
+        }
+
+        private static Texture2D LoadTextureOverride(string[] paths)
+        {
+            if (paths == null) return null;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(paths[i]);
+                if (tex != null) return tex;
+            }
+            return null;
+        }
+
+        private static AudioClip LoadAudioOverride(string[] paths)
+        {
+            if (paths == null) return null;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(paths[i]);
+                if (clip != null) return clip;
+            }
+            return null;
         }
 
         private static void EnsureUrpPipelineAsset(){

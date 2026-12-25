@@ -63,6 +63,23 @@ namespace RiverLord.Combat
             return (int)Math.Round(basePower);
         }
 
+        public void RunExpeditionOrEncounter(int stageNumber)
+        {
+            if (IsGiantBossStage(stageNumber))
+            {
+                var director = BossEncounterDirector.Instance ?? Object.FindFirstObjectByType<BossEncounterDirector>();
+                if (director != null)
+                {
+                    director.StartEncounter(stageNumber);
+                    return;
+                }
+            }
+
+            var result = RunExpeditionSimulation(stageNumber);
+            string outcome = result.Victory ? "ZAFER!" : "GÜÇ YETERSİZ — Kahramanları geliştir!";
+            GameEvents.RaiseToast($"Aşama {result.StageNumber} ({result.ValleyNameTr}): {outcome}");
+        }
+
         public ExpeditionResult RunExpeditionSimulation(int stageNumber)
         {
             var save = SaveManager.Instance.Data;

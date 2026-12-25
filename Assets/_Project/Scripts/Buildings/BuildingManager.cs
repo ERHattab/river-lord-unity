@@ -68,6 +68,22 @@ namespace RiverLord.Buildings
             RebuildCatalogMap();
         }
 
+        public void AddRuntimeDefinition(BuildingDataSO def)
+        {
+            if (def == null || string.IsNullOrEmpty(def.buildingId)) return;
+            if (buildingCatalog == null) buildingCatalog = new List<BuildingDataSO>();
+            for (int i = 0; i < buildingCatalog.Count; i++)
+            {
+                if (buildingCatalog[i] != null && buildingCatalog[i].buildingId == def.buildingId) return;
+            }
+            buildingCatalog.Add(def);
+            RebuildCatalogMap();
+            if (_save != null && GetSaveEntry(def.buildingId) == null)
+            {
+                _save.Buildings.Add(new BuildingSaveEntry { Id = def.buildingId, Level = 0, AssignedWorkers = 0 });
+            }
+        }
+
         public void RegisterVisualAnchor(BuildingVisualAnchor anchor)
         {
             if (anchor == null || string.IsNullOrEmpty(anchor.buildingId)) return;
@@ -268,18 +284,27 @@ namespace RiverLord.Buildings
             if (!_visualAnchors.TryGetValue(buildingId, out var anchor)) return;
             var activeTimer = GameManager.Instance?.Timers?.GetTimerForTarget(TimerQueueType.Builder, buildingId);
             anchor.SetUnderConstruction(activeTimer != null, activeTimer != null ? activeTimer.NormalizedProgress : 0f);
+            if (activeTimer != null && anchor.scaffoldObject != null && anchor.scaffoldObject.transform.childCount == 0)
+            {
+                ProceduralBuildingFactory.BuildScaffold(anchor.scaffoldObject.transform);
+            }
 
             var def = GetDefinition(buildingId);
             int level = GetLevel(buildingId);
             int tier = BuildingDataSO.GetVisualTierForLevel(level);
-            if (def != null && def.tierPrefabs != null && tier < def.tierPrefabs.Length && def.tierPrefabs[tier] != null && anchor.visualRoot != null)
+            if (anchor.visualRoot == null) return;
+
+            if (def != null && def.tierPrefabs != null && tier < def.tierPrefabs.Length && def.tierPrefabs[tier] != null)
             {
                 for (int i = anchor.visualRoot.childCount - 1; i >= 0; i--)
                 {
                     Destroy(anchor.visualRoot.GetChild(i).gameObject);
                 }
                 Instantiate(def.tierPrefabs[tier], anchor.visualRoot);
+                return;
             }
+
+            ProceduralBuildingFactory.Rebuild(anchor.visualRoot, buildingId, Mathf.Max(1, level));
         }
 
         private BuildingSaveEntry GetSaveEntry(string id)
