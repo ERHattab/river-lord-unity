@@ -70,9 +70,8 @@ namespace RiverLord.Presentation
             if (building != null)
             {
                 VillageCameraController.Instance?.FocusOn(building.transform.position);
-                var hud = Object.FindFirstObjectByType<UIPanelController>();
-                hud?.OpenBuildingUpgradeCard(building.buildingId);
-                hud?.PulseSelection();
+                VillageHudDirector.Instance?.OpenBuildingRadial(building.buildingId);
+                Object.FindFirstObjectByType<UIPanelController>()?.PulseSelection();
                 return;
             }
 
@@ -87,8 +86,7 @@ namespace RiverLord.Presentation
             if (rig != null)
             {
                 VillageCameraController.Instance?.FocusOn(rig.transform.position);
-                var hud = Object.FindFirstObjectByType<UIPanelController>();
-                hud?.OpenHeroCard(rig.characterId);
+                VillageHudDirector.Instance?.OpenHeroDetail(rig.characterId);
             }
         }
     }

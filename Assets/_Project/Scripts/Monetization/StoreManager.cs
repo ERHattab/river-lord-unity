@@ -124,6 +124,11 @@ namespace RiverLord.Monetization
             return true;
         }
 
+        private static void VipManagerAdd(int xp)
+        {
+            RiverLord.Village.VipManager.Instance?.AddXp(xp);
+        }
+
         private void BindSandbox()
         {
             var mock = new MockIapProvider();
@@ -158,6 +163,33 @@ namespace RiverLord.Monetization
                     bram.Unlocked = true;
                     GameEvents.RaiseHeroUpdated("bram", bram.Level, bram.Stars);
                 }
+                RiverLord.LiveOps.LiveOpsCampaignManager.Instance?.NoteFirstPurchase();
+            }
+
+            if (product.sku == IAPCatalog.BuilderQueue)
+            {
+                VipManagerAdd(500);
+                if (SaveManager.Instance?.Data != null) SaveManager.Instance.Data.ResourceChests += 5;
+            }
+
+            if (product.sku == IAPCatalog.TwinDragonBrooch)
+            {
+                GameManager.Instance.Resources.Add(ResourceType.ForgeStones, 20);
+                GameManager.Instance.Resources.Add(ResourceType.HeroShards, 15);
+                VipManagerAdd(200);
+            }
+
+            if (product.sku == IAPCatalog.BuilderHammer)
+            {
+                GameManager.Instance.Timers?.GrantBuilderLeaseHours(72);
+                VipManagerAdd(80);
+            }
+
+            if (product.sku == IAPCatalog.ValuableSpecial
+                || product.sku == IAPCatalog.ValuablePrecious
+                || product.sku == IAPCatalog.ValuableMagnificent)
+            {
+                VipManagerAdd(product.sku == IAPCatalog.ValuableMagnificent ? 400 : 180);
             }
 
             if (product.grantsSecondBuilder)

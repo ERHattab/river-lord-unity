@@ -54,6 +54,7 @@ namespace RiverLord.Combat
                 return false;
             }
 
+            GameManager.Instance?.Heroes?.SetWounded(heroId, true);
             GameEvents.RaiseToast($"{heroId} şifa ocağına alındı.");
             return true;
         }
@@ -104,6 +105,7 @@ namespace RiverLord.Combat
             if (timer == null) return;
             if (timer.QueueType == TimerQueueType.Hospital)
             {
+                GameManager.Instance?.Heroes?.SetWounded(timer.TargetId, false);
                 GameEvents.RaiseToast("Kahraman yeniden saflarda.");
             }
             else if (timer.QueueType == TimerQueueType.HeroTraining)

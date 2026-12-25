@@ -61,6 +61,15 @@ Ender için 2 adım:
 5. `axe_raider.glb` şu an çift başlı balta olduğu için akıncı olarak yüzen balta doğmaz; savaşçı/prosedürel insan yedeklenir.
 6. `Assets/_Project/Art/` klasörüne dokunulmadı. One-Click Setup hâlâ **River Lord → Setup Project (One-Click)**.
 
+### Köy HUD, kahraman ve canlı etkinlikler
+
+1. Play Mode dikey HUD açılır: enerji, savaş gücü, tahıl/kereste/taş, **Mağaza**, VIP, inşaat sırası, Kahraman, Posta, Çanta, Yıldızlar.
+2. Görev şeridine dokun: bitmediyse kamera hedefe gider; bittiyse ödül alınır ve sonraki görev gelir. Kısa süre bekleyince işaret eden el ve nabız halkası şeridi gösterir.
+3. 3D binaya dokun: **Ayrıntılar / Yükselt / Köylüler**. Yükseltme bitince Lord EXP ve savaş gücü gelir.
+4. Sol alttaki çekiç inşa çekmecesini açar. Kart seçince yeşil elmas zemin ve **✕ İptal / ✓ Tamam** çıkar.
+5. Sağ ray: **İlk Yükleme**, **Değerli Etkinlik**, **Özel Etkinlik (Nehir Şafağı)**, **Nehir Yolu**.
+6. Kahraman kartına dokun: Özellikler / Yıldızlar / Beceri. **Kahraman Edin** bilet veya elmas harcar.
+
 ---
 
 ## 5. Android APK / Play Store AAB Çıktısı Alma (`targetSdk 36`, `minSdk 24`)

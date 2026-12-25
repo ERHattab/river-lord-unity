@@ -474,6 +474,13 @@ namespace RiverLord.EditorTools
             gmGo.AddComponent<RiverLord.Monetization.StoreManager>();
             gmGo.AddComponent<RiverLord.Core.AddressablesFlow.AddressablesDownloadManager>();
             gmGo.AddComponent<RiverLord.Combat.HospitalDirector>();
+            gmGo.AddComponent<RiverLord.Village.LordVitalsManager>();
+            gmGo.AddComponent<RiverLord.Village.MailInboxManager>();
+            gmGo.AddComponent<RiverLord.Village.BagInventoryManager>();
+            gmGo.AddComponent<RiverLord.Village.VipManager>();
+            gmGo.AddComponent<RiverLord.Village.LordshipStarManager>();
+            gmGo.AddComponent<RiverLord.Village.VillageRaidDirector>();
+            gmGo.AddComponent<RiverLord.LiveOps.LiveOpsCampaignManager>();
 
             bMgr.SetCatalog(buildings);
             hMgr.SetCatalog(heroes);
@@ -591,6 +598,8 @@ namespace RiverLord.EditorTools
             // Royal-Fantasy Canvas HUD
             var canvasGo = CreateCanvas("VillageHUD");
             var hudCtrl = canvasGo.AddComponent<UIPanelController>();
+            canvasGo.AddComponent<VillageHudDirector>();
+            canvasGo.AddComponent<VillageGuidanceDirector>();
 
             var topBar = CreatePanel(canvasGo.transform, "TopResourceBar", new Color(0.10f, 0.13f, 0.20f, 0.88f),
                 new Vector2(0f, 0.92f), new Vector2(1f, 1f));

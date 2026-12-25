@@ -14,6 +14,7 @@ using RiverLord.Progression;
 using RiverLord.Research;
 using RiverLord.Story;
 using RiverLord.Territory;
+using RiverLord.Village;
 using RiverLord.World;
 
 namespace RiverLord.Core
@@ -59,6 +60,13 @@ namespace RiverLord.Core
         [SerializeField] private StoreManager storeManager;
         [SerializeField] private AddressablesDownloadManager addressablesDownloadManager;
         [SerializeField] private HospitalDirector hospitalDirector;
+        [SerializeField] private LordVitalsManager lordVitalsManager;
+        [SerializeField] private MailInboxManager mailInboxManager;
+        [SerializeField] private BagInventoryManager bagInventoryManager;
+        [SerializeField] private VipManager vipManager;
+        [SerializeField] private LordshipStarManager lordshipStarManager;
+        [SerializeField] private VillageRaidDirector villageRaidDirector;
+        [SerializeField] private LiveOpsCampaignManager liveOpsCampaignManager;
 
         public GameFlowState CurrentState { get; private set; } = GameFlowState.Boot;
 
@@ -81,6 +89,13 @@ namespace RiverLord.Core
         public StoreManager Store => storeManager;
         public AddressablesDownloadManager Addressables => addressablesDownloadManager;
         public HospitalDirector Hospital => hospitalDirector;
+        public LordVitalsManager Vitals => lordVitalsManager;
+        public MailInboxManager Mail => mailInboxManager;
+        public BagInventoryManager Bag => bagInventoryManager;
+        public VipManager Vip => vipManager;
+        public LordshipStarManager Stars => lordshipStarManager;
+        public VillageRaidDirector Raids => villageRaidDirector;
+        public LiveOpsCampaignManager LiveOps => liveOpsCampaignManager;
 
         public int LordshipDay
         {
@@ -150,6 +165,13 @@ namespace RiverLord.Core
             storeManager ??= GetComponentInChildren<StoreManager>() ?? gameObject.AddComponent<StoreManager>();
             addressablesDownloadManager ??= GetComponentInChildren<AddressablesDownloadManager>() ?? gameObject.AddComponent<AddressablesDownloadManager>();
             hospitalDirector ??= GetComponentInChildren<HospitalDirector>() ?? gameObject.AddComponent<HospitalDirector>();
+            lordVitalsManager ??= GetComponentInChildren<LordVitalsManager>() ?? gameObject.AddComponent<LordVitalsManager>();
+            mailInboxManager ??= GetComponentInChildren<MailInboxManager>() ?? gameObject.AddComponent<MailInboxManager>();
+            bagInventoryManager ??= GetComponentInChildren<BagInventoryManager>() ?? gameObject.AddComponent<BagInventoryManager>();
+            vipManager ??= GetComponentInChildren<VipManager>() ?? gameObject.AddComponent<VipManager>();
+            lordshipStarManager ??= GetComponentInChildren<LordshipStarManager>() ?? gameObject.AddComponent<LordshipStarManager>();
+            villageRaidDirector ??= GetComponentInChildren<VillageRaidDirector>() ?? gameObject.AddComponent<VillageRaidDirector>();
+            liveOpsCampaignManager ??= GetComponentInChildren<LiveOpsCampaignManager>() ?? gameObject.AddComponent<LiveOpsCampaignManager>();
         }
 
         public void InitializeSession()
@@ -158,6 +180,7 @@ namespace RiverLord.Core
 
             resourceManager.SyncFromSave(saveManager.Data);
             speedUpInventory.SyncFromSave(saveManager.Data);
+            RiverLord.Buildings.VillagePlotCatalog.EnsureRuntimeDefinitions(buildingManager);
             buildingManager.InitializeFromSave(saveManager.Data);
             researchManager.InitializeFromSave(saveManager.Data);
             heroRosterManager.InitializeFromSave(saveManager.Data);
@@ -169,6 +192,13 @@ namespace RiverLord.Core
             hospitalDirector.InitializeFromSave(saveManager.Data);
             storeManager.InitializeFromSave(saveManager.Data);
             questGuidanceManager.InitializeFromSave(saveManager.Data);
+            lordVitalsManager.InitializeFromSave(saveManager.Data);
+            vipManager.InitializeFromSave(saveManager.Data);
+            mailInboxManager.InitializeFromSave(saveManager.Data);
+            bagInventoryManager.InitializeFromSave(saveManager.Data);
+            lordshipStarManager.InitializeFromSave(saveManager.Data);
+            villageRaidDirector.InitializeFromSave(saveManager.Data);
+            liveOpsCampaignManager.InitializeFromSave(saveManager.Data);
 
             // Grant offline earnings capped at 8 hours
             var rates = buildingManager.GetTotalProductionPerMinute(researchManager.GetProductionMultiplier());

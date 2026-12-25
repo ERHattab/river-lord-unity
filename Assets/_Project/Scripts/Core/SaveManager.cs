@@ -64,6 +64,51 @@ namespace RiverLord.Core
         public int WeaponEnhance;
         public int ArmorEnhance;
         public int RelicEnhance;
+        public int GlovesEnhance;
+        public int BootsEnhance;
+        public bool Wounded;
+        public int Skill0 = 1;
+        public int Skill1;
+        public int Skill2;
+        public int Skill3;
+    }
+
+    [Serializable]
+    public sealed class MailSaveEntry
+    {
+        public string Id;
+        public string TitleTr;
+        public string BodyTr;
+        public string Kind;
+        public bool Read;
+        public bool Claimed;
+        public long Gold;
+        public long Wood;
+        public long Stone;
+        public long Food;
+        public long Diamonds;
+        public long HeroShards;
+        public int SummonTickets;
+        public int HeroXp;
+        public int Energy;
+        public int SpeedupMin5;
+        public long CreatedUtcTicks;
+    }
+
+    [Serializable]
+    public sealed class BagItemSaveEntry
+    {
+        public string Id;
+        public int Count;
+    }
+
+    [Serializable]
+    public sealed class BuildingPlotSaveEntry
+    {
+        public string Id;
+        public float X;
+        public float Z;
+        public bool Placed;
     }
 
     [Serializable]
@@ -76,7 +121,7 @@ namespace RiverLord.Core
     [Serializable]
     public sealed class RiverLordSaveData
     {
-        public int SchemaVersion = 2;
+        public int SchemaVersion = 3;
         public string PlayerId = "local-lord";
         public long LastSavedUtcTicks;
         public long FirstSessionUtcTicks;
@@ -117,6 +162,46 @@ namespace RiverLord.Core
         public List<HeroSaveEntry> Heroes = new List<HeroSaveEntry>();
         public List<SpeedUpSaveEntry> SpeedUps = new List<SpeedUpSaveEntry>();
         public List<ActiveTimer> ActiveTimers = new List<ActiveTimer>();
+
+        // Village HUD / live-ops
+        public int Energy = 120;
+        public int MaxEnergy = 120;
+        public long LastEnergyRegenUtcTicks;
+        public int VipLevel = 1;
+        public int VipXp;
+        public string VipDailyChestDate = "";
+        public long HeroXp = 3300;
+        public int SummonTickets = 3;
+        public int EnergyPotions = 2;
+        public int ResourceChests = 2;
+        public bool AvatarFrameUnlocked;
+        public bool StoreOpenedOnce;
+        public List<MailSaveEntry> Mail = new List<MailSaveEntry>();
+        public List<BagItemSaveEntry> BagItems = new List<BagItemSaveEntry>();
+        public List<string> ClaimedGuidedQuestIds = new List<string>();
+        public List<string> ClaimedAchievementIds = new List<string>();
+        public List<int> ClaimedPowerMilestones = new List<int>();
+        public long PowerEventEndUtcTicks;
+        public string FirstPurchaseUtcDate = "";
+        public List<int> ClaimedFirstPurchaseDays = new List<int>();
+        public string ValuableBundleChosenSku = "";
+        public List<int> ClaimedValuableBundleDays = new List<int>();
+        public int NewcomerPathDay = 1;
+        public int NewcomerPathPoints;
+        public List<string> ClaimedNewcomerTasks = new List<string>();
+        public List<int> ClaimedNewcomerMilestones = new List<int>();
+        public string LastNewcomerLoginDate = "";
+        public int NewcomerLoginDays;
+        public bool RaidBannerActive;
+        public long RaidBannerEndUtcTicks;
+        public string RaidBannerHeroId = "lina";
+        public List<string> UnlockedRuntimeHeroIds = new List<string>();
+        public List<BuildingPlotSaveEntry> BuildingPlots = new List<BuildingPlotSaveEntry>();
+        public int LordLevel = 1;
+        public int LordExp;
+        public int VillagePopulation = 8;
+        public bool ThirdBuilderUnlocked;
+        public bool FourthBuilderUnlocked;
     }
 
     public sealed class SaveManager : MonoBehaviour
@@ -269,8 +354,30 @@ namespace RiverLord.Core
             Data.CompletedDailyQuestIds ??= new List<string>();
             Data.PurchasedProductIds ??= new List<string>();
             Data.FirstDoubleConsumedSkus ??= new List<string>();
+            Data.Mail ??= new List<MailSaveEntry>();
+            Data.BagItems ??= new List<BagItemSaveEntry>();
+            Data.ClaimedGuidedQuestIds ??= new List<string>();
+            Data.ClaimedAchievementIds ??= new List<string>();
+            Data.ClaimedPowerMilestones ??= new List<int>();
+            Data.ClaimedFirstPurchaseDays ??= new List<int>();
+            Data.ClaimedValuableBundleDays ??= new List<int>();
+            Data.ClaimedNewcomerTasks ??= new List<string>();
+            Data.ClaimedNewcomerMilestones ??= new List<int>();
+            Data.UnlockedRuntimeHeroIds ??= new List<string>();
+            Data.BuildingPlots ??= new List<BuildingPlotSaveEntry>();
+            if (Data.MaxEnergy <= 0) Data.MaxEnergy = 120;
+            if (Data.Energy <= 0 && Data.SchemaVersion < 3) Data.Energy = Data.MaxEnergy;
+            if (Data.VipLevel <= 0) Data.VipLevel = 1;
+            if (Data.LordLevel <= 0) Data.LordLevel = 1;
+            if (Data.VillagePopulation <= 0) Data.VillagePopulation = 8;
+            if (Data.HeroXp <= 0 && Data.SchemaVersion < 3) Data.HeroXp = 3300;
             if (Data.FirstSessionUtcTicks <= 0) Data.FirstSessionUtcTicks = UtcClock.UtcTicks;
-            if (Data.SchemaVersion < 2) Data.SchemaVersion = 2;
+            if (Data.LastEnergyRegenUtcTicks <= 0) Data.LastEnergyRegenUtcTicks = UtcClock.UtcTicks;
+            if (Data.PowerEventEndUtcTicks <= 0)
+            {
+                Data.PowerEventEndUtcTicks = UtcClock.Now.AddDays(7).UtcTicks;
+            }
+            if (Data.SchemaVersion < 3) Data.SchemaVersion = 3;
         }
 
         private static RiverLordSaveData CreateStarterSave()
@@ -280,6 +387,16 @@ namespace RiverLord.Core
                 LastSavedUtcTicks = UtcClock.UtcTicks,
                 FirstSessionUtcTicks = UtcClock.UtcTicks,
                 LastDailyResetDate = UtcClock.TodayKey,
+                Energy = 120,
+                MaxEnergy = 120,
+                LastEnergyRegenUtcTicks = UtcClock.UtcTicks,
+                VipLevel = 1,
+                HeroXp = 3300,
+                SummonTickets = 3,
+                EnergyPotions = 2,
+                ResourceChests = 2,
+                PowerEventEndUtcTicks = UtcClock.Now.AddDays(7).UtcTicks,
+                NewcomerPathDay = 1,
                 SpeedUps = new List<SpeedUpSaveEntry>
                 {
                     new SpeedUpSaveEntry { Kind = SpeedUpKind.Min1, Count = 6 },

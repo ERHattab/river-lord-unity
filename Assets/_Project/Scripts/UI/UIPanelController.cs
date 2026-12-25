@@ -263,6 +263,11 @@ namespace RiverLord.UI
         public void OpenHeroCard(string heroId)
         {
             _selectedHeroId = string.IsNullOrEmpty(heroId) ? "rowan" : heroId;
+            if (VillageHudDirector.Instance != null)
+            {
+                VillageHudDirector.Instance.OpenHeroDetail(_selectedHeroId);
+                return;
+            }
             EnsureStudioChrome();
             if (_heroCardRoot != null) _heroCardRoot.SetActive(true);
             RefreshHeroCard();

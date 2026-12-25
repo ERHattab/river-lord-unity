@@ -43,6 +43,8 @@ namespace RiverLord.Story
         public GuidedQuest Current { get; private set; }
         public event Action<GuidedQuest> OnQuestChanged;
 
+        public bool IsReadyToClaim => Current != null && IsComplete(Current) && !IsClaimed(Current.questId);
+
         private RiverLordSaveData _save;
         private float _refreshTimer;
 
@@ -91,11 +93,25 @@ namespace RiverLord.Story
             var hud = UnityEngine.Object.FindFirstObjectByType<UI.UIPanelController>();
             GameManager.Instance?.Audio?.PlaySfx("click");
 
+            if (IsReadyToClaim)
+            {
+                ClaimCurrent();
+                return;
+            }
+
             switch (Current.kind)
             {
                 case QuestGoalKind.UpgradeBuilding:
                     router?.RouteToTarget(Current.targetId, Current.titleTr);
-                    hud?.OpenBuildingUpgradeCard(Current.targetId);
+                    int have = GameManager.Instance?.Buildings?.GetLevel(Current.payload) ?? 0;
+                    if (have <= 0)
+                    {
+                        RiverLord.UI.VillageHudDirector.Instance?.BeginPlacementForQuest(Current.payload);
+                    }
+                    else
+                    {
+                        hud?.OpenBuildingUpgradeCard(Current.targetId);
+                    }
                     break;
                 case QuestGoalKind.ClearExpedition:
                     router?.RouteToTarget("watchtower", Current.titleTr);
@@ -133,8 +149,72 @@ namespace RiverLord.Story
         public string TrackerLabelTr()
         {
             if (Current == null) return "Yol açık — yeni bir ferman bekle.";
-            int day = GameManager.Instance != null ? GameManager.Instance.LordshipDay : 1;
-            return $"{StorySagaCatalog.EraTitleTr(Current.era)}  ·  Gün {day}\n{Current.titleTr}";
+            GetProgress(Current, out int cur, out int req);
+            string mark = IsReadyToClaim ? "  ✓" : "";
+            return $"{Current.titleTr} ({cur}/{req}){mark}";
+        }
+
+        public int ClaimableCount => IsReadyToClaim ? 1 : 0;
+
+        public void GetProgress(GuidedQuest q, out int current, out int required)
+        {
+            current = 0;
+            required = q != null ? Math.Max(1, q.requiredValue) : 1;
+            var gm = GameManager.Instance;
+            if (gm == null || q == null) return;
+            switch (q.kind)
+            {
+                case QuestGoalKind.UpgradeBuilding:
+                    current = gm.Buildings != null ? gm.Buildings.GetLevel(q.payload) : 0;
+                    break;
+                case QuestGoalKind.ClearExpedition:
+                    current = gm.Expeditions != null ? gm.Expeditions.HighestClearedStage : 0;
+                    break;
+                case QuestGoalKind.UnlockHero:
+                    var entry = gm.Heroes?.GetEntry(q.payload);
+                    current = entry != null && entry.Unlocked ? 1 : 0;
+                    required = 1;
+                    break;
+                case QuestGoalKind.ExpandTerritory:
+                    current = gm.Territory != null ? gm.Territory.CurrentStage : 0;
+                    break;
+                case QuestGoalKind.StartResearch:
+                    current = gm.Research != null ? gm.Research.GetLevel(q.payload) : 0;
+                    break;
+                case QuestGoalKind.ForgeGear:
+                    var hero = gm.Heroes?.GetEntry(q.payload);
+                    current = hero != null ? hero.WeaponEnhance : 0;
+                    break;
+                case QuestGoalKind.ClaimDecree:
+                    current = _save != null && _save.LastDecreeClaimDate == UtcClock.TodayKey ? 1 : 0;
+                    required = 1;
+                    break;
+            }
+            current = Math.Min(current, required);
+        }
+
+        public bool ClaimCurrent()
+        {
+            if (!IsReadyToClaim || _save == null) return false;
+            _save.ClaimedGuidedQuestIds ??= new System.Collections.Generic.List<string>();
+            if (!_save.ClaimedGuidedQuestIds.Contains(Current.questId))
+            {
+                _save.ClaimedGuidedQuestIds.Add(Current.questId);
+            }
+
+            var reward = YearEconomyConfig.LoadOrFallback().DailyDecreeReward(GameManager.Instance?.LordshipDay ?? 1);
+            GameManager.Instance.Resources.AddBundle(new RiverLord.Economy.ResourceBundle(
+                gold: Math.Max(60, reward.Gold / 2),
+                wood: 40,
+                food: 40,
+                diamonds: 8));
+            if (SaveManager.Instance?.Data != null) SaveManager.Instance.Data.HeroXp += 180;
+            GameManager.Instance.Pass?.AddPoints(12);
+            GameEvents.RaiseToast("+180 EXP  +Kaynak");
+            RiverLord.UI.VillageHudDirector.Instance?.ShowFloatingReward("+180 EXP", "+Kaynak");
+            GameManager.Instance.Audio?.PlaySfx("coin");
+            Refresh();
+            return true;
         }
 
         private GuidedQuest ResolveCurrent()
@@ -142,9 +222,19 @@ namespace RiverLord.Story
             var authored = AuthoredChain();
             for (int i = 0; i < authored.Length; i++)
             {
-                if (!IsComplete(authored[i])) return authored[i];
+                if (!IsClaimed(authored[i].questId)) return authored[i];
             }
-            return BuildEndlessQuest();
+            var endless = BuildEndlessQuest();
+            if (IsClaimed(endless.questId) && IsComplete(endless))
+            {
+                return BuildEndlessQuest();
+            }
+            return endless;
+        }
+
+        private bool IsClaimed(string questId)
+        {
+            return _save?.ClaimedGuidedQuestIds != null && _save.ClaimedGuidedQuestIds.Contains(questId);
         }
 
         private bool IsComplete(GuidedQuest q)

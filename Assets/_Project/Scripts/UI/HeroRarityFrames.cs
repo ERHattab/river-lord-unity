@@ -34,8 +34,8 @@ namespace RiverLord.UI
             switch (rarity)
             {
                 case HeroRarity.UR: return new Color(0.62f, 0.50f, 0.26f, 0.95f);
-                case HeroRarity.SSR: return new Color(0.48f, 0.22f, 0.18f, 0.95f);
-                case HeroRarity.SR: return new Color(0.28f, 0.38f, 0.38f, 0.95f);
+                case HeroRarity.SSR: return new Color(0.42f, 0.28f, 0.48f, 0.95f);
+                case HeroRarity.SR: return new Color(0.28f, 0.40f, 0.52f, 0.95f);
                 case HeroRarity.R: return new Color(0.40f, 0.34f, 0.26f, 0.95f);
                 default: return new Color(0.32f, 0.30f, 0.26f, 0.95f);
             }

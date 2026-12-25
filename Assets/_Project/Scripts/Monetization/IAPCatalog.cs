@@ -42,11 +42,21 @@ namespace RiverLord.Monetization
         public const string Gems1999 = "rl_gems_1999";
         public const string Gems4999 = "rl_gems_4999";
         public const string Gems9999 = "rl_gems_9999";
+        public const string TwinDragonBrooch = "rl_twin_dragon_499";
+        public const string BuilderHammer = "rl_builder_hammer_199";
+        public const string ValuableSpecial = "rl_valuable_special_499";
+        public const string ValuablePrecious = "rl_valuable_precious_699";
+        public const string ValuableMagnificent = "rl_valuable_magnificent_999";
 
         public static readonly IapProduct[] Products =
         {
-            P(StarterLord, "İlk Lord Başlangıç Paketi", "Yüksek değerli kahraman parçası, hızlandırma ve elmas. Tek seferlik.", 0.99f, IapProductKind.NonConsumable, gems: 180, speed: 60, starter: true),
-            P(BuilderQueue, "Kalıcı 2. İnşaatçı Kuyruğu", "İkinci usta kalıcı olarak açılır. Aynı anda iki bina yükselir.", 2.99f, IapProductKind.NonConsumable, builder: true),
+            P(StarterLord, "İlk Yükleme", "UR kahraman, elmas, çağrı bileti ve 3 günlük hediye. Tek seferlik.", 0.99f, IapProductKind.NonConsumable, gems: 100, speed: 30, starter: true),
+            P(BuilderQueue, "SSR İnşaatçı Paketi", "İkinci usta, 300 elmas, VIP puanı ve kaynak tedariki.", 2.99f, IapProductKind.NonConsumable, gems: 300, builder: true),
+            P(TwinDragonBrooch, "İkiz Ejder Broşu Paketi", "Yadigâr broş, elmas ve kahraman parçası.", 4.99f, IapProductKind.NonConsumable, gems: 420, speed: 45),
+            P(BuilderHammer, "İnşaatçı Çekici Paketi", "3 günlük 2. usta kirası ve inşa hızlandırmaları.", 1.99f, IapProductKind.Consumable, gems: 80, speed: 60),
+            P(ValuableSpecial, "Özel Paket", "Değerli Etkinlik — yalnızca bir paket seçilir.", 4.99f, IapProductKind.NonConsumable, gems: 200),
+            P(ValuablePrecious, "Değerli Paket", "Değerli Etkinlik — yalnızca bir paket seçilir.", 6.99f, IapProductKind.NonConsumable, gems: 360),
+            P(ValuableMagnificent, "Muhteşem Paket", "Değerli Etkinlik — yalnızca bir paket seçilir.", 9.99f, IapProductKind.NonConsumable, gems: 560),
             P(MonthlyCard, "Aylık Beylik Kartı", "30 gün boyunca her gün elmas ve hızlandırma.", 4.99f, IapProductKind.SubscriptionLike, monthly: true),
             P(RiverPass, "Nehir Pass", "Sezonluk görev ödül yolu — premium hat açılır.", 9.99f, IapProductKind.NonConsumable, pass: true),
             P(Gems099, "Elmas Kesesi", "Küçük elmas ve hızlandırma paketi.", 0.99f, IapProductKind.Consumable, gems: 80, speed: 15, firstDouble: true),
