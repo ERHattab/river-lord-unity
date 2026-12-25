@@ -1,0 +1,334 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RiverLord.Presentation
+{
+    /// <summary>
+    /// Plays imported GLB Animation / Animator clips on characters, enemies, bosses, and mounts.
+    /// Falls back to a subtle root breath/bob when a model has no clips so nothing stays frozen.
+    /// </summary>
+    public sealed class GltfClipAnimator : MonoBehaviour
+    {
+        private const float CrossFadeSeconds = 0.16f;
+
+        private Animation _legacy;
+        private Animator _animator;
+        private string _idle;
+        private string _move;
+        private string _attack;
+        private string _death;
+        private string _current;
+        private bool _hasClips;
+        private bool _dead;
+        private bool _bobFallback;
+        private Vector3 _baseLocalPos;
+        private float _bobPhase;
+        private float _returnToIdleAt;
+        private bool _moving;
+
+        public bool HasClips => _hasClips;
+        public bool IsDead => _dead;
+
+        public static GltfClipAnimator EnsureOn(GameObject root, bool bobIfNoClips)
+        {
+            if (root == null) return null;
+            var existing = root.GetComponent<GltfClipAnimator>() ?? root.GetComponentInChildren<GltfClipAnimator>(true);
+            if (existing != null)
+            {
+                existing.Bind();
+                existing.PlayIdle();
+                return existing;
+            }
+
+            bool hasPlayback = HasPlayableClips(root);
+            if (!hasPlayback && !bobIfNoClips) return null;
+
+            var host = root.GetComponent<GltfClipAnimator>() ?? root.AddComponent<GltfClipAnimator>();
+            host.Bind();
+            host.PlayIdle();
+            return host;
+        }
+
+        public static bool HasPlayableClips(GameObject root)
+        {
+            if (root == null) return false;
+            var animations = root.GetComponentsInChildren<Animation>(true);
+            for (int i = 0; i < animations.Length; i++)
+            {
+                if (CountLegacyClips(animations[i]) > 0) return true;
+            }
+
+            var animators = root.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < animators.Length; i++)
+            {
+                if (CountAnimatorClips(animators[i]) > 0) return true;
+            }
+
+            return false;
+        }
+
+        private void Awake()
+        {
+            _baseLocalPos = transform.localPosition;
+            Bind();
+        }
+
+        private void Start()
+        {
+            PlayIdle();
+        }
+
+        public void Bind()
+        {
+            _legacy = FindLegacyAnimation();
+            _animator = FindAnimator();
+            var names = CollectClipNames();
+            _idle = PickClip(names, "idle", "stand", "breathe", "flying_idle", "flying idle");
+            _move = PickClip(names, "walk", "run", "gallop", "move", "fly");
+            _attack = PickClip(names, "attack", "slash", "swing", "cast", "bite", "hit");
+            _death = PickClip(names, "death", "die");
+            if (string.IsNullOrEmpty(_idle) && names.Count > 0) _idle = names[0];
+            if (string.IsNullOrEmpty(_move)) _move = _idle;
+            _hasClips = names.Count > 0;
+            _bobFallback = !_hasClips;
+            ConfigureLegacyPlayback();
+        }
+
+        public void PlayIdle()
+        {
+            if (_dead) return;
+            _moving = false;
+            _returnToIdleAt = 0f;
+            PlayClip(_idle, loop: true);
+        }
+
+        public void PlayMove()
+        {
+            if (_dead) return;
+            _moving = true;
+            _returnToIdleAt = 0f;
+            PlayClip(!string.IsNullOrEmpty(_move) ? _move : _idle, loop: true);
+        }
+
+        public void PlayAttack()
+        {
+            if (_dead) return;
+            _moving = false;
+            string clip = !string.IsNullOrEmpty(_attack) ? _attack : _idle;
+            PlayClip(clip, loop: false);
+            _returnToIdleAt = Time.time + ClipLength(clip, 0.55f);
+        }
+
+        public void PlayDeath()
+        {
+            _dead = true;
+            _moving = false;
+            _returnToIdleAt = 0f;
+            string clip = !string.IsNullOrEmpty(_death) ? _death : _idle;
+            PlayClip(clip, loop: false);
+        }
+
+        public void SetMoving(bool moving)
+        {
+            if (_dead) return;
+            if (moving) PlayMove();
+            else PlayIdle();
+        }
+
+        private void Update()
+        {
+            if (_returnToIdleAt > 0f && Time.time >= _returnToIdleAt && !_dead)
+            {
+                _returnToIdleAt = 0f;
+                if (_moving) PlayMove();
+                else PlayIdle();
+            }
+
+            if (!_bobFallback) return;
+
+            _bobPhase += Time.deltaTime * (_moving ? 7.4f : 1.8f);
+            float amp = _moving ? 0.035f : 0.014f;
+            transform.localPosition = _baseLocalPos + Vector3.up * (Mathf.Sin(_bobPhase) * amp);
+        }
+
+        private void PlayClip(string clipName, bool loop)
+        {
+            if (string.IsNullOrEmpty(clipName) || !_hasClips)
+            {
+                _current = clipName;
+                return;
+            }
+
+            if (_current == clipName && loop && IsPlaying(clipName)) return;
+            _current = clipName;
+
+            if (_legacy != null)
+            {
+                var state = _legacy[clipName];
+                if (state != null)
+                {
+                    state.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
+                    _legacy.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
+                }
+                _legacy.CrossFade(clipName, CrossFadeSeconds);
+                return;
+            }
+
+            if (_animator != null)
+            {
+                _animator.CrossFade(clipName, CrossFadeSeconds, 0);
+            }
+        }
+
+        private bool IsPlaying(string clipName)
+        {
+            if (_legacy != null) return _legacy.IsPlaying(clipName);
+            if (_animator == null) return false;
+            var info = _animator.GetCurrentAnimatorStateInfo(0);
+            return info.IsName(clipName);
+        }
+
+        private float ClipLength(string clipName, float fallback)
+        {
+            if (string.IsNullOrEmpty(clipName)) return fallback;
+            if (_legacy != null)
+            {
+                var clip = _legacy.GetClip(clipName);
+                if (clip != null && clip.length > 0.05f) return clip.length;
+            }
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                var clips = _animator.runtimeAnimatorController.animationClips;
+                if (clips != null)
+                {
+                    for (int i = 0; i < clips.Length; i++)
+                    {
+                        if (clips[i] != null && clips[i].name == clipName && clips[i].length > 0.05f)
+                        {
+                            return clips[i].length;
+                        }
+                    }
+                }
+            }
+            return fallback;
+        }
+
+        private void ConfigureLegacyPlayback()
+        {
+            if (_legacy == null) return;
+            _legacy.playAutomatically = true;
+            _legacy.wrapMode = WrapMode.Loop;
+            foreach (AnimationState state in _legacy)
+            {
+                if (state == null) continue;
+                bool death = NameMatches(state.name, "death", "die");
+                state.wrapMode = death ? WrapMode.Once : WrapMode.Loop;
+            }
+        }
+
+        private Animation FindLegacyAnimation()
+        {
+            var local = GetComponent<Animation>();
+            if (CountLegacyClips(local) > 0) return local;
+            var all = GetComponentsInChildren<Animation>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (CountLegacyClips(all[i]) > 0) return all[i];
+            }
+            return local;
+        }
+
+        private Animator FindAnimator()
+        {
+            var local = GetComponent<Animator>();
+            if (CountAnimatorClips(local) > 0) return local;
+            var all = GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (CountAnimatorClips(all[i]) > 0) return all[i];
+            }
+            return local;
+        }
+
+        private List<string> CollectClipNames()
+        {
+            var names = new List<string>();
+            if (_legacy != null)
+            {
+                foreach (AnimationState state in _legacy)
+                {
+                    if (state == null || string.IsNullOrEmpty(state.name)) continue;
+                    if (!names.Contains(state.name)) names.Add(state.name);
+                }
+
+                if (_legacy.clip != null && !names.Contains(_legacy.clip.name))
+                {
+                    names.Add(_legacy.clip.name);
+                }
+            }
+
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                var clips = _animator.runtimeAnimatorController.animationClips;
+                if (clips != null)
+                {
+                    for (int i = 0; i < clips.Length; i++)
+                    {
+                        if (clips[i] == null || string.IsNullOrEmpty(clips[i].name)) continue;
+                        if (!names.Contains(clips[i].name)) names.Add(clips[i].name);
+                    }
+                }
+            }
+
+            return names;
+        }
+
+        private static string PickClip(List<string> names, params string[] tokens)
+        {
+            if (names == null || names.Count == 0 || tokens == null) return null;
+            for (int t = 0; t < tokens.Length; t++)
+            {
+                string token = tokens[t];
+                for (int i = 0; i < names.Count; i++)
+                {
+                    if (NameMatches(names[i], token)) return names[i];
+                }
+            }
+            return null;
+        }
+
+        private static bool NameMatches(string clipName, params string[] tokens)
+        {
+            if (string.IsNullOrEmpty(clipName) || tokens == null) return false;
+            string n = clipName.ToLowerInvariant();
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(tokens[i]) && n.IndexOf(tokens[i], StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static int CountLegacyClips(Animation animation)
+        {
+            if (animation == null) return 0;
+            int count = 0;
+            foreach (AnimationState state in animation)
+            {
+                if (state != null) count++;
+            }
+            if (count == 0 && animation.clip != null) count = 1;
+            return count;
+        }
+
+        private static int CountAnimatorClips(Animator animator)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return 0;
+            var clips = animator.runtimeAnimatorController.animationClips;
+            return clips != null ? clips.Length : 0;
+        }
+    }
+}

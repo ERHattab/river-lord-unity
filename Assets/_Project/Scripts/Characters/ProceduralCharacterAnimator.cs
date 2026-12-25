@@ -1,4 +1,5 @@
 using UnityEngine;
+using RiverLord.Presentation;
 
 namespace RiverLord.Characters
 {
@@ -37,9 +38,11 @@ namespace RiverLord.Characters
         private Vector3 _hipsBase;
         private Renderer[] _flashRenderers;
         private Color[] _flashColors;
+        private GltfClipAnimator _clipAnimator;
 
         private void Start()
         {
+            _clipAnimator = GetComponent<GltfClipAnimator>() ?? GetComponentInChildren<GltfClipAnimator>(true);
             if (hips != null) _hipsBase = hips.localPosition;
             _flashRenderers = GetComponentsInChildren<Renderer>();
             _flashColors = new Color[_flashRenderers.Length];
@@ -53,36 +56,80 @@ namespace RiverLord.Characters
         public void SetLocomotion(float speed)
         {
             moveSpeed = speed;
+            EnsureClipAnimator();
             if (state == CharacterAnimState.Attack || state == CharacterAnimState.Hit || state == CharacterAnimState.Gather) return;
             if (speed > 3.2f) state = CharacterAnimState.Run;
             else if (speed > 0.15f) state = CharacterAnimState.Walk;
             else if (state != CharacterAnimState.Flee) state = CharacterAnimState.Idle;
+            if (_clipAnimator != null)
+            {
+                if (state == CharacterAnimState.Walk || state == CharacterAnimState.Run || state == CharacterAnimState.Flee)
+                    _clipAnimator.PlayMove();
+                else
+                    _clipAnimator.PlayIdle();
+            }
         }
 
         public void PlayAttack()
         {
             state = CharacterAnimState.Attack;
             _attackTimer = 0.42f;
+            EnsureClipAnimator();
+            _clipAnimator?.PlayAttack();
         }
 
         public void PlayGather()
         {
             state = CharacterAnimState.Gather;
+            EnsureClipAnimator();
+            _clipAnimator?.PlayAttack();
         }
 
         public void PlayFlee()
         {
             state = CharacterAnimState.Flee;
+            EnsureClipAnimator();
+            _clipAnimator?.PlayMove();
         }
 
         public void PlayHit()
         {
             state = CharacterAnimState.Hit;
             _hitTimer = 0.22f;
+            EnsureClipAnimator();
+            _clipAnimator?.PlayAttack();
+        }
+
+        public void PlayIdle()
+        {
+            state = CharacterAnimState.Idle;
+            EnsureClipAnimator();
+            _clipAnimator?.PlayIdle();
+        }
+
+        public void PlayDeath()
+        {
+            EnsureClipAnimator();
+            _clipAnimator?.PlayDeath();
+        }
+
+        private void EnsureClipAnimator()
+        {
+            if (_clipAnimator == null)
+            {
+                _clipAnimator = GetComponent<GltfClipAnimator>() ?? GetComponentInChildren<GltfClipAnimator>(true);
+            }
         }
 
         private void Update()
         {
+            EnsureClipAnimator();
+            if (_clipAnimator != null && _clipAnimator.HasClips)
+            {
+                TickHitFlashOnly();
+                return;
+            }
+
             float dt = Time.deltaTime;
             float cadence = state == CharacterAnimState.Run || state == CharacterAnimState.Flee ? 11f : 7.2f;
             _phase += dt * (state == CharacterAnimState.Idle ? 1.8f : cadence);
@@ -143,6 +190,20 @@ namespace RiverLord.Characters
                     ApplyFlash(false);
                     if (state == CharacterAnimState.Hit) state = CharacterAnimState.Idle;
                 }
+            }
+        }
+
+        private void TickHitFlashOnly()
+        {
+            if (_hitTimer <= 0f) return;
+            _hitTimer -= Time.deltaTime;
+            ApplyFlash(true);
+            transform.position += -transform.forward * Time.deltaTime * 1.6f;
+            if (_hitTimer <= 0f)
+            {
+                ApplyFlash(false);
+                if (state == CharacterAnimState.Hit) state = CharacterAnimState.Idle;
+                _clipAnimator?.PlayIdle();
             }
         }
 

@@ -6,7 +6,7 @@ namespace RiverLord.Feel
 {
     /// <summary>
     /// Lightweight tactile layer: studio SFX from Assets/_Project/Art/Audio with null-safe
-    /// fallbacks, plus subtle Android Handheld.Vibrate on meaningful taps and combat beats.
+    /// fallbacks, plus short Android VibrationEffect ticks instead of full-device Handheld.Vibrate.
     /// </summary>
     public sealed class GameFeelManager : MonoBehaviour
     {
@@ -73,9 +73,12 @@ namespace RiverLord.Feel
             _lastHapticTime = Time.unscaledTime;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-            Handheld.Vibrate();
+            PulseAndroid(strength);
 #elif UNITY_IOS && !UNITY_EDITOR
-            Handheld.Vibrate();
+            if (strength != HapticStrength.Light)
+            {
+                Handheld.Vibrate();
+            }
 #else
             if (strength == HapticStrength.Heavy)
             {
@@ -83,6 +86,43 @@ namespace RiverLord.Feel
             }
 #endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private static void PulseAndroid(HapticStrength strength)
+        {
+            long durationMs = strength == HapticStrength.Heavy ? 30L : strength == HapticStrength.Medium ? 18L : 12L;
+            int amplitude = strength == HapticStrength.Heavy ? 140 : strength == HapticStrength.Medium ? 90 : 60;
+            try
+            {
+                using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
+                {
+                    if (vibrator == null) return;
+                    using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+                    {
+                        int sdk = version.GetStatic<int>("SDK_INT");
+                        if (sdk >= 26)
+                        {
+                            using (var effectClass = new AndroidJavaClass("android.os.VibrationEffect"))
+                            using (var effect = effectClass.CallStatic<AndroidJavaObject>("createOneShot", durationMs, amplitude))
+                            {
+                                vibrator.Call("vibrate", effect);
+                            }
+                        }
+                        else
+                        {
+                            vibrator.Call("vibrate", durationMs);
+                        }
+                    }
+                }
+            }
+            catch (System.Exception)
+            {
+                // Devices without a vibrator, or OEM wrappers, must never crash the tap path.
+            }
+        }
+#endif
     }
 
     public enum HapticStrength

@@ -40,6 +40,7 @@ namespace RiverLord.Art
             if (instance == null) return;
             MedievalPaletteNormalizer.Apply(instance);
             ModelScaleNormalizer.Normalize(instance, assetId, ground);
+            RiverLord.Presentation.GltfClipAnimator.EnsureOn(instance, bobIfNoClips: false);
         }
 
         public static void SpawnGlbOrFallback(string glbPath, string assetId, Transform parent, Vector3 localPos, bool ground, System.Action<GameObject> onDone)

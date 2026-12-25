@@ -15,17 +15,20 @@ namespace RiverLord.World
         private static Shader _water;
         private static Shader _particles;
 
-        public static Shader LitShader => _lit != null ? _lit : (_lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-        public static Shader UnlitShader => _unlit != null ? _unlit : (_unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color"));
-        public static Shader ParticleShader => _particles != null ? _particles : (_particles =
-            Shader.Find("Universal Render Pipeline/Particles/Unlit")
-            ?? Shader.Find("Particles/Standard Unlit")
-            ?? UnlitShader);
+        public static Shader LitShader => _lit != null ? _lit : (_lit = ResolveShader(
+            "Universal Render Pipeline/Lit", "Standard", "Unlit/Color", "Sprites/Default"));
+        public static Shader UnlitShader => _unlit != null ? _unlit : (_unlit = ResolveShader(
+            "Universal Render Pipeline/Unlit", "Unlit/Color", "Sprites/Default", "Universal Render Pipeline/Lit"));
+        public static Shader ParticleShader => _particles != null ? _particles : (_particles = ResolveShader(
+            "Universal Render Pipeline/Particles/Unlit",
+            "Particles/Standard Unlit",
+            "Universal Render Pipeline/Unlit",
+            "Sprites/Default"));
 
         public static Material Lit(string key, Color color, float metallic = 0f, float smoothness = 0.28f, Texture2D albedo = null)
         {
             if (Cache.TryGetValue(key, out var existing) && existing != null) return existing;
-            var mat = new Material(LitShader != null ? LitShader : UnlitShader);
+            var mat = CreateSafeMaterial(LitShader ?? UnlitShader, "RiverLord/FallbackLit");
             ApplyColor(mat, MedievalPaletteNormalizer.WeatherColor(color, key));
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
@@ -69,11 +72,11 @@ namespace RiverLord.World
                 return resourceMat;
             }
 
-            _water ??= Shader.Find("RiverLord/Water");
+            _water ??= ResolveShader("RiverLord/Water");
             Material mat;
             if (_water != null)
             {
-                mat = new Material(_water);
+                mat = CreateSafeMaterial(_water, "RiverLord/RiverLordWater");
                 ApplyMutedWaterColors(mat);
                 BindWaterMaps(mat);
             }
@@ -103,7 +106,7 @@ namespace RiverLord.World
             muted.a = color.a;
             string key = "pt_" + ColorUtility.ToHtmlStringRGBA(muted);
             if (Cache.TryGetValue(key, out var existing) && existing != null) return existing;
-            var mat = new Material(ParticleShader != null ? ParticleShader : UnlitShader);
+            var mat = CreateSafeMaterial(ParticleShader ?? UnlitShader, "RiverLord/FallbackParticles");
             ApplyColor(mat, muted);
             Cache[key] = mat;
             return mat;
@@ -164,6 +167,53 @@ namespace RiverLord.World
                 mat.SetTexture("_MainTex", albedo);
                 mat.SetTextureScale("_MainTex", tiling);
             }
+        }
+
+        private static Shader ResolveShader(params string[] names)
+        {
+            if (names != null)
+            {
+                for (int i = 0; i < names.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(names[i])) continue;
+                    var found = Shader.Find(names[i]);
+                    if (found != null) return found;
+                }
+            }
+
+            var litFallback = Resources.Load<Material>("RiverLord/FallbackLit");
+            if (litFallback != null && litFallback.shader != null) return litFallback.shader;
+            var unlitFallback = Resources.Load<Material>("RiverLord/FallbackUnlit");
+            if (unlitFallback != null && unlitFallback.shader != null) return unlitFallback.shader;
+            var sprite = Shader.Find("Sprites/Default");
+            if (sprite != null) return sprite;
+            return Shader.Find("Hidden/InternalErrorShader");
+        }
+
+        private static Material CreateSafeMaterial(Shader shader, string resourcePath)
+        {
+            if (shader != null) return new Material(shader);
+            if (!string.IsNullOrEmpty(resourcePath))
+            {
+                var resourceMat = Resources.Load<Material>(resourcePath);
+                if (resourceMat != null) return new Material(resourceMat);
+            }
+
+            var fallbackShader = ResolveShader(
+                "Universal Render Pipeline/Lit",
+                "Universal Render Pipeline/Unlit",
+                "Sprites/Default",
+                "Unlit/Color");
+            if (fallbackShader != null) return new Material(fallbackShader);
+
+            var litFallback = Resources.Load<Material>("RiverLord/FallbackLit");
+            if (litFallback != null) return new Material(litFallback);
+
+            var last = Shader.Find("Sprites/Default") ?? Shader.Find("Hidden/InternalErrorShader");
+            if (last != null) return new Material(last);
+            var any = Resources.Load<Material>("RiverLord/FallbackUnlit") ?? Resources.Load<Material>("RiverLord/FallbackParticles");
+            if (any != null && any.shader != null) return new Material(any.shader);
+            throw new System.InvalidOperationException("River Lord could not resolve a valid shader for runtime materials.");
         }
 
         private static void ApplyMutedWaterColors(Material mat)

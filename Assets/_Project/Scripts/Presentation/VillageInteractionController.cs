@@ -46,7 +46,7 @@ namespace RiverLord.Presentation
             {
                 _down = false;
                 if ((pos - _downPos).sqrMagnitude > 180f) return;
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+                if (VillageCameraController.IsPointerOverUI()) return;
                 TrySelect(pos);
             }
         }

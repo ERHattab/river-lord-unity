@@ -17,6 +17,14 @@ namespace RiverLord.Characters
 
         private void Update()
         {
+            var clip = GetComponent<RiverLord.Presentation.GltfClipAnimator>()
+                       ?? GetComponentInChildren<RiverLord.Presentation.GltfClipAnimator>(true);
+            if (clip != null)
+            {
+                clip.SetMoving(moving);
+                if (clip.HasClips) return;
+            }
+
             _phase += Time.deltaTime * (moving ? 9.5f * gaitSpeed : 1.6f);
             float swing = moving ? 28f : 4f;
             if (legs != null)
@@ -55,7 +63,11 @@ namespace RiverLord.Characters
                 {
                     GltfModelSpawner.SpawnGlbAsync(glb, root.transform, Vector3.zero, 1f, go =>
                     {
-                        if (go != null) StudioArtSpawner.FinishImported(go, mountId, true);
+                        if (go != null)
+                        {
+                            StudioArtSpawner.FinishImported(go, mountId, true);
+                            RiverLord.Presentation.GltfClipAnimator.EnsureOn(go, bobIfNoClips: true);
+                        }
                     });
                     var pending = root.AddComponent<HorseActor>();
                     var pendingSocket = StudioPrims.Empty(root.transform, "RiderSocket", new Vector3(0f, 1.42f, 0.02f));
@@ -68,6 +80,7 @@ namespace RiverLord.Characters
                 var actorImported = root.AddComponent<HorseActor>();
                 var socketImported = StudioPrims.Empty(root.transform, "RiderSocket", new Vector3(0f, 1.42f, 0.02f));
                 actorImported.riderSocket = socketImported.transform;
+                RiverLord.Presentation.GltfClipAnimator.EnsureOn(imported, bobIfNoClips: true);
                 return actorImported;
             }
 

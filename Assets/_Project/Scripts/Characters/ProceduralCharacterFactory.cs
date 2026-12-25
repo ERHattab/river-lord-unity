@@ -1,5 +1,6 @@
 using UnityEngine;
 using RiverLord.Art;
+using RiverLord.Presentation;
 using RiverLord.World;
 
 namespace RiverLord.Characters
@@ -73,6 +74,7 @@ namespace RiverLord.Characters
                         var body = root.transform.Find("BodyRoot");
                         if (body != null) UnityEngine.Object.Destroy(body.gameObject);
                         AttachWeaponsToImported(root.transform, characterId);
+                        GltfClipAnimator.EnsureOn(go, bobIfNoClips: true);
                     }
                 });
             }
@@ -84,6 +86,7 @@ namespace RiverLord.Characters
                 anim = root.GetComponent<ProceduralCharacterAnimator>() ?? root.AddComponent<ProceduralCharacterAnimator>();
                 weapon = AttachWeaponsToImported(root.transform, characterId);
                 anim.weapon = weapon;
+                GltfClipAnimator.EnsureOn(visual, bobIfNoClips: true);
             }
             else if (waitingForGlb)
             {
@@ -348,10 +351,58 @@ namespace RiverLord.Characters
 
         private static Transform AttachWeaponsToImported(Transform root, string characterId)
         {
+            if (HasBuiltInWeapon(root, characterId))
+            {
+                return FindBuiltInWeapon(root) ?? root;
+            }
+
             WeaponFactory.ResolveLoadout(characterId, out var main, out var off, out var metal);
             var handR = FindDeep(root, "RightHand") ?? FindDeep(root, "Hand_R") ?? FindDeep(root, "hand_r") ?? root;
             var handL = FindDeep(root, "LeftHand") ?? FindDeep(root, "Hand_L") ?? FindDeep(root, "hand_l") ?? root;
             return WeaponFactory.AttachLoadout(handR, handL, main, off, metal, characterId);
+        }
+
+        private static bool HasBuiltInWeapon(Transform root, string characterId)
+        {
+            if (root == null) return false;
+            if (!string.IsNullOrEmpty(characterId)
+                && characterId.IndexOf("axe_raider", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            return FindBuiltInWeapon(root) != null;
+        }
+
+        private static Transform FindBuiltInWeapon(Transform root)
+        {
+            if (root == null) return null;
+            string[] tokens =
+            {
+                "weapon", "wpn_", "axe", "sword", "shield", "bow", "staff", "spear",
+                "hammer", "mace", "dagger", "torch", "blade", "battleaxe"
+            };
+            return FindDeepMatching(root, tokens);
+        }
+
+        private static Transform FindDeepMatching(Transform root, string[] tokens)
+        {
+            if (root == null || tokens == null) return null;
+            string n = root.name ?? string.Empty;
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                if (n.IndexOf(tokens[i], System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return root;
+                }
+            }
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindDeepMatching(root.GetChild(i), tokens);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private static Transform FindDeep(Transform root, string name)
