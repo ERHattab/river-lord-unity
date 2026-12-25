@@ -167,7 +167,7 @@ namespace RiverLord.EditorTools
                 ("lina", "Lina", "Pınar Ustası", HeroRarity.R, HeroRole.Healer, true, 25, "Temiz Su & Ocak Verimi +%20", new Color(0.34f, 0.46f, 0.38f)),
                 ("bram", "Bram", "Set Ustası", HeroRarity.SR, HeroRole.Guardian, false, 38, "Taş Bendi & Savunma +%22", new Color(0.42f, 0.36f, 0.40f)),
                 ("sera", "Sera", "Kıyı Okçusu", HeroRarity.SR, HeroRole.Ranger, false, 40, "Sefer Ganimeti +%18", new Color(0.46f, 0.32f, 0.30f)),
-                ("alparslan", "Alparslan", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, false, 58, "Tüm Ordu Saldırısı +%28", new Color(0.62f, 0.50f, 0.26f)),
+                ("alparslan", "Lord", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, false, 58, "Tüm Ordu Saldırısı +%28", new Color(0.62f, 0.50f, 0.26f)),
                 ("elara", "Elara", "Pınar Kâhini", HeroRarity.SSR, HeroRole.Arcanist, false, 56, "Araştırma & İnşa Hızı +%25", new Color(0.58f, 0.50f, 0.32f)),
             };
 

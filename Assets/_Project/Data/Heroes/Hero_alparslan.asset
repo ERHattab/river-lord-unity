@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hero_alparslan
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Heroes.HeroDataSO
   heroId: alparslan
-  displayNameTr: Alparslan
+  displayNameTr: Lord
   titleTr: "Nehir Komutan\u0131"
   rarity: 2
   role: 4

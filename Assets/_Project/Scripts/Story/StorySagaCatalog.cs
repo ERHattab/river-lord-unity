@@ -58,7 +58,7 @@ namespace RiverLord.Story
 
         public static readonly SagaSequence RiverBandits = Seq(
             "cs_era2_bandits", StoryEra.ValleyConsolidation, "Nehir Haydutları",
-            Beat("rb1", StoryEra.ValleyConsolidation, "Nehir Haydutları", "Alparslan — Nehir Komutanı", "alparslan",
+            Beat("rb1", StoryEra.ValleyConsolidation, "Nehir Haydutları", "Lord — Nehir Komutanı", "alparslan",
                 "Haydut kayıkları sisin içinden geliyor. Atımı ver, hattı ben tutarım.",
                 new Vector3(10f, 12f, 2f), new Vector3(6f, 0f, 6f), 3.6f, "alparslan", new Vector3(5.4f, 0f, -6.2f)),
             Beat("rb2", StoryEra.ValleyConsolidation, "Nehir Haydutları", "Elara — Pınar Kâhini", "elara",
@@ -74,7 +74,7 @@ namespace RiverLord.Story
             Beat("d2", StoryEra.RivalWarlords, "Baraj Kuşatması", "Nehir Beyi", "lord",
                 "Barajı başınıza yıkacağız. Demir savaş beyleri de ardınızdan gelecek.",
                 new Vector3(0f, 13f, 4f), new Vector3(0f, 0f, 12f), 3.6f, "lord", new Vector3(0f, 0f, 8f)),
-            Beat("d3", StoryEra.RivalWarlords, "Baraj Kuşatması", "Alparslan — Nehir Komutanı", "alparslan",
+            Beat("d3", StoryEra.RivalWarlords, "Baraj Kuşatması", "Lord — Nehir Komutanı", "alparslan",
                 "Kapı çatladı. Yeni topraklar sisin ardında — harita açılıyor Beyim.",
                 new Vector3(4f, 13f, 6f), new Vector3(0f, 0f, 14f), 3.5f)
         );
@@ -97,7 +97,7 @@ namespace RiverLord.Story
             Beat("wy2", StoryEra.ImperialAscent, "Wyvern Hükümdarı", "Nehir Beyi", "lord",
                 "Ejderha da olsa, taç da olsa — bu nehir boyun eğmeyecek.",
                 new Vector3(-2f, 14f, 4f), new Vector3(0f, 1f, 15f), 3.6f, "lord", new Vector3(0f, 0f, 10f)),
-            Beat("wy3", StoryEra.ImperialAscent, "Wyvern Hükümdarı", "Alparslan — Nehir Komutanı", "alparslan",
+            Beat("wy3", StoryEra.ImperialAscent, "Wyvern Hükümdarı", "Lord — Nehir Komutanı", "alparslan",
                 "Hükümdar düşerse vasal topraklar diz çöker. Dünya fermanı senin kaleminde.",
                 new Vector3(3f, 14f, 5f), new Vector3(0f, 0f, 12f), 3.6f)
         );
