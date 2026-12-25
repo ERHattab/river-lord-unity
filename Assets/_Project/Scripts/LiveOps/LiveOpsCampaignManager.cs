@@ -171,7 +171,7 @@ namespace RiverLord.LiveOps
                 heroes?.EnsureRuntimeHeroes();
                 UnlockHero("alparslan");
                 GameManager.Instance.Resources.Add(ResourceType.Diamonds, 100);
-                GameEvents.RaiseToast("Gün 1: UR Alparslan ve 100 elmas indi.");
+                GameEvents.RaiseToast("Gün 1: UR Lord ve 100 elmas indi.");
             }
             else if (day == 2)
             {

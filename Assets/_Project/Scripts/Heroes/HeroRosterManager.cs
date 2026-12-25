@@ -367,7 +367,7 @@ namespace RiverLord.Heroes
             AddRuntimeHero("lina", "Lina", "Pınar Ustası", HeroRarity.R, HeroRole.Healer, 25, "Temiz Su & Ocak Verimi +%20");
             AddRuntimeHero("bram", "Bram", "Set Ustası", HeroRarity.SR, HeroRole.Guardian, 38, "Taş Bendi & Savunma +%22");
             AddRuntimeHero("sera", "Sera", "Kıyı Okçusu", HeroRarity.SR, HeroRole.Ranger, 40, "Sefer Ganimeti +%18");
-            AddRuntimeHero("alparslan", "Alparslan", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, 58, "Tüm Ordu Saldırısı +%28");
+            AddRuntimeHero("alparslan", "Lord", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, 58, "Tüm Ordu Saldırısı +%28");
             AddRuntimeHero("elara", "Elara", "Pınar Kâhini", HeroRarity.SSR, HeroRole.Arcanist, 56, "Araştırma & İnşa Hızı +%25");
             var rowan = GetEntry("rowan");
             var lina = GetEntry("lina");

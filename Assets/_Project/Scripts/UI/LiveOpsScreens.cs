@@ -191,7 +191,7 @@ namespace RiverLord.UI
             _firstHero.sprite = AssetOverrideRegistry.LoadPortrait("alparslan");
             _firstHero.color = _firstHero.sprite != null ? Color.white : HeroFallback();
             string cry = "Nehir benimle yürür!";
-            string reward = _firstDay == 1 ? "UR Alparslan + 100 Elmas" : _firstDay == 2 ? "10 Çağrı Bileti + Avatar Çerçevesi" : "100K EXP İksiri";
+            string reward = _firstDay == 1 ? "UR Lord + 100 Elmas" : _firstDay == 2 ? "10 Çağrı Bileti + Avatar Çerçevesi" : "100K EXP İksiri";
             if (_firstBody != null) _firstBody.text = $"\"{cry}\"\nGün {_firstDay}: {reward}";
             bool owned = live != null && live.FirstPurchaseOwned;
             if (_firstBuyLabel != null)

@@ -110,7 +110,7 @@ namespace RiverLord.UI
             var img = go.GetComponent<Image>();
             if (img != null)
             {
-                img.type = Image.Type.Simple;
+                img.type = UnityEngine.UI.Image.Type.Simple;
                 img.preserveAspect = true;
                 img.color = Color.white;
             }
@@ -137,14 +137,14 @@ namespace RiverLord.UI
             if (sprite != null)
             {
                 img.sprite = sprite;
-                img.type = Image.Type.Filled;
-                img.fillMethod = Image.FillMethod.Horizontal;
+                img.type = UnityEngine.UI.Image.Type.Filled;
+                img.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
                 img.color = Color.white;
             }
             else
             {
-                img.type = Image.Type.Filled;
-                img.fillMethod = Image.FillMethod.Horizontal;
+                img.type = UnityEngine.UI.Image.Type.Filled;
+                img.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
             }
             return img;
         }
@@ -205,7 +205,7 @@ namespace RiverLord.UI
             if (sprite != null)
             {
                 img.sprite = sprite;
-                img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+                img.type = sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
                 img.pixelsPerUnitMultiplier = 1f;
                 // Keep subtle tinting when caller passed a custom alpha or accent color.
                 img.color = ComputeSpriteTint(spriteKey, tint);
