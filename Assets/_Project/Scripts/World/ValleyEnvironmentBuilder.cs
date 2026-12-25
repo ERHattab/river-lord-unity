@@ -15,6 +15,7 @@ namespace RiverLord.World
         {
             var root = StudioPrims.Empty(parent, "StudioValley", Vector3.zero).transform;
             ApplyAtmosphere();
+            VillagePostProcess.Ensure();
             BuildTerrain(root);
             BuildRiver(root);
             BuildBridgeAndDock(root);
@@ -22,9 +23,8 @@ namespace RiverLord.World
             BuildNature(root);
             BuildPalisade(root);
             BuildVillageDressing(root);
+            BuildStudioKits(root);
             BuildParticles(root);
-            TrySpawnKit(root, "nature_kit", new Vector3(-16f, 0f, -8f), 1f);
-            TrySpawnKit(root, "props_kit", new Vector3(8f, 0f, -4f), 1f);
             return root;
         }
 
@@ -53,7 +53,7 @@ namespace RiverLord.World
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.78f, 0.68f, 0.48f);
+                cam.backgroundColor = new Color(0.62f, 0.56f, 0.44f);
                 cam.farClipPlane = 120f;
             }
         }
@@ -63,13 +63,18 @@ namespace RiverLord.World
             var grass = StudioPrims.Prim(PrimitiveType.Plane, root, "ValleyGrass", Vector3.zero, new Vector3(9.5f, 1f, 9.5f), StudioMaterials.GroundGrass(), true);
             grass.layer = 0;
 
-            // Gentle valley walls
             var earth = StudioMaterials.GroundDirt();
+            var mud = StudioMaterials.GroundMud();
+            var pebbles = StudioMaterials.GroundPebble();
             StudioPrims.Box(root, "WestRise", new Vector3(-28f, 1.4f, 0f), new Vector3(10f, 2.8f, 70f), earth);
             StudioPrims.Box(root, "EastRise", new Vector3(28f, 1.4f, 0f), new Vector3(10f, 2.8f, 70f), earth);
             StudioPrims.Box(root, "SouthRise", new Vector3(0f, 1.1f, -32f), new Vector3(70f, 2.2f, 8f), earth);
+            StudioPrims.Box(root, "MudBankNear", new Vector3(0f, 0.04f, 6.15f), new Vector3(62f, 0.06f, 1.3f), mud);
+            StudioPrims.Box(root, "MudBankFar", new Vector3(0f, 0.04f, 13.85f), new Vector3(62f, 0.06f, 1.3f), mud);
+            StudioPrims.Box(root, "PebbleShoreNear", new Vector3(0f, 0.05f, 6.55f), new Vector3(62f, 0.04f, 0.55f), pebbles);
+            StudioPrims.Box(root, "PebbleShoreFar", new Vector3(0f, 0.05f, 13.45f), new Vector3(62f, 0.04f, 0.55f), pebbles);
 
-            var stone = StudioMaterials.Lit("embankment", new Color(0.55f, 0.52f, 0.46f), 0.05f, 0.2f);
+            var stone = StudioMaterials.GroundCobble();
             StudioPrims.Box(root, "EmbankmentNear", new Vector3(0f, 0.28f, 6.4f), new Vector3(62f, 0.55f, 0.7f), stone);
             StudioPrims.Box(root, "EmbankmentFar", new Vector3(0f, 0.28f, 13.6f), new Vector3(62f, 0.55f, 0.7f), stone);
         }
@@ -100,10 +105,11 @@ namespace RiverLord.World
 
         private static void BuildRoads(Transform root)
         {
-            var cobble = StudioMaterials.GroundPebble();
+            var cobble = StudioMaterials.GroundCobble();
             var dirt = StudioMaterials.GroundDirt();
             StudioPrims.Box(root, "MainRoad", new Vector3(0f, 0.03f, -1f), new Vector3(3.2f, 0.04f, 22f), cobble);
             StudioPrims.Box(root, "CrossRoad", new Vector3(0f, 0.03f, -2f), new Vector3(22f, 0.04f, 2.6f), cobble);
+            StudioPrims.Box(root, "Plaza", new Vector3(0f, 0.035f, -2.2f), new Vector3(8.4f, 0.04f, 6.2f), cobble);
             StudioPrims.Box(root, "RiverPath", new Vector3(4f, 0.03f, 5.4f), new Vector3(14f, 0.04f, 1.6f), dirt);
         }
 
@@ -178,15 +184,30 @@ namespace RiverLord.World
                 new Vector3(-8.5f, 0f, -4.5f), new Vector3(-11f, 0f, -1.5f), new Vector3(8.8f, 0f, -5.2f),
                 new Vector3(11.2f, 0f, -2.0f), new Vector3(-3.5f, 0f, -11f), new Vector3(3.8f, 0f, -11.5f)
             };
+            string[] cottageIds = { "mv_cottage", "house_a", "env_village_house_a", "house_b", "env_village_house_b", "mv_cottage" };
             for (int i = 0; i < cottages.Length; i++)
             {
+                if (StudioArtSpawner.TrySpawnEnvironment(cottageIds[i], root, cottages[i]) != null) continue;
+                if (!string.IsNullOrEmpty(AssetOverrideRegistry.ResolveEnvironmentGlbPath(cottageIds[i]))) continue;
                 var c = StudioPrims.Empty(root, "Cottage" + i, cottages[i]);
                 ProceduralBuildingFactory.BuildCottage(c.transform, 1f);
             }
 
-            BuildStable(root, new Vector3(-13.5f, 0f, -8f));
-            BuildCart(root, new Vector3(5.2f, 0f, -3.4f));
-            BuildCart(root, new Vector3(-4.8f, 0f, 3.2f));
+            if (StudioArtSpawner.TrySpawnEnvironment("env_stable", root, new Vector3(-13.5f, 0f, -8f)) == null
+                && string.IsNullOrEmpty(AssetOverrideRegistry.ResolveEnvironmentGlbPath("env_stable")))
+            {
+                BuildStable(root, new Vector3(-13.5f, 0f, -8f));
+            }
+            if (StudioArtSpawner.TrySpawnEnvironment("prop_wooden_cart", root, new Vector3(5.2f, 0f, -3.4f)) == null
+                && string.IsNullOrEmpty(AssetOverrideRegistry.ResolveEnvironmentGlbPath("prop_wooden_cart")))
+            {
+                BuildCart(root, new Vector3(5.2f, 0f, -3.4f));
+            }
+            if (StudioArtSpawner.TrySpawnEnvironment("cart", root, new Vector3(-4.8f, 0f, 3.2f)) == null
+                && string.IsNullOrEmpty(AssetOverrideRegistry.ResolveEnvironmentGlbPath("cart")))
+            {
+                BuildCart(root, new Vector3(-4.8f, 0f, 3.2f));
+            }
 
             var wood = StudioMaterials.Lit("prop_wood", new Color(0.48f, 0.32f, 0.16f), 0.03f, 0.2f);
             StudioPrims.Cyl(root, "BarrelA", new Vector3(2.4f, 0.4f, -1.2f), new Vector3(0.45f, 0.4f, 0.45f), wood);
@@ -246,23 +267,84 @@ namespace RiverLord.World
         private static void BuildParticles(Transform root)
         {
             CombatVfx.CreateLooping(root, "DustMotes", new Vector3(0f, 2.5f, -2f), new Color(1f, 0.92f, 0.7f, 0.35f), 0.06f, 8f, 4f, new Vector3(0.1f, 0.05f, 0.05f));
-            CombatVfx.CreateLooping(root, "Fireflies", new Vector3(3f, 1.4f, 4f), new Color(0.85f, 1f, 0.45f, 0.7f), 0.05f, 5f, 3.2f, new Vector3(0.2f, 0.1f, 0.15f));
+            CombatVfx.CreateLooping(root, "Fireflies", new Vector3(3f, 1.4f, 4f), new Color(0.78f, 0.68f, 0.32f, 0.55f), 0.05f, 5f, 3.2f, new Vector3(0.2f, 0.1f, 0.15f));
             var flock = StudioPrims.Empty(root, "BirdFlock", Vector3.zero).AddComponent<BirdFlock>();
             flock.Build(7);
         }
 
-        private static void TrySpawnKit(Transform root, string id, Vector3 pos, float scale)
+        private static void BuildStudioKits(Transform root)
         {
-            var prefab = AssetOverrideRegistry.LoadEnvironmentModel(id);
-            if (prefab != null)
+            TrySpawnEnv(root, "nature_kit", new Vector3(-18f, 0f, 2f));
+            TrySpawnEnv(root, "props_kit", new Vector3(14f, 0f, -9f));
+            TrySpawnEnv(root, "env_tavern", new Vector3(-15.5f, 0f, -12.5f));
+            TrySpawnEnv(root, "env_bell_tower", new Vector3(15.2f, 0f, -12.8f));
+            TrySpawnEnv(root, "mv_cottage", new Vector3(3.8f, 0f, -11.5f));
+            TrySpawnEnv(root, "windmill", new Vector3(16.5f, 0f, 3.5f));
+            TrySpawnEnv(root, "gazebo", new Vector3(4.8f, 0f, -14.2f));
+            TrySpawnEnv(root, "prop_market_stall", new Vector3(2.8f, 0f, -6.4f));
+            TrySpawnEnv(root, "prop_well_stone", new Vector3(-1.8f, 0f, -7.6f));
+            TrySpawnEnv(root, "prop_anvil_forge", new Vector3(5.4f, 0f, -2.4f));
+            TrySpawnEnv(root, "prop_blacksmith_workbench", new Vector3(6.2f, 0f, -3.6f));
+            TrySpawnEnv(root, "prop_barrel_stack", new Vector3(2.6f, 0f, -1.1f));
+            TrySpawnEnv(root, "prop_campfire", new Vector3(-5.4f, 0f, -8.8f));
+            TrySpawnEnv(root, "prop_training_dummy", new Vector3(9.6f, 0f, -9.4f));
+            TrySpawnEnv(root, "prop_war_banner", new Vector3(-0.8f, 0f, -4.8f));
+            TrySpawnEnv(root, "prop_weapon_stand", new Vector3(4.2f, 0f, -4.6f));
+            TrySpawnWeaponDisplay(root, "wpn_dagger", new Vector3(4.0f, 0.9f, -4.4f));
+            TrySpawnWeaponDisplay(root, "wpn_crossbow", new Vector3(4.3f, 0.9f, -4.5f));
+            TrySpawnWeaponDisplay(root, "wpn_golden_bow", new Vector3(4.6f, 0.9f, -4.6f));
+            TrySpawnWeaponDisplay(root, "wpn_greatsword", new Vector3(4.15f, 0.9f, -4.8f));
+            TrySpawnWeaponDisplay(root, "wpn_mace", new Vector3(4.45f, 0.9f, -4.85f));
+            TrySpawnWeaponDisplay(root, "sword_0", new Vector3(3.9f, 0.9f, -4.7f));
+            TrySpawnWeaponDisplay(root, "helmet_2", new Vector3(4.55f, 1.05f, -4.35f));
+            TrySpawnWeaponDisplay(root, "pauldrons", new Vector3(4.7f, 1.0f, -4.55f));
+            TrySpawnEnv(root, "stall", new Vector3(-6.6f, 0f, -6.8f));
+            TrySpawnEnv(root, "crate", new Vector3(-2.6f, 0f, -1.4f));
+            TrySpawnEnv(root, "hay", new Vector3(-12.4f, 0f, -9.2f));
+            TrySpawnEnv(root, "fence", new Vector3(-9.4f, 0f, -18.6f));
+            TrySpawnEnv(root, "well", new Vector3(1.6f, 0f, -8.8f));
+            TrySpawnEnv(root, "rl_boat", new Vector3(10.4f, 0.05f, 8.6f));
+            TrySpawnEnv(root, "boat", new Vector3(-9.6f, 0.05f, 8.8f));
+            TrySpawnEnv(root, "rl_pine", new Vector3(-20f, 0f, -8f));
+            TrySpawnEnv(root, "tree1", new Vector3(18.5f, 0f, -3f));
+            TrySpawnEnv(root, "tree2", new Vector3(-17.2f, 0f, 6.5f));
+            TrySpawnEnv(root, "tree3", new Vector3(17.8f, 0f, 6.2f));
+            TrySpawnEnv(root, "rock1", new Vector3(-5.5f, 0f, 6.2f));
+            TrySpawnEnv(root, "rl_camp", new Vector3(12.8f, 0f, 4.6f));
+            TrySpawnEnv(root, "rl_mill", new Vector3(-16.4f, 0f, 4.2f));
+            TrySpawnEnv(root, "rl_levee", new Vector3(13.6f, 0f, 5.8f));
+            TrySpawnEnv(root, "rl_watchtower", new Vector3(-2.4f, 0f, -18.5f));
+            TrySpawnEnv(root, "rl_well", new Vector3(7.4f, 0f, -12.6f));
+            TrySpawnEnv(root, "env_stone_wall", new Vector3(-6.5f, 0f, -19.4f));
+            TrySpawnEnv(root, "env_stone_gate", new Vector3(0f, 0f, -20.2f));
+        }
+
+        private static void TrySpawnWeaponDisplay(Transform root, string id, Vector3 pos)
+        {
+            var spawned = StudioArtSpawner.TrySpawnWeapon(id, root, pos);
+            if (spawned != null)
             {
-                GltfModelSpawner.TryInstantiatePrefab(prefab, root, pos, scale);
+                spawned.transform.localRotation = Quaternion.Euler(0f, 25f, 12f);
                 return;
             }
+            string glb = AssetOverrideRegistry.ResolveWeaponGlbPath(id);
+            if (!string.IsNullOrEmpty(glb))
+            {
+                StudioArtSpawner.SpawnGlbOrFallback(glb, id, root, pos, false, go =>
+                {
+                    if (go != null) go.transform.localRotation = Quaternion.Euler(0f, 25f, 12f);
+                });
+            }
+        }
+
+        private static void TrySpawnEnv(Transform root, string id, Vector3 pos)
+        {
+            var spawned = StudioArtSpawner.TrySpawnEnvironment(id, root, pos);
+            if (spawned != null) return;
             string glb = AssetOverrideRegistry.ResolveEnvironmentGlbPath(id);
             if (!string.IsNullOrEmpty(glb))
             {
-                GltfModelSpawner.SpawnGlbAsync(glb, root, pos, scale, null);
+                StudioArtSpawner.SpawnGlbOrFallback(glb, id, root, pos, true, null);
             }
         }
     }

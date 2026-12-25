@@ -17,9 +17,9 @@ namespace RiverLord.Combat
             trail.startWidth = 0.14f;
             trail.endWidth = 0.01f;
             trail.emitting = false;
-            trail.material = StudioMaterials.Particle(new Color(1f, 0.92f, 0.55f, 0.85f));
-            trail.startColor = new Color(1f, 0.95f, 0.65f, 0.9f);
-            trail.endColor = new Color(1f, 0.55f, 0.15f, 0f);
+            trail.material = StudioMaterials.Particle(new Color(0.78f, 0.66f, 0.38f, 0.78f));
+            trail.startColor = new Color(0.82f, 0.70f, 0.42f, 0.82f);
+            trail.endColor = new Color(0.62f, 0.34f, 0.14f, 0f);
             return trail;
         }
 
@@ -63,12 +63,12 @@ namespace RiverLord.Combat
 
         public static void SpawnSparks(Vector3 position)
         {
-            SpawnImpact(position, new Color(1f, 0.82f, 0.28f), 18);
+            SpawnImpact(position, new Color(0.72f, 0.58f, 0.28f), 18);
         }
 
         public static void SpawnBuildBurst(Vector3 position)
         {
-            SpawnImpact(position + Vector3.up * 1.4f, new Color(1f, 0.86f, 0.32f), 22);
+            SpawnImpact(position + Vector3.up * 1.4f, new Color(0.70f, 0.56f, 0.30f), 22);
         }
 
         public static ParticleSystem CreateLooping(Transform parent, string name, Vector3 localPos, Color color, float size, float rate, float lifetime, Vector3 velocity)

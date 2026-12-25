@@ -61,7 +61,8 @@ namespace RiverLord.Combat
             RefreshHud();
 
             Vector3 bossPos = new Vector3(0f, 0f, 15.5f);
-            _boss = ProceduralCharacterFactory.BuildBoss(_world != null ? _world : transform, "keeper", bossPos);
+            string bossId = _stageNumber >= 40 ? "boss_yeti" : "boss_wyvern";
+            _boss = ProceduralCharacterFactory.BuildBoss(_world != null ? _world : transform, bossId, bossPos);
             CombatVfx.AttachSlashTrail(_boss.weapon);
 
             _heroes = new[]
@@ -247,6 +248,18 @@ namespace RiverLord.Combat
             var canvas = FindFirstObjectByType<Canvas>();
             if (canvas == null) return;
             _hud = new GameObject("BossHud", typeof(RectTransform));
+            var portraitGo = new GameObject("BossPortraitHud", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            portraitGo.transform.SetParent(_hud.transform, false);
+            var pRect = portraitGo.GetComponent<RectTransform>();
+            pRect.anchorMin = new Vector2(0f, 0.15f);
+            pRect.anchorMax = new Vector2(0.16f, 1f);
+            pRect.offsetMin = Vector2.zero;
+            pRect.offsetMax = Vector2.zero;
+            var portrait = portraitGo.GetComponent<UnityEngine.UI.Image>();
+            portrait.sprite = RiverLord.Art.AssetOverrideRegistry.LoadPortrait("boss_kaynak_bekcisi")
+                              ?? RiverLord.Art.AssetOverrideRegistry.LoadPortrait("boss");
+            portrait.preserveAspect = true;
+            portrait.color = portrait.sprite != null ? Color.white : new Color(1f, 1f, 1f, 0.12f);
             _hud.transform.SetParent(canvas.transform, false);
             var rect = _hud.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.12f, 0.78f);
@@ -256,7 +269,7 @@ namespace RiverLord.Combat
 
             var bg = new GameObject("BarBg", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(_hud.transform, false);
-            Stretch(bg.GetComponent<RectTransform>(), new Vector2(0f, 0.15f), new Vector2(1f, 0.62f));
+            Stretch(bg.GetComponent<RectTransform>(), new Vector2(0.18f, 0.15f), new Vector2(1f, 0.62f));
             bg.GetComponent<Image>().color = new Color(0.08f, 0.06f, 0.05f, 0.9f);
 
             var fill = new GameObject("BarFill", typeof(RectTransform), typeof(Image));

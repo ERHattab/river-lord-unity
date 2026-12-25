@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using RiverLord.Art;
 
 namespace RiverLord.Audio
 {
@@ -43,7 +44,24 @@ namespace RiverLord.Audio
             _sfxSource.playOnAwake = false;
             _sfxSource.volume = sfxVolume;
 
+            EnsureCatalogClips();
             RebuildMap();
+        }
+
+        private void EnsureCatalogClips()
+        {
+            bgmVillage ??= AssetOverrideRegistry.LoadAudio("bgm_village");
+            bgmBattle ??= AssetOverrideRegistry.LoadAudio("bgm_battle");
+            bgmHearth ??= AssetOverrideRegistry.LoadAudio("bgm_hearth");
+            sfxClick ??= AssetOverrideRegistry.LoadAudio("sfx_click");
+            sfxBuild ??= AssetOverrideRegistry.LoadAudio("sfx_build");
+            sfxCoin ??= AssetOverrideRegistry.LoadAudio("sfx_coin");
+            sfxLevelUp ??= AssetOverrideRegistry.LoadAudio("sfx_levelup");
+            sfxForge ??= AssetOverrideRegistry.LoadAudio("sfx_forge");
+            sfxSlash ??= AssetOverrideRegistry.LoadAudio("sfx_slash");
+            sfxHit ??= AssetOverrideRegistry.LoadAudio("sfx_hit");
+            sfxWater ??= AssetOverrideRegistry.LoadAudio("sfx_water");
+            sfxVictory ??= AssetOverrideRegistry.LoadAudio("sfx_victory");
         }
 
         private void RebuildMap()

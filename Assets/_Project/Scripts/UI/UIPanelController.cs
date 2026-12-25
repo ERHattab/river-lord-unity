@@ -58,6 +58,12 @@ namespace RiverLord.UI
         private float _toastClearTimer;
         private GameObject _heroCardRoot;
         private Text _heroCardText;
+        private Image _heroPortrait;
+        private Image _heroFrame;
+        private Image _heroStarIcon;
+        private Image _researchIcon;
+        private Image _questIcon;
+        private Image _settingsIcon;
         private GameObject _questPillRoot;
         private Text _questPillText;
         private GameObject _researchRoot;
@@ -270,24 +276,37 @@ namespace RiverLord.UI
             }
 
             _heroCardRoot = CreateChromePanel(canvas.transform, "HeroCard", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.46f));
+            _heroFrame = CreateHudImage(_heroCardRoot.transform, "HeroFrame", new Vector2(0.03f, 0.26f), new Vector2(0.28f, 0.94f));
+            _heroPortrait = CreateHudImage(_heroCardRoot.transform, "HeroPortrait", new Vector2(0.06f, 0.32f), new Vector2(0.25f, 0.88f));
+            _heroStarIcon = CreateHudImage(_heroCardRoot.transform, "HeroStarIcon", new Vector2(0.30f, 0.78f), new Vector2(0.38f, 0.94f));
+            ApplyIcon(_heroStarIcon, "star");
             _heroCardText = CreateChromeLabel(_heroCardRoot.transform, "HeroBody", 16);
+            var heroBodyRect = _heroCardText.GetComponent<RectTransform>();
+            heroBodyRect.anchorMin = new Vector2(0.30f, 0.26f);
+            heroBodyRect.anchorMax = new Vector2(0.96f, 0.94f);
             EnsureCardButton(_heroCardRoot.transform, "HeroLevel", "Seviye", new Vector2(0.06f, 0.06f), new Vector2(0.36f, 0.22f), OnClickLevelHero);
             EnsureCardButton(_heroCardRoot.transform, "HeroStar", "Yıldız", new Vector2(0.38f, 0.06f), new Vector2(0.64f, 0.22f), OnClickStarHero);
             EnsureCardButton(_heroCardRoot.transform, "HeroClose", "Kapat", new Vector2(0.66f, 0.06f), new Vector2(0.94f, 0.22f), () => _heroCardRoot.SetActive(false));
             _heroCardRoot.SetActive(false);
 
             _researchRoot = CreateChromePanel(canvas.transform, "ResearchCard", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.50f));
+            _researchIcon = CreateHudImage(_researchRoot.transform, "ResearchIcon", new Vector2(0.04f, 0.78f), new Vector2(0.14f, 0.96f));
+            ApplyIcon(_researchIcon, "research");
             _researchText = CreateChromeLabel(_researchRoot.transform, "ResearchBody", 16);
             EnsureCardButton(_researchRoot.transform, "ResearchStart", "Araştır", new Vector2(0.08f, 0.06f), new Vector2(0.48f, 0.20f), OnClickStartResearch);
             EnsureCardButton(_researchRoot.transform, "ResearchClose", "Kapat", new Vector2(0.52f, 0.06f), new Vector2(0.92f, 0.20f), () => _researchRoot.SetActive(false));
             _researchRoot.SetActive(false);
 
             _questPillRoot = CreateChromePanel(canvas.transform, "QuestPill", new Vector2(0.60f, 0.84f), new Vector2(0.98f, 0.90f));
+            _questIcon = CreateHudImage(_questPillRoot.transform, "QuestIcon", new Vector2(0.02f, 0.12f), new Vector2(0.16f, 0.88f));
+            ApplyIcon(_questIcon, "quest");
             _questPillText = CreateChromeLabel(_questPillRoot.transform, "QuestText", 14);
             var questBtn = _questPillRoot.GetComponent<Button>() ?? _questPillRoot.AddComponent<Button>();
             questBtn.onClick.AddListener(OnClickQuestPill);
 
             var settings = CreateChromePanel(canvas.transform, "ReplayButton", new Vector2(0.78f, 0.90f), new Vector2(0.98f, 0.915f));
+            _settingsIcon = CreateHudImage(settings.transform, "SettingsIcon", new Vector2(0.02f, 0.12f), new Vector2(0.22f, 0.88f));
+            ApplyIcon(_settingsIcon, "settings");
             CreateChromeLabel(settings.transform, "ReplayLabel", 13).text = "Sinematik";
             var settingsBtn = settings.GetComponent<Button>() ?? settings.AddComponent<Button>();
             settingsBtn.onClick.AddListener(() => OpeningCinematicDirector.Instance?.ReplayOpening());
@@ -296,6 +315,19 @@ namespace RiverLord.UI
             CreateChromeLabel(researchBtn.transform, "ResearchPillLabel", 14).text = "Araştırma";
             var rBtn = researchBtn.GetComponent<Button>() ?? researchBtn.AddComponent<Button>();
             rBtn.onClick.AddListener(OpenResearchCard);
+
+            BindLooseIcon(canvas.transform, "VillageIcon", "village", new Vector2(0.30f, 0.845f), new Vector2(0.36f, 0.905f));
+            BindLooseIcon(canvas.transform, "EnergyIcon", "energy", new Vector2(0.36f, 0.845f), new Vector2(0.42f, 0.905f));
+            BindLooseIcon(_heroCardRoot.transform, "HelmetIcon", "helmet", new Vector2(0.30f, 0.26f), new Vector2(0.38f, 0.40f));
+            BindLooseIcon(_heroCardRoot.transform, "BootsIcon", "boots", new Vector2(0.39f, 0.26f), new Vector2(0.47f, 0.40f));
+            BindLooseIcon(_heroCardRoot.transform, "ChestIcon", "chest", new Vector2(0.48f, 0.26f), new Vector2(0.56f, 0.40f));
+        }
+
+        private static void BindLooseIcon(Transform parent, string name, string iconId, Vector2 min, Vector2 max)
+        {
+            if (parent == null) return;
+            var image = CreateHudImage(parent, name, min, max);
+            ApplyIcon(image, iconId);
         }
 
         private void WireHudButtons()
@@ -471,7 +503,35 @@ namespace RiverLord.UI
                 _heroCardText.text = "Bu yoldaş henüz köyde değil.";
                 return;
             }
-            _heroCardText.text = $"{def.displayNameTr} — {def.titleTr}\nSv.{entry.Level}  {entry.Stars}★  Güç {GameManager.Instance.Heroes.GetHeroPower(id)}\n{def.villageBonusLabelTr}";
+            _heroCardText.text = $"{def.displayNameTr} — {def.titleTr}\n{HeroRarityFrames.LabelTr(def.rarity)}  Sv.{entry.Level}  {entry.Stars}★  Güç {GameManager.Instance.Heroes.GetHeroPower(id)}\n{def.villageBonusLabelTr}";
+            if (_heroPortrait != null)
+            {
+                _heroPortrait.sprite = def.cardArt ?? def.portrait ?? AssetOverrideRegistry.LoadPortrait(id);
+                _heroPortrait.color = _heroPortrait.sprite != null ? Color.white : new Color(1f, 1f, 1f, 0.12f);
+                _heroPortrait.preserveAspect = true;
+            }
+            if (_heroFrame != null)
+            {
+                var frame = HeroRarityFrames.LoadFrame(def.rarity);
+                _heroFrame.sprite = frame;
+                _heroFrame.color = frame != null ? Color.white : HeroRarityFrames.FallbackPlate(def.rarity);
+                _heroFrame.preserveAspect = true;
+            }
+        }
+
+        private static Image CreateHudImage(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            return image;
         }
 
         private void RefreshQuestPill()
@@ -516,7 +576,7 @@ namespace RiverLord.UI
             var txt = go.GetComponent<Text>();
             txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             txt.fontSize = size;
-            txt.color = new Color(1f, 0.90f, 0.62f);
+            txt.color = new Color(0.80f, 0.72f, 0.52f);
             txt.alignment = TextAnchor.UpperLeft;
             txt.horizontalOverflow = HorizontalWrapMode.Wrap;
             return txt;
@@ -553,7 +613,7 @@ namespace RiverLord.UI
             txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             txt.alignment = TextAnchor.MiddleCenter;
             txt.fontSize = 16;
-            txt.color = new Color(1f, 0.92f, 0.62f);
+            txt.color = new Color(0.80f, 0.72f, 0.52f);
             txt.text = label;
         }
 

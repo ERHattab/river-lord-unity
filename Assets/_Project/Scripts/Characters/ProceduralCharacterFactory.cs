@@ -26,36 +26,27 @@ namespace RiverLord.Characters
             root.transform.SetParent(parent, false);
             root.transform.position = worldPos;
 
-            var prefab = AssetOverrideRegistry.LoadCharacterModel(characterId)
-                         ?? AssetOverrideRegistry.LoadCharacterModel(characterId + "_cc0");
-            GameObject visual = null;
-            bool waitingForGlb = false;
-            if (prefab != null)
+            string resolvedId = ResolveCharacterArtId(characterId);
+            GameObject visual = StudioArtSpawner.TrySpawnCharacter(resolvedId, root.transform, Vector3.zero);
+            bool waitingForGlb = visual == null && !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(resolvedId));
+            if (waitingForGlb)
             {
-                visual = GltfModelSpawner.TryInstantiatePrefab(prefab, root.transform, Vector3.zero, 1f);
-            }
-            else
-            {
-                string glb = AssetOverrideRegistry.ResolveCharacterGlbPath(characterId)
-                             ?? AssetOverrideRegistry.ResolveCharacterGlbPath(characterId + "_cc0");
-                if (!string.IsNullOrEmpty(glb))
+                string glb = AssetOverrideRegistry.ResolveCharacterGlbPath(resolvedId);
+                GltfModelSpawner.SpawnGlbAsync(glb, root.transform, Vector3.zero, 1f, go =>
                 {
-                    waitingForGlb = true;
-                    GltfModelSpawner.SpawnGlbAsync(glb, root.transform, Vector3.zero, 1f, go =>
+                    if (root == null) return;
+                    if (go == null && root.transform.Find("BodyRoot") == null)
                     {
-                        if (root == null) return;
-                        if (go == null && root.transform.Find("BodyRoot") == null)
-                        {
-                            BuildProceduralBody(root.transform, characterId);
-                        }
-                        else if (go != null)
-                        {
-                            var body = root.transform.Find("BodyRoot");
-                            if (body != null) UnityEngine.Object.Destroy(body.gameObject);
-                            AttachWeaponsToImported(root.transform, characterId);
-                        }
-                    });
-                }
+                        BuildProceduralBody(root.transform, characterId);
+                    }
+                    else if (go != null)
+                    {
+                        StudioArtSpawner.FinishImported(go, resolvedId, true);
+                        var body = root.transform.Find("BodyRoot");
+                        if (body != null) UnityEngine.Object.Destroy(body.gameObject);
+                        AttachWeaponsToImported(root.transform, characterId);
+                    }
+                });
             }
 
             ProceduralCharacterAnimator anim;
@@ -82,12 +73,15 @@ namespace RiverLord.Characters
             HorseActor horse = null;
             if (mounted)
             {
-                horse = HorseFactory.Spawn(root.transform, "Mount", worldPos, CoatFor(characterId), armored: characterId == "lord" || characterId == "alparslan");
+                horse = HorseFactory.Spawn(root.transform, "Mount", worldPos, CoatFor(characterId), armored: characterId == "lord" || characterId == "alparslan", characterId);
                 horse.transform.localPosition = Vector3.zero;
                 root.transform.position = worldPos;
-                // Keep rider visually seated.
+                float seat = horse.riderSocket != null ? horse.riderSocket.localPosition.y : 1.35f;
+                var imported = root.transform.childCount > 0 ? root.transform.GetChild(0) : null;
+                if (visual != null) visual.transform.localPosition = new Vector3(0f, seat * 0.42f, 0.04f);
                 var body = root.transform.Find("BodyRoot");
                 if (body != null) body.localPosition = new Vector3(0f, 0.72f, 0.02f);
+                if (imported != null && visual == null) imported.localPosition = new Vector3(0f, seat * 0.42f, 0.04f);
             }
 
             var capsule = root.AddComponent<CapsuleCollider>();
@@ -106,9 +100,65 @@ namespace RiverLord.Characters
 
         public static CharacterRig BuildBoss(Transform parent, string bossId, Vector3 worldPos)
         {
-            var rig = Spawn(parent, bossId, worldPos, mounted: false);
-            rig.transform.localScale = Vector3.one * 2.35f;
+            string realistic = ResolveBossArtId(bossId);
+            var rig = Spawn(parent, realistic, worldPos, mounted: false);
             return rig;
+        }
+
+        public static string ResolveBossArtId(string bossId)
+        {
+            string[] preferred =
+            {
+                bossId, "boss_wyvern", "boss_yeti", "dam_guard", "beast", "keeper", "enemy_dire_wolf"
+            };
+            for (int i = 0; i < preferred.Length; i++)
+            {
+                if (string.IsNullOrEmpty(preferred[i])) continue;
+                if (AssetOverrideRegistry.LoadEnemyModel(preferred[i]) != null
+                    || AssetOverrideRegistry.LoadCharacterModel(preferred[i]) != null
+                    || !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveEnemyGlbPath(preferred[i]))
+                    || !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(preferred[i])))
+                {
+                    return preferred[i];
+                }
+            }
+            return string.IsNullOrEmpty(bossId) ? "keeper" : bossId;
+        }
+
+        private static string ResolveCharacterArtId(string characterId)
+        {
+            if (AssetOverrideRegistry.LoadCharacterModel(characterId) != null
+                || !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(characterId)))
+            {
+                return characterId;
+            }
+
+            string[] fallbacks = CharacterFallbacks(characterId);
+            for (int i = 0; i < fallbacks.Length; i++)
+            {
+                if (AssetOverrideRegistry.LoadCharacterModel(fallbacks[i]) != null
+                    || !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(fallbacks[i])))
+                {
+                    return fallbacks[i];
+                }
+            }
+            return characterId;
+        }
+
+        private static string[] CharacterFallbacks(string characterId)
+        {
+            switch (characterId)
+            {
+                case "villager": return new[] { "villager_cc0", "char_male_shirt", "char_female_casual" };
+                case "worker": return new[] { "worker_cc0", "char_male_long" };
+                case "warrior": return new[] { "warrior_cc0", "dam_guard" };
+                case "alparslan": return new[] { "warrior_cc0", "lord" };
+                case "elara": return new[] { "lina", "char_female_dress" };
+                case "boss":
+                case "keeper": return new[] { "boss_wyvern", "keeper", "dam_guard" };
+                case "beast": return new[] { "enemy_dire_wolf", "beast" };
+                default: return new[] { characterId + "_cc0" };
+            }
         }
 
         private static CharacterRig BuildProceduralBody(Transform root, string characterId)
@@ -214,9 +264,9 @@ namespace RiverLord.Characters
                 case "lord":
                     cloth = new Color(0.55f, 0.18f, 0.14f); accent = new Color(0.86f, 0.68f, 0.22f); cape = true; helmet = true; hair = new Color(0.18f, 0.12f, 0.08f); break;
                 case "rowan":
-                    cloth = new Color(0.22f, 0.42f, 0.58f); accent = new Color(0.78f, 0.62f, 0.28f); hair = new Color(0.35f, 0.22f, 0.10f); break;
+                    cloth = new Color(0.30f, 0.38f, 0.42f); accent = new Color(0.62f, 0.50f, 0.28f); hair = new Color(0.35f, 0.22f, 0.10f); break;
                 case "lina":
-                    cloth = new Color(0.28f, 0.58f, 0.48f); accent = new Color(0.85f, 0.78f, 0.42f); hair = new Color(0.55f, 0.32f, 0.16f); cape = true; break;
+                    cloth = new Color(0.32f, 0.42f, 0.36f); accent = new Color(0.62f, 0.56f, 0.34f); hair = new Color(0.55f, 0.32f, 0.16f); cape = true; break;
                 case "bram":
                     cloth = new Color(0.38f, 0.34f, 0.40f); accent = new Color(0.55f, 0.56f, 0.60f); helmet = true; hair = new Color(0.28f, 0.18f, 0.10f); break;
                 case "sera":
@@ -224,7 +274,7 @@ namespace RiverLord.Characters
                 case "alparslan":
                     cloth = new Color(0.48f, 0.16f, 0.14f); accent = new Color(0.90f, 0.74f, 0.28f); helmet = true; cape = true; break;
                 case "elara":
-                    cloth = new Color(0.32f, 0.28f, 0.52f); accent = new Color(0.78f, 0.72f, 0.95f); hair = new Color(0.72f, 0.62f, 0.38f); cape = true; break;
+                    cloth = new Color(0.34f, 0.30f, 0.40f); accent = new Color(0.56f, 0.50f, 0.42f); hair = new Color(0.62f, 0.52f, 0.34f); cape = true; break;
                 case "axe_raider":
                     cloth = new Color(0.28f, 0.22f, 0.18f); accent = new Color(0.45f, 0.18f, 0.12f); helmet = true; break;
                 case "dam_guard":
@@ -255,9 +305,9 @@ namespace RiverLord.Characters
         private static Transform AttachWeaponsToImported(Transform root, string characterId)
         {
             WeaponFactory.ResolveLoadout(characterId, out var main, out var off, out var metal);
-            var handR = FindDeep(root, "RightHand") ?? FindDeep(root, "Hand_R") ?? root;
-            var handL = FindDeep(root, "LeftHand") ?? FindDeep(root, "Hand_L") ?? root;
-            return WeaponFactory.AttachLoadout(handR, handL, main, off, metal);
+            var handR = FindDeep(root, "RightHand") ?? FindDeep(root, "Hand_R") ?? FindDeep(root, "hand_r") ?? root;
+            var handL = FindDeep(root, "LeftHand") ?? FindDeep(root, "Hand_L") ?? FindDeep(root, "hand_l") ?? root;
+            return WeaponFactory.AttachLoadout(handR, handL, main, off, metal, characterId);
         }
 
         private static Transform FindDeep(Transform root, string name)

@@ -21,22 +21,53 @@ namespace RiverLord.Characters
     /// </summary>
     public static class WeaponFactory
     {
-        public static Transform AttachLoadout(Transform rightHand, Transform leftHand, WeaponKind main, WeaponKind offhand, Color metalTint)
+        public static Transform AttachLoadout(Transform rightHand, Transform leftHand, WeaponKind main, WeaponKind offhand, Color metalTint, string ownerId = null)
         {
             Transform weapon = null;
             if (rightHand != null && main != WeaponKind.None)
             {
-                weapon = BuildWeapon(rightHand, main, metalTint);
+                weapon = BuildWeapon(rightHand, main, metalTint, ownerId);
             }
             if (leftHand != null && offhand != WeaponKind.None)
             {
-                BuildWeapon(leftHand, offhand, metalTint);
+                BuildWeapon(leftHand, offhand, metalTint, ownerId);
             }
             return weapon;
         }
 
-        public static Transform BuildWeapon(Transform hand, WeaponKind kind, Color metalTint)
+        public static Transform BuildWeapon(Transform hand, WeaponKind kind, Color metalTint, string ownerId = null)
         {
+            string artId = ArtIdFor(kind, ownerId);
+            var imported = RiverLord.Art.StudioArtSpawner.TrySpawnWeapon(artId, hand, Vector3.zero);
+            if (imported != null)
+            {
+                imported.name = "Weapon_" + kind;
+                imported.transform.localRotation = kind == WeaponKind.Shield
+                    ? Quaternion.Euler(80f, 0f, 0f)
+                    : Quaternion.Euler(-8f, 0f, 8f);
+                return imported.transform;
+            }
+
+            string glb = RiverLord.Art.AssetOverrideRegistry.ResolveWeaponGlbPath(artId);
+            if (!string.IsNullOrEmpty(glb))
+            {
+                var pending = StudioPrims.Empty(hand, "Weapon_" + kind, Vector3.zero);
+                RiverLord.Art.StudioArtSpawner.SpawnGlbOrFallback(glb, artId, pending.transform, Vector3.zero, false, go =>
+                {
+                    if (go == null && pending != null)
+                    {
+                        // Keep the empty socket; procedural mesh is built only when no GLB exists.
+                    }
+                    else if (go != null)
+                    {
+                        go.transform.localRotation = kind == WeaponKind.Shield
+                            ? Quaternion.Euler(80f, 0f, 0f)
+                            : Quaternion.Euler(-8f, 0f, 8f);
+                    }
+                });
+                return pending.transform;
+            }
+
             var root = StudioPrims.Empty(hand, "Weapon_" + kind, Vector3.zero);
             var steel = StudioMaterials.Metal("wpn_steel_" + ColorUtility.ToHtmlStringRGB(metalTint), metalTint, 0.82f);
             var gold = StudioMaterials.Metal("wpn_gold", new Color(0.86f, 0.68f, 0.22f), 0.74f);
@@ -115,7 +146,7 @@ namespace RiverLord.Characters
                 case "alparslan":
                     main = WeaponKind.Spear; offhand = WeaponKind.Shield; metal = new Color(0.88f, 0.74f, 0.28f); break;
                 case "elara":
-                    main = WeaponKind.Staff; metal = new Color(0.70f, 0.82f, 0.95f); break;
+                    main = WeaponKind.Staff; metal = new Color(0.52f, 0.50f, 0.46f); break;
                 case "warrior":
                 case "warrior_cc0":
                     main = WeaponKind.Sword; offhand = WeaponKind.Shield; break;
@@ -136,6 +167,32 @@ namespace RiverLord.Characters
                     main = WeaponKind.Staff; break;
                 default:
                     main = WeaponKind.Sword; offhand = WeaponKind.Shield; break;
+            }
+        }
+
+        public static string ArtIdFor(WeaponKind kind, string ownerId)
+        {
+            switch (kind)
+            {
+                case WeaponKind.Sword:
+                    if (ownerId == "lord") return "wpn_royal_sword";
+                    if (ownerId == "rowan") return "wpn_longsword";
+                    if (ownerId == "warrior_cc0" || ownerId == "warrior") return "wpn_claymore";
+                    if (ownerId == "enemy_orc_warrior") return "wpn_greatsword";
+                    return "wpn_arming_sword";
+                case WeaponKind.Shield:
+                    if (ownerId == "lord") return "wpn_royal_shield";
+                    if (ownerId == "bram" || ownerId == "dam_guard") return "wpn_tower_shield";
+                    if (ownerId == "alparslan") return "wpn_kite_shield";
+                    if (ownerId == "warrior_cc0" || ownerId == "warrior") return "wpn_round_shield";
+                    return "wpn_heater_shield";
+                case WeaponKind.Axe:
+                    return ownerId == "axe_raider" ? "wpn_double_battleaxe" : "wpn_battleaxe";
+                case WeaponKind.Spear: return "wpn_spear";
+                case WeaponKind.Bow: return ownerId == "sera" ? "wpn_longbow" : "wpn_golden_bow";
+                case WeaponKind.Staff: return "wpn_staff";
+                case WeaponKind.Hammer: return ownerId == "bram" ? "wpn_warhammer" : "wpn_mace";
+                default: return "wpn_dagger";
             }
         }
     }

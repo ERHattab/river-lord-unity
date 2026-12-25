@@ -59,6 +59,7 @@ namespace RiverLord.Art
                 root.transform.localScale = Vector3.one * scale;
                 await import.InstantiateMainSceneAsync(root.transform);
                 StripColliders(root);
+                MedievalPaletteNormalizer.Apply(root);
                 onDone?.Invoke(root);
             }
             catch (Exception ex)

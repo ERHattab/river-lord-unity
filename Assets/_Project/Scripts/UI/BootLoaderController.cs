@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using RiverLord.Art;
 
 namespace RiverLord.UI
 {
@@ -130,7 +131,8 @@ namespace RiverLord.UI
         {
             if (keyArtSprite == null)
             {
-                keyArtSprite = Resources.Load<Sprite>(KeyArtResourcePath);
+                keyArtSprite = AssetOverrideRegistry.LoadSplash()
+                    ?? Resources.Load<Sprite>(KeyArtResourcePath);
             }
             if (keyArtBackground == null)
             {

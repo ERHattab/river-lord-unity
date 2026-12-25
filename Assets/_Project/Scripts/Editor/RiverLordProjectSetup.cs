@@ -35,14 +35,15 @@ namespace RiverLord.EditorTools
     {
         private const string DataRoot = "Assets/_Project/Data";
         private const string ScenesRoot = "Assets/_Project/Scenes";
-        private const string ArtHeroesRoot = "Assets/_Project/Art/Heroes";
-        private const string ArtPortraitsRoot = "Assets/_Project/Art/Portraits";
+        private const string ArtHeroesRoot = "Assets/_Project/Art/Portraits/Heroes";
+        private const string ArtPortraitsRoot = "Assets/_Project/Art/Portraits/NPCs";
         private const string AudioRoot = "Assets/_Project/Audio";
         private const string StudioArtRoot = "Assets/RiverLordArt";
-        private const string KeyArtPath = "Assets/RiverLordArt/UI/Splash/keyart_splash_9x16.jpg";
-        private const string HudIconRoot = "Assets/RiverLordArt/UI/Icons";
-        private const string BossPortraitPath = "Assets/RiverLordArt/Portraits/NPCs/boss.jpg";
-        private const string AppIconPath = "Assets/RiverLordArt/Store/app_icon_1024.png";
+        private const string TeammateArtRoot = "Assets/_Project/Art";
+        private const string KeyArtPath = "Assets/_Project/Art/UI/Splash/keyart_splash_9x16.jpg";
+        private const string HudIconRoot = "Assets/_Project/Art/UI/Icons";
+        private const string BossPortraitPath = "Assets/_Project/Art/Portraits/boss_kaynak_bekcisi.jpg";
+        private const string AppIconPath = "Assets/_Project/Art/Store/app_icon_1024.png";
         private const string RuntimeArtRoot = "Assets/_Project/Resources/RiverLordArt";
 
         [MenuItem("River Lord/Setup Project (One-Click)", priority = 0)]
@@ -55,7 +56,14 @@ namespace RiverLord.EditorTools
             EnsureFolder($"{DataRoot}/Cutscenes");
             EnsureFolder(ScenesRoot);
 
-            // Do not rewrite Assets/_Project/Art/ — teammate pack owns that folder.
+            // Import settings only — never rewrite teammate art bytes under Assets/_Project/Art/.
+            ImportSpritesAs2D(TeammateArtRoot + "/Portraits");
+            ImportSpritesAs2D(TeammateArtRoot + "/Portraits/Heroes");
+            ImportSpritesAs2D(TeammateArtRoot + "/Portraits/NPCs");
+            ImportSpritesAs2D(TeammateArtRoot + "/UI/Icons");
+            ImportSpritesAs2D(TeammateArtRoot + "/UI/Frames");
+            ImportSpritesAs2D(TeammateArtRoot + "/UI/Splash");
+            ImportSpritesAs2D(TeammateArtRoot + "/Store");
             ImportSpritesAs2D(StudioArtRoot + "/Portraits");
             ImportSpritesAs2D(StudioArtRoot + "/Portraits/Heroes");
             ImportSpritesAs2D(StudioArtRoot + "/Portraits/NPCs");
@@ -63,6 +71,8 @@ namespace RiverLord.EditorTools
             ImportSpritesAs2D(StudioArtRoot + "/UI/Splash");
             ImportSpritesAs2D(StudioArtRoot + "/Store");
             ImportSpritesAs2D(RuntimeArtRoot);
+            ConfigureWorldTextures(TeammateArtRoot + "/Textures");
+            ConfigureWorldTextures(StudioArtRoot + "/Textures");
             ApplyDefaultAppIcon();
             EnsureUrpPipelineAsset();
             ApplyLowRamMobileQuality();
@@ -130,12 +140,12 @@ namespace RiverLord.EditorTools
         {
             var defs = new (string id, string name, string title, HeroRarity rarity, HeroRole role, bool free, int pwr, string bonus, Color aura)[]
             {
-                ("rowan", "Rowan", "Kayıkçı", HeroRarity.R, HeroRole.Vanguard, true, 26, "Balık & Kıyı Üretimi +%15", new Color(0.28f, 0.72f, 0.96f)),
-                ("lina", "Lina", "Pınar Ustası", HeroRarity.R, HeroRole.Healer, true, 25, "Temiz Su & Ocak Verimi +%20", new Color(0.25f, 0.85f, 0.65f)),
-                ("bram", "Bram", "Set Ustası", HeroRarity.SR, HeroRole.Guardian, false, 38, "Taş Bendi & Savunma +%22", new Color(0.76f, 0.45f, 0.95f)),
-                ("sera", "Sera", "Kıyı Okçusu", HeroRarity.SR, HeroRole.Ranger, false, 40, "Sefer Ganimeti +%18", new Color(0.86f, 0.42f, 0.92f)),
-                ("alparslan", "Alparslan", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, false, 58, "Tüm Ordu Saldırısı +%28", new Color(0.98f, 0.78f, 0.22f)),
-                ("elara", "Elara", "Pınar Kâhini", HeroRarity.SSR, HeroRole.Arcanist, false, 56, "Araştırma & İnşa Hızı +%25", new Color(1.0f, 0.82f, 0.30f)),
+                ("rowan", "Rowan", "Kayıkçı", HeroRarity.R, HeroRole.Vanguard, true, 26, "Balık & Kıyı Üretimi +%15", new Color(0.32f, 0.42f, 0.46f)),
+                ("lina", "Lina", "Pınar Ustası", HeroRarity.R, HeroRole.Healer, true, 25, "Temiz Su & Ocak Verimi +%20", new Color(0.34f, 0.46f, 0.38f)),
+                ("bram", "Bram", "Set Ustası", HeroRarity.SR, HeroRole.Guardian, false, 38, "Taş Bendi & Savunma +%22", new Color(0.42f, 0.36f, 0.40f)),
+                ("sera", "Sera", "Kıyı Okçusu", HeroRarity.SR, HeroRole.Ranger, false, 40, "Sefer Ganimeti +%18", new Color(0.46f, 0.32f, 0.30f)),
+                ("alparslan", "Alparslan", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, false, 58, "Tüm Ordu Saldırısı +%28", new Color(0.62f, 0.50f, 0.26f)),
+                ("elara", "Elara", "Pınar Kâhini", HeroRarity.SSR, HeroRole.Arcanist, false, 56, "Araştırma & İnşa Hızı +%25", new Color(0.58f, 0.50f, 0.32f)),
             };
 
             var list = new List<HeroDataSO>();
@@ -153,7 +163,10 @@ namespace RiverLord.EditorTools
                 so.villageBonusLabelTr = d.bonus;
                 so.rarityAuraColor = d.aura;
                 so.cardArt = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtHeroesRoot}/{d.id}.jpg");
-                so.portrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/{d.id}.jpg") ?? so.cardArt;
+                so.portrait = LoadSprite($"{ArtPortraitsRoot}/{d.id}.jpg")
+                    ?? LoadSprite($"{ArtHeroesRoot}/{d.id}.jpg")
+                    ?? so.cardArt;
+                so.cardArt = LoadSprite($"{ArtHeroesRoot}/{d.id}.jpg") ?? so.cardArt;
                 EditorUtility.SetDirty(so);
                 list.Add(so);
             }
@@ -209,7 +222,7 @@ namespace RiverLord.EditorTools
                 {
                     speakerId = "rowan",
                     speakerNameTr = "Rowan — Kayıkçı",
-                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/rowan.jpg"),
+                    speakerPortrait = LoadPortraitSprite("rowan"),
                     dialogueTr = "Beyim! Kara Baraj Lordları yukarı vadiden suyu kesti... Teknelerimiz çamura saplandı!",
                     actorMoveTag = "rowan",
                     actorTargetOffset = new Vector3(-2.5f, 0f, 1.5f),
@@ -220,7 +233,7 @@ namespace RiverLord.EditorTools
                 {
                     speakerId = "lord",
                     speakerNameTr = "Nehir Beyi",
-                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/lord.jpg"),
+                    speakerPortrait = LoadPortraitSprite("lord"),
                     dialogueTr = "Korkma Rowan. Önce Temiz Su Kuyusu'nu açacağız, sonra o barajı başlarına yıkıp nehri yeniden akıtacağız!",
                     actorMoveTag = "lord",
                     actorTargetOffset = new Vector3(1.5f, 0f, 0f),
@@ -240,7 +253,7 @@ namespace RiverLord.EditorTools
                 {
                     speakerId = "lina",
                     speakerNameTr = "Lina — Pınar Ustası",
-                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/lina.jpg"),
+                    speakerPortrait = LoadPortraitSprite("lina"),
                     dialogueTr = "Su fışkırdı! Büyük Nehir Ocağı'nı şimdi yakabiliriz, köylüler umutla geri dönüyor.",
                     actorMoveTag = "lina",
                     actorTargetOffset = new Vector3(2f, 0f, -1f),
@@ -260,7 +273,7 @@ namespace RiverLord.EditorTools
                 {
                     speakerId = "bram",
                     speakerNameTr = "Bram — Set Ustası",
-                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/bram.jpg"),
+                    speakerPortrait = LoadPortraitSprite("bram"),
                     dialogueTr = "Kuzey sınırı açıldı Beyim! Taş ocağı ve eski değirmen temelleri artık emrinde.",
                     actorMoveTag = "lord",
                     actorTargetOffset = new Vector3(0f, 0f, 2f),
@@ -281,7 +294,8 @@ namespace RiverLord.EditorTools
                     speakerId = "keeper",
                     speakerNameTr = "Kaynak Bekçisi",
                     speakerPortrait = LoadSprite(BossPortraitPath)
-                        ?? AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/keeper.jpg"),
+                        ?? LoadPortraitSprite("keeper")
+                        ?? LoadPortraitSprite("boss"),
                     dialogueTr = "Bu nehir artık Kara Baraj'a aittir! Tek bir damla bile vadine inmeyecek!",
                     actorMoveTag = "lord",
                     actorTargetOffset = new Vector3(0f, 0f, 1.5f),
@@ -310,7 +324,7 @@ namespace RiverLord.EditorTools
             var bg = CreatePanel(canvasGo.transform, "Background", new Color(0.09f, 0.13f, 0.19f, 1f), Vector2.zero, Vector2.one);
             var keyArt = CreatePanel(canvasGo.transform, "KeyArtBackground", Color.white, Vector2.zero, Vector2.one);
             var keyArtImage = keyArt.GetComponent<Image>();
-            Sprite keyArtSprite = LoadSprite(KeyArtPath);
+            Sprite keyArtSprite = LoadSprite(KeyArtPath) ?? LoadSprite(StudioArtRoot + "/UI/Splash/keyart_splash_9x16.jpg");
             if (keyArtSprite != null)
             {
                 keyArtImage.sprite = keyArtSprite;
@@ -323,13 +337,13 @@ namespace RiverLord.EditorTools
             bg.transform.SetSiblingIndex(1);
 
             CreateLabel(bg.transform, "Title", "RIVER LORD\nNEHRİN ANDI", 44, TextAnchor.MiddleCenter,
-                new Color(0.98f, 0.82f, 0.34f, 1f), new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.84f));
+                new Color(0.78f, 0.66f, 0.38f, 1f), new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.84f));
 
             var statusText = CreateLabel(bg.transform, "StatusText", "Katalog doğrulanıyor...", 20, TextAnchor.MiddleCenter,
                 Color.white, new Vector2(0.1f, 0.25f), new Vector2(0.9f, 0.31f));
 
             var mbText = CreateLabel(bg.transform, "MbProgressText", "0.0 MB / 102.0 MB (%0)", 18, TextAnchor.MiddleCenter,
-                new Color(0.75f, 0.90f, 1f, 1f), new Vector2(0.1f, 0.19f), new Vector2(0.9f, 0.24f));
+                new Color(0.78f, 0.74f, 0.64f, 1f), new Vector2(0.1f, 0.19f), new Vector2(0.9f, 0.24f));
 
             var loreText = CreateLabel(bg.transform, "LoreTipText", "Nehir Vadisi yükleniyor...", 16, TextAnchor.MiddleCenter,
                 new Color(0.95f, 0.88f, 0.72f, 1f), new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f));
@@ -351,7 +365,7 @@ namespace RiverLord.EditorTools
             faRect.offsetMin = Vector2.zero;
             faRect.offsetMax = Vector2.zero;
 
-            var fill = CreatePanel(fillArea.transform, "Fill", new Color(0.96f, 0.75f, 0.22f, 1f), Vector2.zero, Vector2.one);
+            var fill = CreatePanel(fillArea.transform, "Fill", new Color(0.62f, 0.50f, 0.26f, 1f), Vector2.zero, Vector2.one);
             var slider = sliderGo.GetComponent<Slider>();
             slider.fillRect = fill.GetComponent<RectTransform>();
             slider.minValue = 0f;
@@ -380,16 +394,18 @@ namespace RiverLord.EditorTools
             var lightGo = new GameObject("Sun Light");
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = new Color(1.0f, 0.94f, 0.82f, 1f);
-            light.intensity = 1.35f;
-            lightGo.transform.rotation = Quaternion.Euler(46f, -32f, 0f);
+            light.color = new Color(1.0f, 0.88f, 0.68f, 1f);
+            light.intensity = 1.28f;
+            lightGo.transform.rotation = Quaternion.Euler(38f, -48f, 0f);
 
             // Camera
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.68f, 0.84f, 0.96f, 1f);
+            cam.backgroundColor = new Color(0.62f, 0.56f, 0.44f, 1f);
+            var camData = cam.GetUniversalAdditionalCameraData();
+            if (camData != null) camData.renderPostProcessing = true;
             camGo.transform.position = new Vector3(0f, 18f, -20f);
             camGo.transform.LookAt(Vector3.zero);
             camGo.AddComponent<AudioListener>();
@@ -404,7 +420,7 @@ namespace RiverLord.EditorTools
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "VillageGround";
             ground.transform.localScale = new Vector3(6f, 1f, 6f);
-            TintObject(ground, new Color(0.45f, 0.64f, 0.36f, 1f));
+            TintObject(ground, new Color(0.38f, 0.44f, 0.28f, 1f));
 
             var river = GameObject.CreatePrimitive(PrimitiveType.Cube);
             river.name = "GreatRiver";
@@ -412,7 +428,9 @@ namespace RiverLord.EditorTools
             river.transform.localScale = new Vector3(60f, 0.1f, 7f);
             var waterMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/RiverLordWater.mat");
             if (waterMat != null) river.GetComponent<Renderer>().sharedMaterial = waterMat;
-            else TintObject(river, new Color(0.16f, 0.62f, 0.84f, 1f));
+            else TintObject(river, new Color(0.10f, 0.24f, 0.26f, 1f));
+
+            RiverLord.World.VillagePostProcess.Ensure();
 
             // GameManager & Core Systems
             var gmGo = new GameObject("GameManager");
@@ -445,19 +463,19 @@ namespace RiverLord.EditorTools
             // 5 Building Visual Anchors with 3D scaffolds & swinging hammers
             var guideGo = new GameObject("OneTapGuideRouter");
             var line = guideGo.AddComponent<LineRenderer>();
-            line.startColor = new Color(1f, 0.86f, 0.30f, 0.95f);
-            line.endColor = new Color(1f, 0.65f, 0.15f, 0.85f);
+            line.startColor = new Color(0.72f, 0.60f, 0.32f, 0.90f);
+            line.endColor = new Color(0.58f, 0.40f, 0.20f, 0.80f);
             line.enabled = false;
             var guideRouter = guideGo.AddComponent<OneTapGuideRouter>();
 
             var buildingPositions = new (string id, Vector3 pos, Color color)[]
             {
-                ("well", new Vector3(-3.6f, 0f, -1.2f), new Color(0.28f, 0.78f, 0.92f)),
-                ("camp", new Vector3(6.8f, 0f, 4.2f), new Color(0.92f, 0.56f, 0.24f)),
-                ("mill", new Vector3(-7.4f, 0f, 3.8f), new Color(0.84f, 0.72f, 0.40f)),
-                ("levee", new Vector3(8.2f, 0f, -1.6f), new Color(0.62f, 0.64f, 0.68f)),
-                ("watchtower", new Vector3(0.2f, 0f, -8.4f), new Color(0.74f, 0.52f, 0.34f)),
-                ("forge", new Vector3(4.6f, 0f, -3.2f), new Color(0.72f, 0.32f, 0.16f)),
+                ("well", new Vector3(-3.6f, 0f, -1.2f), new Color(0.42f, 0.40f, 0.34f)),
+                ("camp", new Vector3(6.8f, 0f, 4.2f), new Color(0.50f, 0.36f, 0.22f)),
+                ("mill", new Vector3(-7.4f, 0f, 3.8f), new Color(0.48f, 0.38f, 0.24f)),
+                ("levee", new Vector3(8.2f, 0f, -1.6f), new Color(0.46f, 0.45f, 0.40f)),
+                ("watchtower", new Vector3(0.2f, 0f, -8.4f), new Color(0.46f, 0.36f, 0.26f)),
+                ("forge", new Vector3(4.6f, 0f, -3.2f), new Color(0.42f, 0.28f, 0.18f)),
             };
 
             foreach (var bp in buildingPositions)
@@ -491,7 +509,7 @@ namespace RiverLord.EditorTools
                 hammer.transform.SetParent(scaffold.transform, false);
                 hammer.transform.localPosition = new Vector3(0f, 0.85f, 0f);
                 hammer.transform.localScale = new Vector3(0.35f, 0.15f, 0.15f);
-                TintObject(hammer, new Color(0.95f, 0.80f, 0.25f));
+                TintObject(hammer, new Color(0.58f, 0.48f, 0.28f));
                 anchor.hammerPivot = hammer.transform;
 
                 var gMarker = root.AddComponent<GuideTargetMarker>();
@@ -500,9 +518,9 @@ namespace RiverLord.EditorTools
             }
 
             // 3D Cutscene Actors (Lord, Rowan, Lina)
-            var lordActor = CreateActor("Actor_Lord", new Vector3(0f, 0f, -2f), new Color(0.95f, 0.78f, 0.22f));
-            var rowanActor = CreateActor("Actor_Rowan", new Vector3(-2.5f, 0f, -2.5f), new Color(0.25f, 0.68f, 0.92f));
-            var linaActor = CreateActor("Actor_Lina", new Vector3(2.5f, 0f, -2.5f), new Color(0.28f, 0.85f, 0.62f));
+            var lordActor = CreateActor("Actor_Lord", new Vector3(0f, 0f, -2f), new Color(0.52f, 0.40f, 0.24f));
+            var rowanActor = CreateActor("Actor_Rowan", new Vector3(-2.5f, 0f, -2.5f), new Color(0.32f, 0.40f, 0.44f));
+            var linaActor = CreateActor("Actor_Lina", new Vector3(2.5f, 0f, -2.5f), new Color(0.34f, 0.44f, 0.36f));
             lordActor.AddComponent<CutsceneActorMarker>().actorTag = "lord";
             rowanActor.AddComponent<CutsceneActorMarker>().actorTag = "rowan";
             linaActor.AddComponent<CutsceneActorMarker>().actorTag = "lina";
@@ -552,15 +570,15 @@ namespace RiverLord.EditorTools
             var topBar = CreatePanel(canvasGo.transform, "TopResourceBar", new Color(0.10f, 0.13f, 0.20f, 0.88f),
                 new Vector2(0f, 0.92f), new Vector2(1f, 1f));
             var goldTxt = CreateLabel(topBar.transform, "GoldTxt", "Altın: 350", 16, TextAnchor.MiddleLeft,
-                new Color(1f, 0.86f, 0.32f), new Vector2(0.02f, 0f), new Vector2(0.22f, 1f));
+                new Color(0.78f, 0.66f, 0.36f), new Vector2(0.02f, 0f), new Vector2(0.22f, 1f));
             var woodTxt = CreateLabel(topBar.transform, "WoodTxt", "Odun: 180", 16, TextAnchor.MiddleLeft,
                 new Color(0.86f, 0.72f, 0.48f), new Vector2(0.23f, 0f), new Vector2(0.42f, 1f));
             var stoneTxt = CreateLabel(topBar.transform, "StoneTxt", "Taş: 120", 16, TextAnchor.MiddleLeft,
                 new Color(0.80f, 0.84f, 0.90f), new Vector2(0.43f, 0f), new Vector2(0.61f, 1f));
             var diaTxt = CreateLabel(topBar.transform, "DiaTxt", "Elmas: 250", 16, TextAnchor.MiddleLeft,
-                new Color(0.45f, 0.88f, 1f), new Vector2(0.62f, 0f), new Vector2(0.80f, 1f));
+                new Color(0.52f, 0.62f, 0.64f), new Vector2(0.62f, 0f), new Vector2(0.80f, 1f));
             var pwrTxt = CreateLabel(topBar.transform, "PowerTxt", "Ordu Gücü: 51", 16, TextAnchor.MiddleRight,
-                new Color(1f, 0.75f, 0.35f), new Vector2(0.80f, 0f), new Vector2(0.98f, 1f));
+                new Color(0.74f, 0.58f, 0.34f), new Vector2(0.80f, 0f), new Vector2(0.98f, 1f));
 
             var pill = CreatePanel(canvasGo.transform, "BuilderQueuePill", new Color(0.14f, 0.19f, 0.28f, 0.9f),
                 new Vector2(0.02f, 0.84f), new Vector2(0.58f, 0.90f));
@@ -568,17 +586,17 @@ namespace RiverLord.EditorTools
                 Color.white, new Vector2(0.04f, 0f), new Vector2(0.96f, 1f));
 
             var toastTxt = CreateLabel(canvasGo.transform, "ToastBanner", "", 18, TextAnchor.MiddleCenter,
-                new Color(1f, 0.92f, 0.55f), new Vector2(0.10f, 0.75f), new Vector2(0.90f, 0.82f));
+                new Color(0.82f, 0.74f, 0.52f), new Vector2(0.10f, 0.75f), new Vector2(0.90f, 0.82f));
 
             // Upgrade Card Panel
             var upgCard = CreatePanel(canvasGo.transform, "UpgradeCard", new Color(0.11f, 0.15f, 0.22f, 0.95f),
                 new Vector2(0.08f, 0.16f), new Vector2(0.92f, 0.44f));
             var upgTitle = CreateLabel(upgCard.transform, "Title", "Temiz Su Kuyusu (Sv.1 → Sv.2)", 20, TextAnchor.MiddleCenter,
-                new Color(1f, 0.84f, 0.32f), new Vector2(0.05f, 0.74f), new Vector2(0.95f, 0.94f));
+                new Color(0.76f, 0.64f, 0.36f), new Vector2(0.05f, 0.74f), new Vector2(0.95f, 0.94f));
             var upgDelta = CreateLabel(upgCard.transform, "Delta", "Üretim: 16/dk → 18/dk", 16, TextAnchor.MiddleCenter,
                 Color.white, new Vector2(0.05f, 0.38f), new Vector2(0.95f, 0.72f));
             var upgTimer = CreateLabel(upgCard.transform, "Timer", "Süre: 5sn", 16, TextAnchor.MiddleCenter,
-                new Color(0.55f, 0.95f, 0.72f), new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.34f));
+                new Color(0.52f, 0.62f, 0.48f), new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.34f));
 
             // Speed-Up Drawer
             var speedDrawer = CreatePanel(canvasGo.transform, "SpeedUpDrawer", new Color(0.12f, 0.16f, 0.24f, 0.95f),
@@ -592,29 +610,29 @@ namespace RiverLord.EditorTools
                 upgCard, upgTitle, upgDelta, upgTimer,
                 speedDrawer, speedTxt);
 
-            var goldIcon = CreateIcon(topBar.transform, "GoldIcon", LoadSprite(HudIconRoot + "/icon_gold.png"),
+            var goldIcon = CreateIcon(topBar.transform, "GoldIcon", LoadHudIcon("icon_gold.png"),
                 new Vector2(0.005f, 0.12f), new Vector2(0.045f, 0.88f));
-            var waterIcon = CreateIcon(topBar.transform, "WaterIcon", LoadSprite(HudIconRoot + "/icon_water.png"),
+            var waterIcon = CreateIcon(topBar.transform, "WaterIcon", LoadHudIcon("icon_water.png"),
                 new Vector2(0.215f, 0.12f), new Vector2(0.255f, 0.88f));
-            var diamondIcon = CreateIcon(topBar.transform, "DiamondIcon", LoadSprite(HudIconRoot + "/icon_diamond.png"),
+            var diamondIcon = CreateIcon(topBar.transform, "DiamondIcon", LoadHudIcon("icon_diamond.png"),
                 new Vector2(0.605f, 0.12f), new Vector2(0.645f, 0.88f));
-            var powerIcon = CreateIcon(topBar.transform, "PowerIcon", LoadSprite(HudIconRoot + "/icon_power.png"),
+            var powerIcon = CreateIcon(topBar.transform, "PowerIcon", LoadHudIcon("icon_power.png"),
                 new Vector2(0.785f, 0.12f), new Vector2(0.825f, 0.88f));
 
-            var bannerIcon = CreateIcon(canvasGo.transform, "BannerIcon", LoadSprite(HudIconRoot + "/icon_banner.png"),
+            var bannerIcon = CreateIcon(canvasGo.transform, "BannerIcon", LoadHudIcon("icon_banner.png"),
                 new Vector2(0.42f, 0.845f), new Vector2(0.50f, 0.915f));
-            var bossPortrait = CreateIcon(canvasGo.transform, "BossPortrait", LoadSprite(BossPortraitPath),
+            var bossPortrait = CreateIcon(canvasGo.transform, "BossPortrait", LoadSprite(BossPortraitPath) ?? LoadSprite(StudioArtRoot + "/Portraits/NPCs/boss.jpg"),
                 new Vector2(0.86f, 0.74f), new Vector2(0.98f, 0.90f));
 
-            var speedBtn = CreateIconButton(canvasGo.transform, "SpeedUpButton", LoadSprite(HudIconRoot + "/icon_speedup.png"),
+            var speedBtn = CreateIconButton(canvasGo.transform, "SpeedUpButton", LoadHudIcon("icon_speedup.png"),
                 "Hızlandır", new Vector2(0.02f, 0.02f), new Vector2(0.20f, 0.12f));
-            var forgeBtn = CreateIconButton(canvasGo.transform, "ForgeButton", LoadSprite(HudIconRoot + "/icon_forge.png"),
+            var forgeBtn = CreateIconButton(canvasGo.transform, "ForgeButton", LoadHudIcon("icon_forge.png"),
                 "Demirhane", new Vector2(0.21f, 0.02f), new Vector2(0.39f, 0.12f));
-            var summonBtn = CreateIconButton(canvasGo.transform, "SummonButton", LoadSprite(HudIconRoot + "/icon_summon.png"),
+            var summonBtn = CreateIconButton(canvasGo.transform, "SummonButton", LoadHudIcon("icon_summon.png"),
                 "Çağır", new Vector2(0.40f, 0.02f), new Vector2(0.58f, 0.12f));
-            var passBtn = CreateIconButton(canvasGo.transform, "NehirYoluButton", LoadSprite(HudIconRoot + "/icon_river_pass.png"),
+            var passBtn = CreateIconButton(canvasGo.transform, "NehirYoluButton", LoadHudIcon("icon_river_pass.png"),
                 "Nehir Yolu", new Vector2(0.59f, 0.02f), new Vector2(0.78f, 0.12f));
-            var powerBtn = CreateIconButton(canvasGo.transform, "PowerButton", LoadSprite(HudIconRoot + "/icon_power.png"),
+            var powerBtn = CreateIconButton(canvasGo.transform, "PowerButton", LoadHudIcon("icon_power.png"),
                 "Güç", new Vector2(0.79f, 0.02f), new Vector2(0.98f, 0.12f));
 
             hudCtrl.BindHudIcons(
@@ -710,13 +728,37 @@ namespace RiverLord.EditorTools
             }
             else mat.shader = shader;
 
+            BindWaterMaterial(mat);
+
             var resMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Resources/RiverLord/RiverLordWater.mat");
             if (resMat == null)
             {
                 AssetDatabase.CopyAsset("Assets/_Project/Materials/RiverLordWater.mat", "Assets/_Project/Resources/RiverLord/RiverLordWater.mat");
+                resMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Resources/RiverLord/RiverLordWater.mat");
             }
 
+            if (resMat != null) BindWaterMaterial(resMat);
             EditorUtility.SetDirty(mat);
+        }
+
+        private static void BindWaterMaterial(Material mat)
+        {
+            if (mat == null) return;
+            if (mat.HasProperty("_ShallowColor")) mat.SetColor("_ShallowColor", new Color(0.16f, 0.34f, 0.32f, 0.78f));
+            if (mat.HasProperty("_DeepColor")) mat.SetColor("_DeepColor", new Color(0.07f, 0.16f, 0.18f, 0.92f));
+            if (mat.HasProperty("_FoamColor")) mat.SetColor("_FoamColor", new Color(0.78f, 0.76f, 0.68f, 1f));
+            if (mat.HasProperty("_SpecularTint")) mat.SetColor("_SpecularTint", new Color(0.86f, 0.78f, 0.58f, 1f));
+            AssignTex(mat, "_NormalMap", TeammateArtRoot + "/Textures/Water/water_normal_1024.png");
+            AssignTex(mat, "_FoamMap", TeammateArtRoot + "/Textures/Water/water_foam_1024.png");
+            AssignTex(mat, "_CausticsMap", TeammateArtRoot + "/Textures/Water/water_caustics_1024.png");
+            EditorUtility.SetDirty(mat);
+        }
+
+        private static void AssignTex(Material mat, string property, string path)
+        {
+            if (mat == null || !mat.HasProperty(property)) return;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex != null) mat.SetTexture(property, tex);
         }
 
         private static void PopulateArtCatalog()
@@ -728,7 +770,8 @@ namespace RiverLord.EditorTools
             string[] characterIds =
             {
                 "lord", "rowan", "lina", "bram", "sera", "alparslan", "elara", "keeper", "mira",
-                "villager_cc0", "worker_cc0", "warrior_cc0", "dam_guard", "beast", "axe_raider"
+                "villager_cc0", "worker_cc0", "warrior_cc0", "dam_guard", "beast", "axe_raider",
+                "char_female_casual", "char_female_dress", "char_male_long", "char_male_shirt"
             };
             for (int i = 0; i < characterIds.Length; i++)
             {
@@ -736,7 +779,54 @@ namespace RiverLord.EditorTools
                 if (prefab != null) catalog.UpsertCharacter(characterIds[i], prefab);
             }
 
-            string[] envIds = { "mv_hall", "mv_cottage", "mv_baker", "mv_watchtower", "nature_kit", "props_kit", "rl_mill", "rl_levee", "rl_watchtower", "rl_well", "rl_camp" };
+            string[] enemyIds =
+            {
+                "boss_wyvern", "boss_yeti", "boss_dragon", "boss_demon_lord", "boss_demon_warlord",
+                "enemy_dire_wolf", "enemy_orc_warrior", "enemy_skeleton_knight", "enemy_skeleton_mage"
+            };
+            for (int i = 0; i < enemyIds.Length; i++)
+            {
+                var prefab = LoadPrefabOverride(AssetOverrideRegistry.EnemyCandidates(enemyIds[i]));
+                if (prefab != null)
+                {
+                    catalog.UpsertEnemy(enemyIds[i], prefab);
+                    catalog.UpsertCharacter(enemyIds[i], prefab);
+                }
+            }
+
+            string[] mountIds = { "mount_warhorse_black", "mount_warhorse_brown", "mount_warhorse_white", "mount_donkey_grey" };
+            for (int i = 0; i < mountIds.Length; i++)
+            {
+                var prefab = LoadPrefabOverride(AssetOverrideRegistry.MountCandidates(mountIds[i]));
+                if (prefab != null) catalog.UpsertMount(mountIds[i], prefab);
+            }
+
+            string[] weaponIds =
+            {
+                "wpn_arming_sword", "wpn_battleaxe", "wpn_claymore", "wpn_crossbow", "wpn_dagger",
+                "wpn_double_battleaxe", "wpn_golden_bow", "wpn_greatsword", "wpn_heater_shield",
+                "wpn_kite_shield", "wpn_longbow", "wpn_longsword", "wpn_mace", "wpn_round_shield",
+                "wpn_royal_shield", "wpn_royal_sword", "wpn_spear", "wpn_staff", "wpn_tower_shield",
+                "wpn_warhammer", "sword_0", "helmet_2", "pauldrons"
+            };
+            for (int i = 0; i < weaponIds.Length; i++)
+            {
+                var prefab = LoadPrefabOverride(AssetOverrideRegistry.WeaponCandidates(weaponIds[i]));
+                if (prefab != null) catalog.UpsertWeapon(weaponIds[i], prefab);
+            }
+
+            string[] envIds =
+            {
+                "mv_hall", "mv_cottage", "mv_baker", "mv_watchtower", "nature_kit", "props_kit",
+                "rl_mill", "rl_levee", "rl_watchtower", "rl_well", "rl_camp", "rl_pine", "rl_boat",
+                "house_a", "house_b", "well", "windmill", "gazebo", "stall", "fence", "hay", "crate",
+                "cart", "boat", "tree1", "tree2", "tree3", "rock1",
+                "env_barracks", "env_bell_tower", "env_blacksmith", "env_sawmill", "env_stable",
+                "env_stone_gate", "env_stone_wall", "env_tavern", "env_village_house_a", "env_village_house_b",
+                "prop_anvil_forge", "prop_barrel_stack", "prop_blacksmith_workbench", "prop_campfire",
+                "prop_market_stall", "prop_training_dummy", "prop_war_banner", "prop_weapon_stand",
+                "prop_well_stone", "prop_wooden_cart"
+            };
             for (int i = 0; i < envIds.Length; i++)
             {
                 var prefab = LoadPrefabOverride(AssetOverrideRegistry.EnvironmentCandidates(envIds[i]));
@@ -757,7 +847,20 @@ namespace RiverLord.EditorTools
                 if (sprite != null) catalog.UpsertIcon("icon_" + icons[i], sprite);
             }
 
-            string[] textures = { "dirt_color", "dirt_normal", "dirt_rough", "grass_color", "grass_normal", "grass_rough", "pebbles_color", "pebbles_normal", "pebbles_rough" };
+            string[] frames = { "frame_sr_turquoise", "frame_ssr_crimson", "frame_ur_gold" };
+            for (int i = 0; i < frames.Length; i++)
+            {
+                var sprite = LoadSpriteOverride(AssetOverrideRegistry.FrameCandidates(frames[i]));
+                if (sprite != null) catalog.UpsertFrame(frames[i], sprite);
+            }
+
+            string[] textures =
+            {
+                "dirt_color", "dirt_normal", "dirt_rough", "grass_color", "grass_normal", "grass_rough",
+                "pebbles_color", "pebbles_normal", "pebbles_rough", "cobble_color", "cobble_normal", "cobble_rough",
+                "mud_color", "mud_normal", "mud_rough",
+                "water_normal_1024", "water_foam_1024", "water_caustics_1024"
+            };
             for (int i = 0; i < textures.Length; i++)
             {
                 var tex = LoadTextureOverride(AssetOverrideRegistry.TextureCandidates(textures[i]));
@@ -840,7 +943,60 @@ namespace RiverLord.EditorTools
 
         private static AudioClip LoadAudio(string fileName)
         {
-            return AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioRoot}/{fileName}");
+            string id = Path.GetFileNameWithoutExtension(fileName);
+            return AssetDatabase.LoadAssetAtPath<AudioClip>($"{TeammateArtRoot}/Audio/BGM/{fileName}")
+                ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{TeammateArtRoot}/Audio/SFX/{fileName}")
+                ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{StudioArtRoot}/Audio/BGM/{fileName}")
+                ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{StudioArtRoot}/Audio/SFX/{fileName}")
+                ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioRoot}/{fileName}")
+                ?? LoadAudioOverride(AssetOverrideRegistry.AudioCandidates(id));
+        }
+
+        private static Sprite LoadHudIcon(string fileName)
+        {
+            return LoadSprite($"{HudIconRoot}/{fileName}") ?? LoadSprite($"{StudioArtRoot}/UI/Icons/{fileName}");
+        }
+
+        private static Sprite LoadPortraitSprite(string id)
+        {
+            return LoadSprite($"{ArtPortraitsRoot}/{id}.jpg")
+                ?? LoadSprite($"{ArtHeroesRoot}/{id}.jpg")
+                ?? LoadSprite($"{TeammateArtRoot}/Portraits/{id}.jpg")
+                ?? LoadSprite($"{StudioArtRoot}/Portraits/NPCs/{id}.jpg")
+                ?? LoadSprite($"{StudioArtRoot}/Portraits/Heroes/{id}.jpg");
+        }
+
+        private static void ConfigureWorldTextures(string folderPath)
+        {
+            if (!Directory.Exists(folderPath)) return;
+            string[] files = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
+            foreach (string file in files)
+            {
+                string assetPath = file.Replace("\\", "/");
+                if (!(assetPath.EndsWith(".jpg") || assetPath.EndsWith(".png"))) continue;
+                if (AssetImporter.GetAtPath(assetPath) is TextureImporter importer)
+                {
+                    bool changed = false;
+                    bool isNormal = assetPath.IndexOf("_normal", System.StringComparison.OrdinalIgnoreCase) >= 0
+                                    || assetPath.IndexOf("water_normal", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (isNormal && importer.textureType != TextureImporterType.NormalMap)
+                    {
+                        importer.textureType = TextureImporterType.NormalMap;
+                        changed = true;
+                    }
+                    if (!isNormal && importer.textureType != TextureImporterType.Default)
+                    {
+                        importer.textureType = TextureImporterType.Default;
+                        changed = true;
+                    }
+                    if (importer.wrapMode != TextureWrapMode.Repeat)
+                    {
+                        importer.wrapMode = TextureWrapMode.Repeat;
+                        changed = true;
+                    }
+                    if (changed) importer.SaveAndReimport();
+                }
+            }
         }
 
         private static Sprite LoadSprite(string assetPath)
@@ -882,13 +1038,14 @@ namespace RiverLord.EditorTools
             go.AddComponent<Button>();
             var icon = CreateIcon(go.transform, name + "Icon", sprite, new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.96f));
             CreateLabel(go.transform, name + "Label", label, 14, TextAnchor.MiddleCenter,
-                new Color(1f, 0.90f, 0.62f, 1f), new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.30f));
+                new Color(0.80f, 0.72f, 0.52f, 1f), new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.30f));
             return icon;
         }
 
         private static void ApplyDefaultAppIcon()
         {
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath);
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath)
+                ?? AssetDatabase.LoadAssetAtPath<Texture2D>(StudioArtRoot + "/Store/app_icon_1024.png");
             if (icon == null) return;
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Application);
         }

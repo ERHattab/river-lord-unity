@@ -44,22 +44,34 @@ namespace RiverLord.Art
 
         public List<NamedPrefabEntry> characterModels = new List<NamedPrefabEntry>();
         public List<NamedPrefabEntry> environmentModels = new List<NamedPrefabEntry>();
+        public List<NamedPrefabEntry> mountModels = new List<NamedPrefabEntry>();
+        public List<NamedPrefabEntry> weaponModels = new List<NamedPrefabEntry>();
+        public List<NamedPrefabEntry> enemyModels = new List<NamedPrefabEntry>();
         public List<NamedSpriteEntry> portraits = new List<NamedSpriteEntry>();
         public List<NamedSpriteEntry> icons = new List<NamedSpriteEntry>();
+        public List<NamedSpriteEntry> frames = new List<NamedSpriteEntry>();
         public List<NamedTextureEntry> textures = new List<NamedTextureEntry>();
         public List<NamedAudioEntry> audioClips = new List<NamedAudioEntry>();
 
         public GameObject FindCharacter(string id) => FindPrefab(characterModels, id);
         public GameObject FindEnvironment(string id) => FindPrefab(environmentModels, id);
+        public GameObject FindMount(string id) => FindPrefab(mountModels, id);
+        public GameObject FindWeapon(string id) => FindPrefab(weaponModels, id);
+        public GameObject FindEnemy(string id) => FindPrefab(enemyModels, id);
         public Sprite FindPortrait(string id) => FindSprite(portraits, id);
         public Sprite FindIcon(string id) => FindSprite(icons, id);
+        public Sprite FindFrame(string id) => FindSprite(frames, id);
         public Texture2D FindTexture(string id) => FindTexture(textures, id);
         public AudioClip FindAudio(string id) => FindAudio(audioClips, id);
 
         public void UpsertCharacter(string id, GameObject prefab) => UpsertPrefab(characterModels, id, prefab);
         public void UpsertEnvironment(string id, GameObject prefab) => UpsertPrefab(environmentModels, id, prefab);
+        public void UpsertMount(string id, GameObject prefab) => UpsertPrefab(mountModels, id, prefab);
+        public void UpsertWeapon(string id, GameObject prefab) => UpsertPrefab(weaponModels, id, prefab);
+        public void UpsertEnemy(string id, GameObject prefab) => UpsertPrefab(enemyModels, id, prefab);
         public void UpsertPortrait(string id, Sprite sprite) => UpsertSprite(portraits, id, sprite);
         public void UpsertIcon(string id, Sprite sprite) => UpsertSprite(icons, id, sprite);
+        public void UpsertFrame(string id, Sprite sprite) => UpsertSprite(frames, id, sprite);
         public void UpsertTexture(string id, Texture2D texture) => UpsertTexture(textures, id, texture);
         public void UpsertAudio(string id, AudioClip clip) => UpsertAudio(audioClips, id, clip);
 

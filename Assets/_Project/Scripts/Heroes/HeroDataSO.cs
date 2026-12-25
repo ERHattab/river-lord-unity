@@ -7,7 +7,9 @@ namespace RiverLord.Heroes
     {
         R = 0,
         SR = 1,
-        SSR = 2
+        SSR = 2,
+        UR = 3,
+        N = 4
     }
 
     public enum HeroRole
@@ -53,9 +55,11 @@ namespace RiverLord.Heroes
         {
             float rarityMult = rarity switch
             {
+                HeroRarity.UR => 1.70f,
                 HeroRarity.SSR => 1.45f,
                 HeroRarity.SR => 1.20f,
-                _ => 1.0f
+                HeroRarity.R => 1.0f,
+                _ => 0.92f
             };
 
             int raw = basePower

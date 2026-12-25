@@ -51,6 +51,7 @@ namespace RiverLord.World
             _built = true;
 
             HideGraybox();
+            VillagePostProcess.Ensure();
             var world = ValleyEnvironmentBuilder.Build(null);
 
             EnsureCameraRig();
@@ -235,7 +236,7 @@ namespace RiverLord.World
             go.transform.position = pos + Vector3.up * 0.6f;
             go.transform.localScale = new Vector3(0.7f, 0.6f, 0.7f);
             StudioMaterials.TintRenderer(go.GetComponent<Renderer>(),
-                StudioMaterials.Emissive("beacon", new Color(1f, 0.82f, 0.28f), new Color(1f, 0.7f, 0.2f), 1.8f));
+                StudioMaterials.Emissive("beacon", new Color(0.62f, 0.50f, 0.26f), new Color(0.58f, 0.42f, 0.18f), 1.2f));
             var marker = go.AddComponent<ExpansionClickMarker>();
             marker.stage = stage;
             marker.displayNameTr = name;
