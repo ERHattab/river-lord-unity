@@ -1,9 +1,9 @@
 {
   "pack": "RiverLordArt",
   "target_unity_path": "Assets/_Project/Art",
-  "updated_utc": "2026-12-25T21:22:48Z",
+  "updated_utc": "2026-12-25T22:09:09Z",
   "total_files": 190,
-  "total_bytes": 99674241,
+  "total_bytes": 96564317,
   "categories": {
     "EXPANSION_MODELS_REPORT.json": {
       "count": 1,
@@ -11,11 +11,11 @@
     },
     "Models/Characters": {
       "count": 44,
-      "bytes": 37455352
+      "bytes": 34751096
     },
     "Models/Enemies": {
       "count": 9,
-      "bytes": 21814884
+      "bytes": 21409216
     },
     "Models/Environment": {
       "count": 26,
@@ -29,6 +29,10 @@
       "count": 20,
       "bytes": 1233180
     },
+    "Portraits": {
+      "count": 1,
+      "bytes": 194105
+    },
     "Portraits/Heroes": {
       "count": 6,
       "bytes": 795578
@@ -37,17 +41,9 @@
       "count": 10,
       "bytes": 1079525
     },
-    "Portraits/boss_kaynak_bekcisi.jpg": {
-      "count": 1,
-      "bytes": 194105
-    },
-    "Store/app_icon_1024.png": {
-      "count": 1,
-      "bytes": 1948046
-    },
-    "Store/app_icon_512.png": {
-      "count": 1,
-      "bytes": 566451
+    "Store": {
+      "count": 2,
+      "bytes": 2514497
     },
     "Textures/Environment": {
       "count": 15,
@@ -82,13 +78,13 @@
     },
     {
       "path": "Models/Characters/alparslan.glb",
-      "bytes": 3408108,
-      "sha256": "55d0eb0d54745cf1ce9520341a6ba0839e64abd36a263791504452ebb9d8cb8d"
+      "bytes": 2526984,
+      "sha256": "596d7aec40ed356c17baafbe8db2f40ff15f37193fbcd7f733ad1bc6623cc22f"
     },
     {
       "path": "Models/Characters/axe_raider.glb",
-      "bytes": 2861712,
-      "sha256": "924775dff36680d6e3dc229d8ad5ab799c4c609583491e8cda9143057ac040e2"
+      "bytes": 2248516,
+      "sha256": "62c8fb033dc05f4796867d075b4641faef01c85b1c385abb3dac1cebdb8fe6be"
     },
     {
       "path": "Models/Characters/beast.glb",
@@ -142,8 +138,8 @@
     },
     {
       "path": "Models/Characters/elara.glb",
-      "bytes": 4858168,
-      "sha256": "8e62c60e787c17422765d57ef547508233ec948c50fc6c16f3788c5cc16c3e01"
+      "bytes": 2913152,
+      "sha256": "8dc3fba1af08f9e79e4b64f6ac1b8049faad18ae91a1fb8f3797081da779d4b1"
     },
     {
       "path": "Models/Characters/fence.glb",
@@ -182,8 +178,8 @@
     },
     {
       "path": "Models/Characters/lina.glb",
-      "bytes": 1992272,
-      "sha256": "d6d910ed2d507d8814d095e675499a61f201a1f018d58cd57e59fc29e06df4cf"
+      "bytes": 2727352,
+      "sha256": "6f0c1461be6bc5f6e866aa719d629fa020ca293c2bbc83cdff2046b15fe650a8"
     },
     {
       "path": "Models/Characters/lord.glb",
@@ -337,8 +333,8 @@
     },
     {
       "path": "Models/Enemies/enemy_skeleton_knight.glb",
-      "bytes": 2667456,
-      "sha256": "44f47ad6df0e906c613cce1909d5cb7696fe1c74c660f435d944bf3ca16aea94"
+      "bytes": 2261788,
+      "sha256": "c192e1dfc5400fe20862561ccac30a4241580d3b47e8556b8e450deb7e93edb2"
     },
     {
       "path": "Models/Enemies/enemy_skeleton_mage.glb",
