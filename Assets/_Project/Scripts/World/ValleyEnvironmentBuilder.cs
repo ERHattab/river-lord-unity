@@ -32,29 +32,39 @@ namespace RiverLord.World
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.86f, 0.74f, 0.52f);
-            RenderSettings.fogStartDistance = 28f;
-            RenderSettings.fogEndDistance = 78f;
+            RenderSettings.fogColor = new Color(0.76f, 0.78f, 0.76f);
+            RenderSettings.fogStartDistance = 38f;
+            RenderSettings.fogEndDistance = 98f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.78f, 0.70f, 0.52f);
-            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.52f, 0.36f);
-            RenderSettings.ambientGroundColor = new Color(0.32f, 0.26f, 0.16f);
+            RenderSettings.ambientSkyColor = new Color(0.68f, 0.76f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.66f, 0.60f, 0.50f);
+            RenderSettings.ambientGroundColor = new Color(0.34f, 0.30f, 0.24f);
 
-            var sun = Object.FindFirstObjectByType<Light>();
-            if (sun != null && sun.type == LightType.Directional)
+            Light sun = null;
+            var lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            for (int i = 0; i < lights.Length; i++)
             {
-                sun.color = new Color(1f, 0.86f, 0.62f);
-                sun.intensity = 1.42f;
-                sun.transform.rotation = Quaternion.Euler(38f, -48f, 0f);
-                sun.shadows = LightShadows.Hard;
+                if (lights[i] != null && lights[i].type == LightType.Directional)
+                {
+                    sun = lights[i];
+                    break;
+                }
+            }
+            if (sun != null)
+            {
+                sun.color = new Color(1f, 0.91f, 0.74f);
+                sun.intensity = 1.65f;
+                sun.transform.rotation = Quaternion.Euler(42f, -42f, 0f);
+                sun.shadows = LightShadows.Soft;
+                sun.shadowStrength = 0.72f;
             }
 
             var cam = Camera.main;
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.62f, 0.56f, 0.44f);
-                cam.farClipPlane = 120f;
+                cam.backgroundColor = new Color(0.54f, 0.68f, 0.80f);
+                cam.farClipPlane = 135f;
             }
         }
 

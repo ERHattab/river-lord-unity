@@ -699,10 +699,7 @@ namespace RiverLord.Combat
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
 
-            var bg = new GameObject("BarBg", typeof(RectTransform), typeof(Image));
-            bg.transform.SetParent(_hud.transform, false);
-            Stretch(bg.GetComponent<RectTransform>(), new Vector2(0.18f, 0.15f), new Vector2(1f, 0.62f));
-            bg.GetComponent<Image>().color = new Color(0.08f, 0.06f, 0.05f, 0.9f);
+            var bg = VillageUiKit.StyledPanel(_hud.transform, "BarBg", new Vector2(0.18f, 0.15f), new Vector2(1f, 0.62f), "pill_bar");
 
             var fill = new GameObject("BarFill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(bg.transform, false);
@@ -733,15 +730,7 @@ namespace RiverLord.Combat
 
         private static Text MakeLabel(Transform parent, string name, Vector2 min, Vector2 max)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            Stretch(go.GetComponent<RectTransform>(), min, max);
-            var txt = go.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.fontSize = 16;
-            txt.color = new Color(0.86f, 0.78f, 0.56f);
-            return txt;
+            return VillageUiKit.Label(parent, name, "", 17, min, max, TextAnchor.MiddleCenter, VillageUiKit.Parchment);
         }
 
         private static void Stretch(RectTransform rect, Vector2 min, Vector2 max)

@@ -1150,7 +1150,7 @@ namespace RiverLord.EditorTools
             {
                 "Universal Render Pipeline/Lit",
                 "Universal Render Pipeline/Unlit",
-                "Universal Render Pipeline/Particles/Unlit",
+                "Sprites/Default",
                 "RiverLord/Water"
             };
 
@@ -1159,6 +1159,15 @@ namespace RiverLord.EditorTools
             var so = new SerializedObject(graphics[0]);
             var array = so.FindProperty("m_AlwaysIncludedShaders");
             if (array == null || !array.isArray) return;
+
+            for (int i = array.arraySize - 1; i >= 0; i--)
+            {
+                var existingShader = array.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                if (existingShader != null && existingShader.name == "Universal Render Pipeline/Particles/Unlit")
+                {
+                    array.DeleteArrayElementAtIndex(i);
+                }
+            }
 
             for (int s = 0; s < shaderNames.Length; s++)
             {
@@ -1186,7 +1195,7 @@ namespace RiverLord.EditorTools
             EnsureFolder("Assets/_Project/Resources/RiverLord");
             CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackLit.mat", "Universal Render Pipeline/Lit");
             CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackUnlit.mat", "Universal Render Pipeline/Unlit");
-            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackParticles.mat", "Universal Render Pipeline/Particles/Unlit");
+            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackParticles.mat", "Universal Render Pipeline/Unlit");
         }
 
         private static void CreateFallbackMaterial(string path, string shaderName)

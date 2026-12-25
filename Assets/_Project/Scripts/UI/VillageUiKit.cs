@@ -1,35 +1,139 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace RiverLord.UI
 {
     /// <summary>
-    /// Shared medieval-slate widgets: muted stone, parchment labels, no neon glow.
+    /// Studio medieval UI kit. Automatically loads 9-slice sprites from Resources/UI/
+    /// when provided by art, and generates crisp high-DPI procedural 9-slice medieval
+    /// stone, parchment, bronze, emerald, crimson, and pill sprites as built-in fallbacks
+    /// so there are zero flat untextured rectangles anywhere in the HUD or modals.
     /// </summary>
     public static class VillageUiKit
     {
-        public static readonly Color Slate = new Color(0.16f, 0.17f, 0.18f, 0.94f);
-        public static readonly Color SlateDeep = new Color(0.11f, 0.12f, 0.13f, 0.96f);
-        public static readonly Color Wood = new Color(0.38f, 0.28f, 0.16f, 0.96f);
-        public static readonly Color Parchment = new Color(0.78f, 0.70f, 0.52f, 1f);
-        public static readonly Color Ink = new Color(0.86f, 0.82f, 0.72f, 1f);
-        public static readonly Color Muted = new Color(0.62f, 0.60f, 0.54f, 1f);
-        public static readonly Color Green = new Color(0.32f, 0.48f, 0.30f, 0.96f);
-        public static readonly Color GreenBar = new Color(0.38f, 0.58f, 0.34f, 1f);
-        public static readonly Color Gold = new Color(0.62f, 0.50f, 0.26f, 0.96f);
-        public static readonly Color Danger = new Color(0.52f, 0.22f, 0.18f, 0.96f);
-        public static readonly Color Blue = new Color(0.26f, 0.36f, 0.46f, 0.96f);
-        public static readonly Color Dot = new Color(0.72f, 0.22f, 0.18f, 1f);
+        public static readonly Color Slate = new Color(0.16f, 0.18f, 0.21f, 0.96f);
+        public static readonly Color SlateDeep = new Color(0.10f, 0.12f, 0.15f, 0.97f);
+        public static readonly Color Wood = new Color(0.42f, 0.29f, 0.16f, 0.98f);
+        public static readonly Color Parchment = new Color(0.93f, 0.87f, 0.72f, 1f);
+        public static readonly Color Ink = new Color(0.94f, 0.91f, 0.83f, 1f);
+        public static readonly Color Muted = new Color(0.72f, 0.70f, 0.64f, 1f);
+        public static readonly Color Green = new Color(0.24f, 0.54f, 0.30f, 0.98f);
+        public static readonly Color GreenBar = new Color(0.32f, 0.70f, 0.36f, 1f);
+        public static readonly Color Gold = new Color(0.74f, 0.56f, 0.22f, 0.98f);
+        public static readonly Color Danger = new Color(0.66f, 0.20f, 0.18f, 0.98f);
+        public static readonly Color Blue = new Color(0.22f, 0.40f, 0.56f, 0.98f);
+        public static readonly Color Dot = new Color(0.84f, 0.20f, 0.18f, 1f);
+        public static readonly Color BronzeBorder = new Color(0.68f, 0.53f, 0.28f, 0.95f);
+        public static readonly Color Backdrop = new Color(0.03f, 0.04f, 0.06f, 0.72f);
+
+        private static readonly Dictionary<string, Sprite> SpriteCache = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<string, Sprite> IconCache = new Dictionary<string, Sprite>();
 
         public static Font Font => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+        public static void EnsureCanvasScaling(Canvas canvas)
+        {
+            if (canvas == null) return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null) return;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5625f;
+            // Portrait phones match width cleanly; wide editor windows blend width+height so HUD stays readable.
+            scaler.matchWidthOrHeight = aspect > 0.75f ? 0.65f : 0.35f;
+        }
+
+        public static Sprite GetUiSprite(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (SpriteCache.TryGetValue(key, out var cached) && cached != null) return cached;
+
+            var external = Resources.Load<Sprite>("UI/" + key);
+            if (external != null)
+            {
+                SpriteCache[key] = external;
+                return external;
+            }
+
+            Sprite generated = BuildProceduralSprite(key);
+            if (generated != null) SpriteCache[key] = generated;
+            return generated;
+        }
+
+        public static Sprite LoadIcon(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (IconCache.TryGetValue(key, out var cached) && cached != null) return cached;
+
+            Sprite sp = Resources.Load<Sprite>("UI/" + key)
+                ?? Resources.Load<Sprite>("UI/icon_" + key)
+                ?? Resources.Load<Sprite>("RiverLordArt/" + key)
+                ?? Resources.Load<Sprite>("RiverLordArt/icon_" + key);
+
+            if (sp == null)
+            {
+                Texture2D tex = Resources.Load<Texture2D>("UI/" + key)
+                    ?? Resources.Load<Texture2D>("UI/icon_" + key)
+                    ?? Resources.Load<Texture2D>("RiverLordArt/" + key)
+                    ?? Resources.Load<Texture2D>("RiverLordArt/icon_" + key);
+                if (tex != null)
+                {
+                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+                }
+            }
+
+            if (sp != null) IconCache[key] = sp;
+            return sp;
+        }
+
         public static GameObject Panel(Transform parent, string name, Vector2 min, Vector2 max, Color? color = null)
+        {
+            return StyledPanel(parent, name, min, max, ResolvePanelStyle(color), color);
+        }
+
+        public static GameObject StyledPanel(Transform parent, string name, Vector2 min, Vector2 max, string spriteKey, Color? tint = null)
         {
             var existing = parent.Find(name);
             GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
             if (existing == null) go.transform.SetParent(parent, false);
             Stretch(go.GetComponent<RectTransform>(), min, max);
-            go.GetComponent<Image>().color = color ?? Slate;
+
+            var img = go.GetComponent<Image>();
+            var sprite = GetUiSprite(spriteKey);
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+                img.pixelsPerUnitMultiplier = 1f;
+                // Keep subtle tinting when caller passed a custom alpha or accent color.
+                img.color = ComputeSpriteTint(spriteKey, tint);
+            }
+            else
+            {
+                img.color = tint ?? Slate;
+            }
+            return go;
+        }
+
+        public static GameObject ModalBackdrop(Transform parent, string name, UnityEngine.Events.UnityAction onBackdropTap = null)
+        {
+            var existing = parent.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
+            if (existing == null) go.transform.SetParent(parent, false);
+            Stretch(go.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
+            var img = go.GetComponent<Image>();
+            img.sprite = null;
+            img.color = Backdrop;
+            img.raycastTarget = true;
+            if (onBackdropTap != null)
+            {
+                var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(onBackdropTap);
+            }
             return go;
         }
 
@@ -42,50 +146,81 @@ namespace RiverLord.UI
             Stretch(go.GetComponent<RectTransform>(), min, max);
             var txt = go.GetComponent<Text>();
             txt.font = Font;
-            txt.fontSize = size;
+            int scaled = Mathf.Clamp(Mathf.RoundToInt(size * 1.55f), 20, 48);
+            txt.fontSize = scaled;
+            txt.fontStyle = size >= 18 ? FontStyle.Bold : FontStyle.Normal;
+            txt.resizeTextForBestFit = true;
+            txt.resizeTextMinSize = Mathf.Clamp(Mathf.RoundToInt(scaled * 0.58f), 14, 24);
+            txt.resizeTextMaxSize = scaled;
             txt.color = color ?? Ink;
             txt.alignment = align;
             txt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Truncate;
             txt.raycastTarget = false;
             txt.text = text;
+
+            var shadow = go.GetComponent<Shadow>() ?? go.AddComponent<Shadow>();
+            Color c = txt.color;
+            float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+            shadow.effectColor = lum < 0.35f ? new Color(1f, 0.96f, 0.86f, 0.25f) : new Color(0f, 0f, 0f, 0.78f);
+            shadow.effectDistance = new Vector2(1.4f, -1.6f);
             return txt;
         }
 
         public static Button Button(Transform parent, string name, string label, Vector2 min, Vector2 max,
             UnityEngine.Events.UnityAction action, Color? color = null, int fontSize = 16)
         {
-            var go = Panel(parent, name, min, max, color ?? Wood);
+            string style = ResolveButtonStyle(color);
+            var go = StyledPanel(parent, name, min, max, style, color);
             var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.targetGraphic = go.GetComponent<Image>();
+            var cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.08f, 1.06f, 1.02f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.82f, 0.78f, 1f);
+            cb.selectedColor = Color.white;
+            cb.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.75f);
+            btn.colors = cb;
+
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() => RiverLord.Feel.GameFeelManager.Instance?.Tap());
             if (action != null) btn.onClick.AddListener(action);
-            var txt = Label(go.transform, "Label", label, fontSize, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Parchment);
-            txt.raycastTarget = false;
+
+            if (!string.IsNullOrEmpty(label))
+            {
+                Color textColor = style == "btn_gold" ? SlateDeep : Parchment;
+                var txt = Label(go.transform, "Label", label, fontSize, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.94f), TextAnchor.MiddleCenter, textColor);
+                txt.fontStyle = FontStyle.Bold;
+                txt.raycastTarget = false;
+            }
             return btn;
         }
 
         public static Image Image(Transform parent, string name, Vector2 min, Vector2 max, Color color)
         {
-            var go = Panel(parent, name, min, max, color);
+            var existing = parent.Find(name);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image));
+            if (existing == null) go.transform.SetParent(parent, false);
+            Stretch(go.GetComponent<RectTransform>(), min, max);
             var img = go.GetComponent<Image>();
+            img.color = color;
             img.raycastTarget = false;
             return img;
         }
 
         public static GameObject DotBadge(Transform parent, string name, Vector2 min, Vector2 max)
         {
-            var go = Panel(parent, name, min, max, Dot);
+            var go = StyledPanel(parent, name, min, max, "badge_circle", Dot);
             go.GetComponent<Image>().raycastTarget = false;
             return go;
         }
 
         public static ScrollRect Scroll(Transform parent, string name, Vector2 min, Vector2 max, out RectTransform content)
         {
-            var root = Panel(parent, name, min, max, new Color(0.10f, 0.11f, 0.12f, 0.55f));
+            var root = StyledPanel(parent, name, min, max, "panel_inset", new Color(0.08f, 0.10f, 0.13f, 0.85f));
             var scroll = root.GetComponent<ScrollRect>() ?? root.AddComponent<ScrollRect>();
             var mask = root.GetComponent<Mask>() ?? root.AddComponent<Mask>();
-            mask.showMaskGraphic = false;
+            mask.showMaskGraphic = true;
 
             var viewport = root.GetComponent<RectTransform>();
             var contentGo = root.transform.Find("Content");
@@ -108,7 +243,7 @@ namespace RiverLord.UI
 
         public static InputField Input(Transform parent, string name, string placeholder, Vector2 min, Vector2 max)
         {
-            var go = Panel(parent, name, min, max, new Color(0.12f, 0.13f, 0.14f, 0.96f));
+            var go = StyledPanel(parent, name, min, max, "panel_inset", SlateDeep);
             var field = go.GetComponent<InputField>() ?? go.AddComponent<InputField>();
             var text = Label(go.transform, "Text", "", 15, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, Ink);
             text.raycastTarget = true;
@@ -134,13 +269,395 @@ namespace RiverLord.UI
             if (root == null) return;
             for (int i = root.childCount - 1; i >= 0; i--)
             {
-                Object.Destroy(root.GetChild(i).gameObject);
+                var child = root.GetChild(i);
+                child.gameObject.SetActive(false);
+                // Detach immediately so same-frame parent.Find() never collides with a pending-destroy child.
+                child.SetParent(null, false);
+                Object.Destroy(child.gameObject);
             }
         }
 
         public static void SetActive(GameObject go, bool active)
         {
             if (go != null && go.activeSelf != active) go.SetActive(active);
+        }
+
+        private static string ResolvePanelStyle(Color? color)
+        {
+            if (!color.HasValue) return "panel_stone";
+            Color c = color.Value;
+            if (c.a < 0.05f) return "panel_inset";
+            if (c.r > 0.55f && c.g > 0.42f && c.b < 0.35f) return "btn_gold";
+            if (c.r > 0.45f && c.g < 0.28f && c.b < 0.25f) return "btn_crimson";
+            if (c.g > 0.40f && c.r < 0.40f) return "btn_emerald";
+            if (c.b > 0.38f && c.r < 0.34f) return "btn_steel";
+            if (c.r > 0.34f && c.g > 0.24f && c.b < 0.26f) return "panel_parchment";
+            if (c.a < 0.65f) return "panel_inset";
+            return "panel_stone";
+        }
+
+        private static string ResolveButtonStyle(Color? color)
+        {
+            if (!color.HasValue) return "btn_bronze";
+            Color c = color.Value;
+            if (c.r > 0.55f && c.g > 0.42f && c.b < 0.35f) return "btn_gold";
+            if (c.g > 0.40f && c.r < 0.42f) return "btn_emerald";
+            if (c.r > 0.45f && c.g < 0.28f && c.b < 0.25f) return "btn_crimson";
+            if (c.b > 0.38f && c.r < 0.34f) return "btn_steel";
+            if (c.r < 0.24f && c.g < 0.24f && c.b < 0.26f) return "btn_slate";
+            return "btn_bronze";
+        }
+
+        private static Color ComputeSpriteTint(string spriteKey, Color? requested)
+        {
+            if (!requested.HasValue) return Color.white;
+            float a = Mathf.Clamp01(requested.Value.a);
+            if (spriteKey == "badge_circle") return new Color(1f, 1f, 1f, a);
+            return new Color(1f, 1f, 1f, a < 0.05f ? a : Mathf.Max(0.92f, a));
+        }
+
+        private static Sprite BuildProceduralSprite(string key)
+        {
+            switch (key)
+            {
+                case "panel_stone":
+                    return MakeBeveledFrame(128, 128, 14, 28,
+                        new Color(0.14f, 0.16f, 0.20f, 0.96f),
+                        new Color(0.08f, 0.10f, 0.13f, 0.98f),
+                        new Color(0.72f, 0.56f, 0.30f, 1f),
+                        new Color(0.36f, 0.27f, 0.14f, 1f),
+                        true);
+                case "panel_parchment":
+                    return MakeBeveledFrame(128, 128, 12, 26,
+                        new Color(0.34f, 0.27f, 0.18f, 0.96f),
+                        new Color(0.24f, 0.18f, 0.12f, 0.98f),
+                        new Color(0.80f, 0.64f, 0.34f, 1f),
+                        new Color(0.42f, 0.30f, 0.14f, 1f),
+                        true);
+                case "panel_inset":
+                    return MakeBeveledFrame(96, 96, 10, 20,
+                        new Color(0.08f, 0.09f, 0.12f, 0.84f),
+                        new Color(0.06f, 0.07f, 0.09f, 0.88f),
+                        new Color(0.36f, 0.32f, 0.24f, 0.72f),
+                        new Color(0.03f, 0.04f, 0.05f, 0.90f),
+                        false);
+                case "top_bar":
+                    return MakeBarFrame(128, 64,
+                        new Color(0.13f, 0.15f, 0.19f, 0.95f),
+                        new Color(0.08f, 0.09f, 0.12f, 0.97f),
+                        new Color(0.74f, 0.58f, 0.30f, 0.95f),
+                        false);
+                case "bottom_bar":
+                    return MakeBarFrame(128, 64,
+                        new Color(0.14f, 0.16f, 0.20f, 0.96f),
+                        new Color(0.08f, 0.09f, 0.12f, 0.98f),
+                        new Color(0.76f, 0.60f, 0.32f, 0.95f),
+                        true);
+                case "btn_bronze":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        new Color(0.50f, 0.35f, 0.19f, 1f),
+                        new Color(0.30f, 0.20f, 0.11f, 1f),
+                        new Color(0.84f, 0.68f, 0.36f, 1f));
+                case "btn_gold":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        new Color(0.86f, 0.69f, 0.30f, 1f),
+                        new Color(0.60f, 0.44f, 0.16f, 1f),
+                        new Color(0.98f, 0.88f, 0.56f, 1f));
+                case "btn_emerald":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        new Color(0.28f, 0.62f, 0.34f, 1f),
+                        new Color(0.16f, 0.38f, 0.20f, 1f),
+                        new Color(0.64f, 0.86f, 0.58f, 1f));
+                case "btn_crimson":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        new Color(0.70f, 0.24f, 0.20f, 1f),
+                        new Color(0.44f, 0.13f, 0.12f, 1f),
+                        new Color(0.92f, 0.58f, 0.46f, 1f));
+                case "btn_steel":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        new Color(0.28f, 0.46f, 0.64f, 1f),
+                        new Color(0.16f, 0.28f, 0.42f, 1f),
+                        new Color(0.64f, 0.80f, 0.94f, 1f));
+                case "btn_slate":
+                    return MakeButtonFrame(128, 64, 10, 20,
+                        new Color(0.22f, 0.25f, 0.30f, 0.96f),
+                        new Color(0.13f, 0.15f, 0.19f, 0.98f),
+                        new Color(0.64f, 0.52f, 0.30f, 0.92f));
+                case "pill_bar":
+                    return MakeRoundedPill(64, 32,
+                        new Color(0.10f, 0.12f, 0.14f, 0.92f),
+                        new Color(0.58f, 0.48f, 0.28f, 0.85f));
+                case "badge_circle":
+                    return MakeCircleBadge(48,
+                        new Color(0.86f, 0.20f, 0.18f, 1f),
+                        new Color(0.56f, 0.10f, 0.10f, 1f),
+                        new Color(0.98f, 0.88f, 0.68f, 1f));
+                case "joystick_ring":
+                    return MakeJoystickRing(160,
+                        new Color(0.11f, 0.13f, 0.16f, 0.72f),
+                        new Color(0.76f, 0.60f, 0.32f, 0.92f));
+                case "joystick_knob":
+                    return MakeCircleBadge(96,
+                        new Color(0.84f, 0.66f, 0.34f, 0.98f),
+                        new Color(0.46f, 0.33f, 0.15f, 0.98f),
+                        new Color(0.98f, 0.88f, 0.60f, 1f));
+                default:
+                    return MakeBeveledFrame(96, 96, 10, 22,
+                        new Color(0.14f, 0.16f, 0.20f, 0.96f),
+                        new Color(0.08f, 0.10f, 0.13f, 0.98f),
+                        BronzeBorder,
+                        new Color(0.30f, 0.22f, 0.12f, 1f),
+                        false);
+            }
+        }
+
+        private static Sprite MakeBeveledFrame(int w, int h, int radius, int slice, Color topCol, Color botCol, Color borderOuter, Color borderInner, bool cornerRivets)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            float r = radius;
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = y / (float)(h - 1);
+                Color grad = Color.Lerp(botCol, topCol, ny);
+                for (int x = 0; x < w; x++)
+                {
+                    float dist = RoundedBoxSignedDist(x + 0.5f, y + 0.5f, w, h, r);
+                    if (dist > 1.2f)
+                    {
+                        px[y * w + x] = Color.clear;
+                        continue;
+                    }
+
+                    // Soft outer anti-aliased edge + dark drop edge
+                    float alpha = Mathf.Clamp01(1f - Mathf.Max(0f, dist));
+                    Color c = grad;
+
+                    // Subtle stone grain + inner vignette
+                    float nx = (x / (float)(w - 1)) * 2f - 1f;
+                    float vig = 1f - (nx * nx * 0.12f);
+                    float grain = (((x * 13 + y * 29) & 15) / 15f - 0.5f) * 0.025f;
+                    c.r = Mathf.Clamp01(c.r * vig + grain);
+                    c.g = Mathf.Clamp01(c.g * vig + grain);
+                    c.b = Mathf.Clamp01(c.b * vig + grain);
+
+                    // Top subtle sheen
+                    if (ny > 0.86f && dist < -4f)
+                    {
+                        float sheen = (ny - 0.86f) / 0.14f * 0.10f;
+                        c = Color.Lerp(c, Color.white, sheen);
+                    }
+
+                    // Double medieval bronze border
+                    if (dist >= -2.5f)
+                    {
+                        c = borderOuter;
+                    }
+                    else if (dist >= -4.8f)
+                    {
+                        c = borderInner;
+                    }
+                    else if (dist >= -6.2f)
+                    {
+                        c = Color.Lerp(borderOuter, c, 0.45f);
+                    }
+
+                    // Decorative corner rivets
+                    if (cornerRivets)
+                    {
+                        float rx = Mathf.Min(x + 0.5f, w - (x + 0.5f));
+                        float ry = Mathf.Min(y + 0.5f, h - (y + 0.5f));
+                        float rivetD = Vector2.Distance(new Vector2(rx, ry), new Vector2(11f, 11f));
+                        if (rivetD < 3.2f)
+                        {
+                            c = Color.Lerp(borderOuter * 1.18f, borderInner, rivetD / 3.2f);
+                        }
+                    }
+
+                    c.a *= alpha;
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(slice, slice, slice, slice));
+        }
+
+        private static Sprite MakeButtonFrame(int w, int h, int radius, int slice, Color topCol, Color botCol, Color rimCol)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            float r = radius;
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = y / (float)(h - 1);
+                Color grad = Color.Lerp(botCol, topCol, Mathf.Pow(ny, 0.85f));
+                for (int x = 0; x < w; x++)
+                {
+                    float dist = RoundedBoxSignedDist(x + 0.5f, y + 0.5f, w, h, r);
+                    if (dist > 1.2f)
+                    {
+                        px[y * w + x] = Color.clear;
+                        continue;
+                    }
+
+                    float alpha = Mathf.Clamp01(1f - Mathf.Max(0f, dist));
+                    Color c = grad;
+
+                    // Specular glossy top bevel
+                    if (ny > 0.58f && dist < -3.5f)
+                    {
+                        float spec = ((ny - 0.58f) / 0.42f) * 0.22f;
+                        c = Color.Lerp(c, Color.white, spec);
+                    }
+                    // Bottom shadow bevel
+                    if (ny < 0.22f && dist < -3.5f)
+                    {
+                        float sh = (1f - ny / 0.22f) * 0.28f;
+                        c = Color.Lerp(c, Color.black, sh);
+                    }
+
+                    if (dist >= -2.4f)
+                    {
+                        c = Color.Lerp(rimCol * 0.78f, rimCol, ny);
+                    }
+                    else if (dist >= -4.2f)
+                    {
+                        c = Color.Lerp(Color.black, c, 0.35f);
+                    }
+
+                    c.a *= alpha;
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(slice, slice, slice, slice));
+        }
+
+        private static Sprite MakeBarFrame(int w, int h, Color topCol, Color botCol, Color trimCol, bool trimOnTop)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float ny = y / (float)(h - 1);
+                Color grad = Color.Lerp(botCol, topCol, ny);
+                bool isTrim = trimOnTop ? (y >= h - 4 && y <= h - 2) : (y >= 1 && y <= 3);
+                bool isTrimEdge = trimOnTop ? (y == h - 1 || y == h - 5) : (y == 0 || y == 4);
+                for (int x = 0; x < w; x++)
+                {
+                    Color c = grad;
+                    if (isTrim) c = trimCol;
+                    else if (isTrimEdge) c = new Color(0.05f, 0.05f, 0.06f, 0.98f);
+                    px[y * w + x] = c;
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(12, 12, 12, 12));
+        }
+
+        private static Sprite MakeRoundedPill(int w, int h, Color fill, Color rim)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            float r = h * 0.45f;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float dist = RoundedBoxSignedDist(x + 0.5f, y + 0.5f, w, h, r);
+                    if (dist > 1f) { px[y * w + x] = Color.clear; continue; }
+                    float a = Mathf.Clamp01(1f - Mathf.Max(0f, dist));
+                    Color c = dist >= -2f ? rim : fill;
+                    c.a *= a;
+                    px[y * w + x] = c;
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(14, 10, 14, 10));
+        }
+
+        private static Sprite MakeCircleBadge(int size, Color topCol, Color botCol, Color rimCol)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[size * size];
+            float half = size * 0.5f;
+            float radius = half - 2f;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = y / (float)(size - 1);
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(half, half)) - radius;
+                    if (d > 1.2f) { px[y * size + x] = Color.clear; continue; }
+                    float a = Mathf.Clamp01(1f - Mathf.Max(0f, d));
+                    Color c = d >= -2.4f ? rimCol : Color.Lerp(botCol, topCol, ny);
+                    c.a *= a;
+                    px[y * size + x] = c;
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite MakeJoystickRing(int size, Color fillCol, Color rimCol)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[size * size];
+            float half = size * 0.5f;
+            float outerR = half - 2f;
+            float innerRim = outerR - 5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) - half;
+                    float dy = (y + 0.5f) - half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r > outerR + 1.2f) { px[y * size + x] = Color.clear; continue; }
+                    float a = Mathf.Clamp01(1f - Mathf.Max(0f, r - outerR));
+                    Color c;
+                    if (r >= innerRim)
+                    {
+                        c = rimCol;
+                    }
+                    else if (r >= innerRim - 3f)
+                    {
+                        c = new Color(0.05f, 0.05f, 0.06f, 0.85f);
+                    }
+                    else
+                    {
+                        float radial = r / innerRim;
+                        c = Color.Lerp(fillCol * 0.82f, fillCol * 1.15f, radial * radial);
+                        bool cross = (Mathf.Abs(dx) < 1.2f || Mathf.Abs(dy) < 1.2f) && r > 18f && r < innerRim - 14f;
+                        if (cross) c = Color.Lerp(c, rimCol, 0.25f);
+                    }
+                    c.a *= a;
+                    px[y * size + x] = c;
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static float RoundedBoxSignedDist(float px, float py, float w, float h, float r)
+        {
+            float cx = w * 0.5f;
+            float cy = h * 0.5f;
+            float qx = Mathf.Abs(px - cx) - (cx - r - 1.5f);
+            float qy = Mathf.Abs(py - cy) - (cy - r - 1.5f);
+            float ox = Mathf.Max(qx, 0f);
+            float oy = Mathf.Max(qy, 0f);
+            return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
         }
     }
 }

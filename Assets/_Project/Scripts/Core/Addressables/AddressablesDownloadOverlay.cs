@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using RiverLord.UI;
 
 namespace RiverLord.Core.AddressablesFlow
 {
@@ -46,14 +47,7 @@ namespace RiverLord.Core.AddressablesFlow
         private void Ensure(Transform canvas)
         {
             if (_root != null || canvas == null) return;
-            _root = new GameObject("AddressablesOverlay", typeof(RectTransform), typeof(Image));
-            _root.transform.SetParent(canvas, false);
-            var rect = _root.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.08f, 0.18f);
-            rect.anchorMax = new Vector2(0.92f, 0.46f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            _root.GetComponent<Image>().color = new Color(0.07f, 0.08f, 0.10f, 0.92f);
+            _root = VillageUiKit.StyledPanel(canvas, "AddressablesOverlay", new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.46f), "panel_stone");
 
             _status = MakeText(_root.transform, "Status", 18, new Vector2(0.06f, 0.70f), new Vector2(0.94f, 0.92f));
             _mb = MakeText(_root.transform, "Mb", 16, new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.70f));
@@ -77,36 +71,12 @@ namespace RiverLord.Core.AddressablesFlow
 
         private static Text MakeText(Transform parent, string name, int size, Vector2 min, Vector2 max)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            var txt = go.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = size;
-            txt.color = new Color(0.86f, 0.80f, 0.64f);
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            return txt;
+            return VillageUiKit.Label(parent, name, "", size, min, max, TextAnchor.MiddleCenter, VillageUiKit.Parchment);
         }
 
         private static void MakeButton(Transform parent, string name, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.38f, 0.26f, 0.10f, 0.95f);
-            go.GetComponent<Button>().onClick.AddListener(action);
-            var txt = MakeText(go.transform, "Label", 15, Vector2.zero, Vector2.one);
-            txt.text = label;
-            txt.raycastTarget = false;
+            VillageUiKit.Button(parent, name, label, min, max, action, VillageUiKit.Wood, 15);
         }
     }
 }

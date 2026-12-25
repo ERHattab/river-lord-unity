@@ -17,8 +17,8 @@ namespace RiverLord.Presentation
         [SerializeField] private Vector2 bounds = new Vector2(22f, 22f);
 
         private Camera _cam;
-        private Vector3 _focus = new Vector3(0f, 0f, -1f);
-        private float _height = 18f;
+        private Vector3 _focus = new Vector3(0f, 0f, -2.5f);
+        private float _height = 20f;
         private Vector2 _lastPointer;
         private bool _dragging;
         private float _shakeTimer;
@@ -36,6 +36,18 @@ namespace RiverLord.Presentation
         {
             Instance = this;
             _cam = GetComponent<Camera>() ?? Camera.main;
+        }
+
+        private void Start()
+        {
+            SnapTransform();
+        }
+
+        private void SnapTransform()
+        {
+            Vector3 pos = _focus + new Vector3(0f, _height, -_height * 1.05f);
+            transform.position = pos;
+            transform.LookAt(_focus + Vector3.up * 1.2f);
         }
 
         public void FocusOn(Vector3 world, bool instant = false)

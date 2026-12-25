@@ -120,18 +120,8 @@ namespace RiverLord.UI
             jzRect.anchoredPosition = new Vector2(22f, 22f);
             jzRect.sizeDelta = new Vector2(176f, 176f);
             var jzImg = joyZone.GetComponent<Image>();
-            jzImg.color = new Color(0.14f, 0.14f, 0.15f, 0.62f);
-
-            var ring = new GameObject("RingBorder", typeof(RectTransform), typeof(Image));
-            ring.transform.SetParent(joyZone.transform, false);
-            var ringRect = ring.GetComponent<RectTransform>();
-            ringRect.anchorMin = new Vector2(0.08f, 0.08f);
-            ringRect.anchorMax = new Vector2(0.92f, 0.92f);
-            ringRect.offsetMin = Vector2.zero;
-            ringRect.offsetMax = Vector2.zero;
-            var ringImg = ring.GetComponent<Image>();
-            ringImg.color = new Color(0.42f, 0.34f, 0.22f, 0.45f);
-            ringImg.raycastTarget = false;
+            jzImg.sprite = VillageUiKit.GetUiSprite("joystick_ring");
+            jzImg.color = Color.white;
 
             var knob = new GameObject("Knob", typeof(RectTransform), typeof(Image));
             knob.transform.SetParent(joyZone.transform, false);
@@ -139,10 +129,11 @@ namespace RiverLord.UI
             knobRect.anchorMin = new Vector2(0.5f, 0.5f);
             knobRect.anchorMax = new Vector2(0.5f, 0.5f);
             knobRect.pivot = new Vector2(0.5f, 0.5f);
-            knobRect.sizeDelta = new Vector2(72f, 72f);
+            knobRect.sizeDelta = new Vector2(76f, 76f);
             knobRect.anchoredPosition = Vector2.zero;
             var knobImg = knob.GetComponent<Image>();
-            knobImg.color = new Color(0.60f, 0.48f, 0.28f, 0.92f);
+            knobImg.sprite = VillageUiKit.GetUiSprite("joystick_knob");
+            knobImg.color = Color.white;
             knobImg.raycastTarget = false;
 
             VillageUiKit.Label(knob.transform, "KnobGlyph", "+", 22, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);

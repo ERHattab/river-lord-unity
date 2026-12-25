@@ -20,10 +20,9 @@ namespace RiverLord.World
         public static Shader UnlitShader => _unlit != null ? _unlit : (_unlit = ResolveShader(
             "Universal Render Pipeline/Unlit", "Unlit/Color", "Sprites/Default", "Universal Render Pipeline/Lit"));
         public static Shader ParticleShader => _particles != null ? _particles : (_particles = ResolveShader(
-            "Universal Render Pipeline/Particles/Unlit",
-            "Particles/Standard Unlit",
+            "Sprites/Default",
             "Universal Render Pipeline/Unlit",
-            "Sprites/Default"));
+            "Unlit/Color"));
 
         public static Material Lit(string key, Color color, float metallic = 0f, float smoothness = 0.28f, Texture2D albedo = null)
         {

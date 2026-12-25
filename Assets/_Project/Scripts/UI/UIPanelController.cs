@@ -656,70 +656,17 @@ namespace RiverLord.UI
 
         private static GameObject CreateChromePanel(Transform parent, string name, Vector2 min, Vector2 max)
         {
-            var existing = parent.Find(name);
-            if (existing != null) return existing.gameObject;
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.10f, 0.08f, 0.06f, 0.92f);
-            return go;
+            return VillageUiKit.StyledPanel(parent, name, min, max, "panel_stone");
         }
 
         private static Text CreateChromeLabel(Transform parent, string name, int size)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.05f, 0.24f);
-            rect.anchorMax = new Vector2(0.95f, 0.94f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            var txt = go.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = size;
-            txt.color = new Color(0.80f, 0.72f, 0.52f);
-            txt.alignment = TextAnchor.UpperLeft;
-            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            return txt;
+            return VillageUiKit.Label(parent, name, "", size, new Vector2(0.05f, 0.24f), new Vector2(0.95f, 0.94f), TextAnchor.UpperLeft, VillageUiKit.Parchment);
         }
 
         private static void EnsureCardButton(Transform parent, string name, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
         {
-            var existing = parent.Find(name);
-            GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            if (existing == null) go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.42f, 0.28f, 0.10f, 0.95f);
-            var btn = go.GetComponent<Button>();
-            btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(action);
-            var textT = go.transform.Find("Label");
-            Text txt;
-            if (textT == null)
-            {
-                var tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-                tgo.transform.SetParent(go.transform, false);
-                var tr = tgo.GetComponent<RectTransform>();
-                tr.anchorMin = Vector2.zero;
-                tr.anchorMax = Vector2.one;
-                tr.offsetMin = Vector2.zero;
-                tr.offsetMax = Vector2.zero;
-                txt = tgo.GetComponent<Text>();
-            }
-            else txt = textT.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.fontSize = 16;
-            txt.color = new Color(0.80f, 0.72f, 0.52f);
-            txt.text = label;
+            VillageUiKit.Button(parent, name, label, min, max, action, VillageUiKit.Wood, 16);
         }
 
         public void ToggleSpeedUpDrawer()
