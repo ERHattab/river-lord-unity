@@ -477,7 +477,7 @@ namespace RiverLord.Combat
             VillageCameraController.Instance?.Shake(0.32f, 0.35f);
             CombatVfx.SpawnImpact(lead.transform.position + Vector3.up * 0.6f, new Color(0.84f, 0.64f, 0.26f), 26);
             GameManager.Instance?.Audio?.PlaySfx("victory");
-            GameEvents.RaiseToast("Alparslan: Nehir Hücumu!");
+            GameEvents.RaiseToast("Lord: Nehir Hücumu!");
 
             if (_boss != null && Vector3.Distance(lead.transform.position, _boss.transform.position) <= 8.0f)
             {

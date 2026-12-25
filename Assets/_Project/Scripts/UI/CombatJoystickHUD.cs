@@ -67,7 +67,7 @@ namespace RiverLord.UI
             if (_dodgeCdOverlay != null) _dodgeCdOverlay.fillAmount = Mathf.Clamp01(dodgeCooldownNormalized);
             if (_skillCdOverlay != null) _skillCdOverlay.fillAmount = Mathf.Clamp01(skillCooldownNormalized);
             if (_heroHpFill != null) _heroHpFill.fillAmount = Mathf.Clamp01(heroHpNormalized);
-            if (_heroHpLabel != null) _heroHpLabel.text = $"Alparslan  %{Mathf.RoundToInt(Mathf.Clamp01(heroHpNormalized) * 100f)}";
+            if (_heroHpLabel != null) _heroHpLabel.text = $"Lord  %{Mathf.RoundToInt(Mathf.Clamp01(heroHpNormalized) * 100f)}";
             if (_hintLabel != null)
             {
                 _hintLabel.text = AutoCombatEnabled
@@ -162,7 +162,7 @@ namespace RiverLord.UI
             _heroHpFill.fillAmount = 1f;
             _heroHpFill.raycastTarget = false;
 
-            _heroHpLabel = VillageUiKit.Label(hpBg.transform, "HpLabel", "Alparslan  %100", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Ink);
+            _heroHpLabel = VillageUiKit.Label(hpBg.transform, "HpLabel", "Lord  %100", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Ink);
             _hintLabel = VillageUiKit.Label(statusBar.transform, "Hint", "Sol çubukla hareket et · Kırmızı halkadan Kaçın!", 12, new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.44f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
 
             // Top-right Auto-Combat toggle button (defaults to manual joystick control)
