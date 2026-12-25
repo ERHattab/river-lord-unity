@@ -16,6 +16,9 @@ using RiverLord.Story;
 using RiverLord.Territory;
 using RiverLord.Village;
 using RiverLord.World;
+using RiverLord.Feel;
+using RiverLord.Retention;
+using RiverLord.WorldMap;
 
 namespace RiverLord.Core
 {
@@ -67,6 +70,12 @@ namespace RiverLord.Core
         [SerializeField] private LordshipStarManager lordshipStarManager;
         [SerializeField] private VillageRaidDirector villageRaidDirector;
         [SerializeField] private LiveOpsCampaignManager liveOpsCampaignManager;
+        [SerializeField] private GameFeelManager gameFeelManager;
+        [SerializeField] private GameSettingsManager gameSettingsManager;
+        [SerializeField] private OfflineCatchUpManager offlineCatchUpManager;
+        [SerializeField] private DailyLoginManager dailyLoginManager;
+        [SerializeField] private WorldMapManager worldMapManager;
+        [SerializeField] private LordshipDecreeManager lordshipDecreeManager;
 
         public GameFlowState CurrentState { get; private set; } = GameFlowState.Boot;
 
@@ -96,6 +105,12 @@ namespace RiverLord.Core
         public LordshipStarManager Stars => lordshipStarManager;
         public VillageRaidDirector Raids => villageRaidDirector;
         public LiveOpsCampaignManager LiveOps => liveOpsCampaignManager;
+        public GameFeelManager Feel => gameFeelManager;
+        public GameSettingsManager Settings => gameSettingsManager;
+        public OfflineCatchUpManager OfflineCatchUp => offlineCatchUpManager;
+        public DailyLoginManager DailyLogin => dailyLoginManager;
+        public WorldMapManager WorldMap => worldMapManager;
+        public LordshipDecreeManager Decrees => lordshipDecreeManager;
 
         public int LordshipDay
         {
@@ -172,6 +187,12 @@ namespace RiverLord.Core
             lordshipStarManager ??= GetComponentInChildren<LordshipStarManager>() ?? gameObject.AddComponent<LordshipStarManager>();
             villageRaidDirector ??= GetComponentInChildren<VillageRaidDirector>() ?? gameObject.AddComponent<VillageRaidDirector>();
             liveOpsCampaignManager ??= GetComponentInChildren<LiveOpsCampaignManager>() ?? gameObject.AddComponent<LiveOpsCampaignManager>();
+            gameFeelManager ??= GetComponentInChildren<GameFeelManager>() ?? gameObject.AddComponent<GameFeelManager>();
+            gameSettingsManager ??= GetComponentInChildren<GameSettingsManager>() ?? gameObject.AddComponent<GameSettingsManager>();
+            offlineCatchUpManager ??= GetComponentInChildren<OfflineCatchUpManager>() ?? gameObject.AddComponent<OfflineCatchUpManager>();
+            dailyLoginManager ??= GetComponentInChildren<DailyLoginManager>() ?? gameObject.AddComponent<DailyLoginManager>();
+            worldMapManager ??= GetComponentInChildren<WorldMapManager>() ?? gameObject.AddComponent<WorldMapManager>();
+            lordshipDecreeManager ??= GetComponentInChildren<LordshipDecreeManager>() ?? gameObject.AddComponent<LordshipDecreeManager>();
         }
 
         public void InitializeSession()
@@ -184,7 +205,6 @@ namespace RiverLord.Core
             buildingManager.InitializeFromSave(saveManager.Data);
             researchManager.InitializeFromSave(saveManager.Data);
             heroRosterManager.InitializeFromSave(saveManager.Data);
-            timerManager.InitializeFromSave(saveManager.Data);
             territoryManager.ApplyStage(saveManager.Data.TerritoryStage, instant: true);
             passManager.InitializeFromSave(saveManager.Data);
             weeklyEventScheduler.RefreshSchedule(saveManager.Data);
@@ -199,10 +219,14 @@ namespace RiverLord.Core
             lordshipStarManager.InitializeFromSave(saveManager.Data);
             villageRaidDirector.InitializeFromSave(saveManager.Data);
             liveOpsCampaignManager.InitializeFromSave(saveManager.Data);
-
-            // Grant offline earnings capped at 8 hours
-            var rates = buildingManager.GetTotalProductionPerMinute(researchManager.GetProductionMultiplier());
-            saveManager.CalculateAndApplyOfflineEarnings(rates.gold, rates.wood, rates.stone, rates.food);
+            gameSettingsManager?.InitializeFromSave(saveManager.Data);
+            lordshipDecreeManager?.InitializeFromSave(saveManager.Data);
+            dailyLoginManager?.InitializeFromSave(saveManager.Data);
+            offlineCatchUpManager?.InitializeFromSave(saveManager.Data);
+            offlineCatchUpManager?.SnapshotTimersBeforeProcess();
+            timerManager.InitializeFromSave(saveManager.Data);
+            worldMapManager?.InitializeFromSave(saveManager.Data);
+            offlineCatchUpManager?.PrepareOnReturn();
             resourceManager.SyncFromSave(saveManager.Data);
 
             if (SceneManager.GetActiveScene().name == villageSceneName)

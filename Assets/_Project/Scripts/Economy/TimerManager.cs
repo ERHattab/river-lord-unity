@@ -258,6 +258,8 @@ namespace RiverLord.Economy
             }
         }
 
+        public void ProcessCompletedTimersNow() => ProcessCompletedTimers();
+
         private void ProcessCompletedTimers()
         {
             if (_save == null) return;

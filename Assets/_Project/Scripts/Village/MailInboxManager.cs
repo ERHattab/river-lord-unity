@@ -86,6 +86,29 @@ namespace RiverLord.Village
             });
         }
 
+        public void PushWorldBattleReport(RiverLord.WorldMap.WorldNodeDef node, bool victory, ResourceBundle loot, string reportBody)
+        {
+            if (_save == null || node == null) return;
+            Push(new MailSaveEntry
+            {
+                Id = "mail_world_" + node.Id + "_" + UtcClock.UtcTicks,
+                TitleTr = victory ? $"Savaş Raporu — {node.TitleTr}" : $"Savaş Raporu — {node.TitleTr} çekilmesi",
+                BodyTr = string.IsNullOrEmpty(reportBody)
+                    ? (victory ? "Birlik zaferle döndü. Ganimet postada." : "Birlik geri çekildi. Yaralılar toparlanıyor.")
+                    : reportBody,
+                Kind = node.Kind == RiverLord.WorldMap.WorldNodeKind.Boss ? "boss" : "battle",
+                Gold = loot.Gold,
+                Wood = loot.Wood,
+                Stone = loot.Stone,
+                Food = loot.Food,
+                Diamonds = loot.Diamonds,
+                HeroShards = loot.HeroShards,
+                SummonTickets = victory && node.Kind == RiverLord.WorldMap.WorldNodeKind.Boss ? 1 : 0,
+                SpeedupMin5 = victory && node.Kind == RiverLord.WorldMap.WorldNodeKind.Fortress ? 1 : 0,
+                CreatedUtcTicks = UtcClock.UtcTicks
+            });
+        }
+
         public void PushBossLoot(int stage)
         {
             if (_save == null) return;
@@ -139,7 +162,7 @@ namespace RiverLord.Village
             }
             Grant(mail);
             mail.Claimed = true;
-            GameManager.Instance?.Audio?.PlaySfx("coin");
+            RiverLord.Feel.GameFeelManager.Instance?.Collect();
             return true;
         }
 
@@ -158,7 +181,7 @@ namespace RiverLord.Village
             }
             if (claimed > 0)
             {
-                GameManager.Instance?.Audio?.PlaySfx("coin");
+                RiverLord.Feel.GameFeelManager.Instance?.Collect();
                 GameEvents.RaiseToast($"{claimed} mektup ödülü alındı.");
             }
             else GameEvents.RaiseToast("Alınacak posta ödülü yok.");

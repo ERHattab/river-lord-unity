@@ -102,7 +102,7 @@ namespace RiverLord.Heroes
             }
 
             entry.Level++;
-            GameManager.Instance.Audio?.PlaySfx("levelup");
+            RiverLord.Feel.GameFeelManager.Instance?.HeroLevelUp();
             GameEvents.RaiseHeroUpdated(heroId, entry.Level, entry.Stars);
             return true;
         }
@@ -202,7 +202,10 @@ namespace RiverLord.Heroes
             float researchMult = GameManager.Instance?.Research != null
                 ? GameManager.Instance.Research.GetHeroAttackMultiplier()
                 : 1f;
-            return Mathf.RoundToInt(baseP * researchMult);
+            float decreeMult = RiverLord.WorldMap.LordshipDecreeManager.Instance != null
+                ? RiverLord.WorldMap.LordshipDecreeManager.Instance.AttackMultiplier
+                : 1f;
+            return Mathf.RoundToInt(baseP * researchMult * decreeMult);
         }
 
         public int GetTotalSquadPower()
@@ -338,7 +341,7 @@ namespace RiverLord.Heroes
             }
 
             heroId = pick;
-            GameManager.Instance.Audio?.PlaySfx("levelup");
+            RiverLord.Feel.GameFeelManager.Instance?.SummonReveal();
             return true;
         }
 

@@ -44,7 +44,7 @@ namespace RiverLord.Progression
                 case FeatureId.WorldMap: return "Dünya haritası, ilk vadi seferinden sonra açılır.";
                 case FeatureId.BossRaids: return "Boss akınları, Beylik Konağı Sv.8 olunca açılır.";
                 case FeatureId.Alliances: return "İttifak sancağı, Beylik Konağı Sv.10 olunca açılır.";
-                case FeatureId.Decrees: return "Dünya fermanları, İmparatorluk çağı başlayınca açılır.";
+                case FeatureId.Decrees: return "Beylik fermanları, Beylik Konağı Sv.5 olunca açılır.";
                 case FeatureId.RelicForging: return "Yadigâr dövme, Demirci Sv.8 olunca açılır.";
                 case FeatureId.Hospital: return "Şifa ocağı, ilk yaralı kahramandan sonra açılır.";
                 case FeatureId.RiverPass: return "Nehir Yolu, Beylik Konağı Sv.3 olunca açılır.";
@@ -74,7 +74,7 @@ namespace RiverLord.Progression
             TryUnlock(FeatureId.BossRaids, hq >= 8 || expedition >= 10, silent);
             TryUnlock(FeatureId.Alliances, hq >= 10 || territory >= 4, silent);
             TryUnlock(FeatureId.RelicForging, forge >= 8 || hq >= 12, silent);
-            TryUnlock(FeatureId.Decrees, hq >= 14 || day >= 30, silent);
+            TryUnlock(FeatureId.Decrees, hq >= 5 || territory >= 1 || day >= 7, silent);
             TryUnlock(FeatureId.SecondBuilder, _save != null && (_save.SecondBuilderUnlocked || _save.BuilderLeaseUntilUtcTicks > UtcClock.UtcTicks), silent);
         }
 

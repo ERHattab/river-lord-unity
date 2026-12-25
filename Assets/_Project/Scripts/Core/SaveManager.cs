@@ -119,9 +119,22 @@ namespace RiverLord.Core
     }
 
     [Serializable]
+    public sealed class WorldMarchSaveEntry
+    {
+        public string MarchId;
+        public string NodeId;
+        public string HeroIdsCsv;
+        public int SquadPower;
+        public long DepartUtcTicks;
+        public long ArriveUtcTicks;
+        public long BattleEndUtcTicks;
+        public bool Resolved;
+    }
+
+    [Serializable]
     public sealed class RiverLordSaveData
     {
-        public int SchemaVersion = 3;
+        public int SchemaVersion = 4;
         public string PlayerId = "local-lord";
         public long LastSavedUtcTicks;
         public long FirstSessionUtcTicks;
@@ -202,6 +215,32 @@ namespace RiverLord.Core
         public int VillagePopulation = 8;
         public bool ThirdBuilderUnlocked;
         public bool FourthBuilderUnlocked;
+
+        // Retention, settings, world map
+        public string LordDisplayName = "Nehir Beyi";
+        public long LastPauseUtcTicks;
+        public bool CatchUpPending;
+        public double CatchUpElapsedSeconds;
+        public double CatchUpCappedSeconds;
+        public long CatchUpFood;
+        public long CatchUpWood;
+        public long CatchUpStone;
+        public long CatchUpGold;
+        public List<string> CatchUpNotes = new List<string>();
+        public string LastDailyLoginDate = "";
+        public string LastDailyLoginClaimDate = "";
+        public int DailyLoginStreak = 1;
+        public int DailyLoginTotalDays;
+        public List<int> ClaimedLoginMilestones = new List<int>();
+        public bool MusicEnabled = true;
+        public bool SfxEnabled = true;
+        public bool HapticsEnabled = true;
+        public int GraphicsQuality = 1;
+        public string ActiveDecreeId = "";
+        public long DecreeEndUtcTicks;
+        public long DecreeCooldownUntilUtcTicks;
+        public List<WorldMarchSaveEntry> WorldMarches = new List<WorldMarchSaveEntry>();
+        public List<string> ClearedWorldNodeIds = new List<string>();
     }
 
     public sealed class SaveManager : MonoBehaviour
@@ -240,11 +279,24 @@ namespace RiverLord.Core
 
         private void OnApplicationPause(bool pauseStatus)
         {
-            if (pauseStatus) SaveLocal();
+            if (pauseStatus)
+            {
+                Data.LastPauseUtcTicks = UtcClock.UtcTicks;
+                SaveLocal();
+            }
+            else
+            {
+                RiverLord.Retention.OfflineCatchUpManager.Instance?.SnapshotTimersBeforeProcess();
+                GameManager.Instance?.Timers?.ProcessCompletedTimersNow();
+                RiverLord.WorldMap.WorldMapManager.Instance?.ProcessCompletedMarches(offline: true);
+                RiverLord.Retention.OfflineCatchUpManager.Instance?.PrepareOnReturn();
+                RiverLord.UI.RetentionScreens.Instance?.TryAutoPrompt();
+            }
         }
 
         private void OnApplicationQuit()
         {
+            Data.LastPauseUtcTicks = UtcClock.UtcTicks;
             SaveLocal();
         }
 
@@ -365,6 +417,13 @@ namespace RiverLord.Core
             Data.ClaimedNewcomerMilestones ??= new List<int>();
             Data.UnlockedRuntimeHeroIds ??= new List<string>();
             Data.BuildingPlots ??= new List<BuildingPlotSaveEntry>();
+            Data.CatchUpNotes ??= new List<string>();
+            Data.ClaimedLoginMilestones ??= new List<int>();
+            Data.WorldMarches ??= new List<WorldMarchSaveEntry>();
+            Data.ClearedWorldNodeIds ??= new List<string>();
+            if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Nehir Beyi";
+            if (Data.DailyLoginStreak <= 0) Data.DailyLoginStreak = 1;
+            if (Data.GraphicsQuality < 0 || Data.GraphicsQuality > 2) Data.GraphicsQuality = 1;
             if (Data.MaxEnergy <= 0) Data.MaxEnergy = 120;
             if (Data.Energy <= 0 && Data.SchemaVersion < 3) Data.Energy = Data.MaxEnergy;
             if (Data.VipLevel <= 0) Data.VipLevel = 1;
@@ -377,7 +436,16 @@ namespace RiverLord.Core
             {
                 Data.PowerEventEndUtcTicks = UtcClock.Now.AddDays(7).UtcTicks;
             }
-            if (Data.SchemaVersion < 3) Data.SchemaVersion = 3;
+            if (Data.SchemaVersion < 4)
+            {
+                Data.MusicEnabled = true;
+                Data.SfxEnabled = true;
+                Data.HapticsEnabled = true;
+                Data.GraphicsQuality = 1;
+                if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Nehir Beyi";
+                if (Data.DailyLoginStreak <= 0) Data.DailyLoginStreak = 1;
+                Data.SchemaVersion = 4;
+            }
         }
 
         private static RiverLordSaveData CreateStarterSave()
@@ -397,6 +465,12 @@ namespace RiverLord.Core
                 ResourceChests = 2,
                 PowerEventEndUtcTicks = UtcClock.Now.AddDays(7).UtcTicks,
                 NewcomerPathDay = 1,
+                LordDisplayName = "Nehir Beyi",
+                MusicEnabled = true,
+                SfxEnabled = true,
+                HapticsEnabled = true,
+                GraphicsQuality = 1,
+                DailyLoginStreak = 1,
                 SpeedUps = new List<SpeedUpSaveEntry>
                 {
                     new SpeedUpSaveEntry { Kind = SpeedUpKind.Min1, Count = 6 },
