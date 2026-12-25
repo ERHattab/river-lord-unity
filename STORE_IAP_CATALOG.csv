@@ -1,0 +1,16 @@
+Product ID,Product Type,USD Price,Title TR,Description TR,First Purchase 2x
+rl_starter_lord_099,Non-consumable,0.99,İlk Yükleme,UR kahraman elmas çağrı bileti ve 3 günlük hediye. Tek seferlik.,false
+rl_builder_queue_299,Non-consumable,2.99,SSR İnşaatçı Paketi,İkinci usta kalıcı olarak açılır. 300 elmas VIP ve kaynak.,false
+rl_twin_dragon_499,Non-consumable,4.99,İkiz Ejder Broşu Paketi,Yadigâr broş elmas ve kahraman parçası.,false
+rl_builder_hammer_199,Consumable,1.99,İnşaatçı Çekici Paketi,3 günlük 2. usta kirası ve inşa hızlandırmaları.,false
+rl_valuable_special_499,Non-consumable,4.99,Özel Paket,Değerli Etkinlik yalnızca bir paket seçilir.,false
+rl_valuable_precious_699,Non-consumable,6.99,Değerli Paket,Değerli Etkinlik yalnızca bir paket seçilir.,false
+rl_valuable_magnificent_999,Non-consumable,9.99,Muhteşem Paket,Değerli Etkinlik yalnızca bir paket seçilir.,false
+rl_monthly_card_499,Subscription,4.99,Aylık Beylik Kartı,30 gün boyunca her gün elmas ve hızlandırma.,false
+rl_river_pass_999,Non-consumable,9.99,Nehir Pass,Sezonluk görev ödül yolu premium hat.,false
+rl_gems_099,Consumable,0.99,Elmas Kesesi,Küçük elmas ve hızlandırma paketi.,true
+rl_gems_499,Consumable,4.99,Elmas Sandığı,Orta boy elmas ve hızlandırma paketi.,true
+rl_gems_999,Consumable,9.99,Elmas Mahzeni,Büyük elmas ve hızlandırma paketi.,true
+rl_gems_1999,Consumable,19.99,Beylik Hazinesi,Çok büyük elmas ve hızlandırma paketi.,true
+rl_gems_4999,Consumable,49.99,İmparatorluk Kasası,Devasa elmas ve hızlandırma paketi.,true
+rl_gems_9999,Consumable,99.99,Nehir Tacı,En büyük elmas ve hızlandırma paketi.,true

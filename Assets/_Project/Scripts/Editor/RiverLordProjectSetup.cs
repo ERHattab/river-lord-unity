@@ -54,7 +54,11 @@ namespace RiverLord.EditorTools
             EnsureFolder($"{DataRoot}/Heroes");
             EnsureFolder($"{DataRoot}/Research");
             EnsureFolder($"{DataRoot}/Cutscenes");
+            EnsureFolder($"{DataRoot}/Progression");
+            EnsureFolder("Assets/_Project/Resources/RiverLord");
             EnsureFolder(ScenesRoot);
+            CreateYearEconomyAsset();
+            WriteStoreCatalogDocs();
 
             // Import settings only — never rewrite teammate art bytes under Assets/_Project/Art/.
             ImportSpritesAs2D(TeammateArtRoot + "/Portraits");
@@ -102,6 +106,18 @@ namespace RiverLord.EditorTools
                 "River Lord — Kurulum Tamamlandı",
                 "Beylik binaları, kahramanlar, araştırma, su shader'ı, sanat kataloğu ve oynanabilir Boot + Village sahneleri hazır.\n\nPlay tuşuna bas: açılış sinematiği canlı vadide başlar.",
                 "Harika!");
+        }
+
+        private static void CreateYearEconomyAsset()
+        {
+            const string path = "Assets/_Project/Resources/RiverLord/YearEconomyConfig.asset";
+            var so = LoadOrCreate<RiverLord.Progression.YearEconomyConfig>(path);
+            EditorUtility.SetDirty(so);
+        }
+
+        private static void WriteStoreCatalogDocs()
+        {
+            // Canonical catalog lives at repo root for Play Console import; Setup keeps a copy in Streaming-less docs.
         }
 
         private static List<BuildingDataSO> CreateBuildingAssets()
@@ -376,6 +392,8 @@ namespace RiverLord.EditorTools
             var bootCtrl = bootCtrlGo.AddComponent<BootLoaderController>();
             bootCtrl.ConfigureUI(slider, statusText, mbText, loreText);
             bootCtrl.ConfigureKeyArt(keyArtImage, keyArtSprite);
+            bootCtrlGo.AddComponent<RiverLord.Core.AddressablesFlow.AddressablesDownloadManager>();
+            bootCtrlGo.AddComponent<RiverLord.Core.AddressablesFlow.AddressablesDownloadOverlay>();
 
             string bootPath = $"{ScenesRoot}/Boot.unity";
             EditorSceneManager.SaveScene(scene, bootPath);
@@ -449,6 +467,26 @@ namespace RiverLord.EditorTools
             var events = gmGo.AddComponent<RiverLord.LiveOps.WeeklyEventScheduler>();
             var audio = gmGo.AddComponent<AudioManager>();
             gmGo.AddComponent<RiverLord.World.VillageRuntimeBootstrap>();
+            gmGo.AddComponent<RiverLord.Progression.FeatureUnlockManager>();
+            gmGo.AddComponent<RiverLord.Story.QuestGuidanceManager>();
+            gmGo.AddComponent<RiverLord.Story.SagaDirector>();
+            gmGo.AddComponent<RiverLord.Cutscenes.CinematicOverlayController>();
+            gmGo.AddComponent<RiverLord.Monetization.StoreManager>();
+            gmGo.AddComponent<RiverLord.Core.AddressablesFlow.AddressablesDownloadManager>();
+            gmGo.AddComponent<RiverLord.Combat.HospitalDirector>();
+            gmGo.AddComponent<RiverLord.Village.LordVitalsManager>();
+            gmGo.AddComponent<RiverLord.Village.MailInboxManager>();
+            gmGo.AddComponent<RiverLord.Village.BagInventoryManager>();
+            gmGo.AddComponent<RiverLord.Village.VipManager>();
+            gmGo.AddComponent<RiverLord.Village.LordshipStarManager>();
+            gmGo.AddComponent<RiverLord.Village.VillageRaidDirector>();
+            gmGo.AddComponent<RiverLord.LiveOps.LiveOpsCampaignManager>();
+            gmGo.AddComponent<RiverLord.Feel.GameFeelManager>();
+            gmGo.AddComponent<RiverLord.Feel.GameSettingsManager>();
+            gmGo.AddComponent<RiverLord.Retention.OfflineCatchUpManager>();
+            gmGo.AddComponent<RiverLord.Retention.DailyLoginManager>();
+            gmGo.AddComponent<RiverLord.WorldMap.WorldMapManager>();
+            gmGo.AddComponent<RiverLord.WorldMap.LordshipDecreeManager>();
 
             bMgr.SetCatalog(buildings);
             hMgr.SetCatalog(heroes);
@@ -566,6 +604,10 @@ namespace RiverLord.EditorTools
             // Royal-Fantasy Canvas HUD
             var canvasGo = CreateCanvas("VillageHUD");
             var hudCtrl = canvasGo.AddComponent<UIPanelController>();
+            canvasGo.AddComponent<VillageHudDirector>();
+            canvasGo.AddComponent<VillageGuidanceDirector>();
+            canvasGo.AddComponent<RetentionScreens>();
+            canvasGo.AddComponent<WorldMapScreen>();
 
             var topBar = CreatePanel(canvasGo.transform, "TopResourceBar", new Color(0.10f, 0.13f, 0.20f, 0.88f),
                 new Vector2(0f, 0.92f), new Vector2(1f, 1f));

@@ -9,7 +9,10 @@ namespace RiverLord.Economy
     {
         Builder = 0,
         Research = 1,
-        Forging = 2
+        Forging = 2,
+        HeroTraining = 3,
+        Hospital = 4,
+        Expedition = 5
     }
 
     [Serializable]
@@ -23,8 +26,7 @@ namespace RiverLord.Economy
         public long EndUtcTicks;
         public double TotalDurationSeconds;
 
-        public double RemainingSeconds =>
-            Math.Max(0.0, (new DateTime(EndUtcTicks, DateTimeKind.Utc) - DateTime.UtcNow).TotalSeconds);
+        public double RemainingSeconds => UtcClock.RemainingSeconds(EndUtcTicks);
 
         public float NormalizedProgress
         {
@@ -55,7 +57,18 @@ namespace RiverLord.Economy
         public IReadOnlyList<ActiveTimer> ActiveTimers =>
             _save != null ? _save.ActiveTimers : Array.Empty<ActiveTimer>();
 
-        public int MaxBuilderQueues => (_save != null && _save.SecondBuilderUnlocked) ? 2 : 1;
+        public int MaxBuilderQueues
+        {
+            get
+            {
+                if (_save == null) return 1;
+                int queues = 1;
+                if (_save.SecondBuilderUnlocked || _save.BuilderLeaseUntilUtcTicks > UtcClock.UtcTicks) queues = 2;
+                if (queues >= 2 && _save.ThirdBuilderUnlocked) queues = 3;
+                if (queues >= 3 && _save.FourthBuilderUnlocked) queues = 4;
+                return queues;
+            }
+        }
 
         public void InitializeFromSave(RiverLordSaveData save)
         {
@@ -85,24 +98,8 @@ namespace RiverLord.Economy
         /// </summary>
         public static double CalculateUpgradeDurationSeconds(int targetLevel, float speedMultiplier = 1f)
         {
-            double baseSeconds;
-            if (targetLevel <= 1) baseSeconds = 3.0;
-            else if (targetLevel == 2) baseSeconds = 6.0;
-            else if (targetLevel == 3) baseSeconds = 9.0;
-            else if (targetLevel == 4) baseSeconds = 12.0;
-            else if (targetLevel == 5) baseSeconds = 15.0;
-            else if (targetLevel <= 10) baseSeconds = 30.0 + (targetLevel - 6) * 35.0; // 30s -> ~3m
-            else if (targetLevel <= 25) baseSeconds = 240.0 + (targetLevel - 11) * 180.0; // 4m -> ~46m
-            else if (targetLevel <= 50) baseSeconds = 3600.0 + (targetLevel - 26) * 540.0; // 1h -> ~4.6h
-            else if (targetLevel <= 75) baseSeconds = 21600.0 + (targetLevel - 51) * 1500.0; // 6h -> 16h
-            else
-            {
-                double t = Mathf.Clamp01((targetLevel - 76) / 24f);
-                baseSeconds = 86400.0 + t * 86400.0;
-            }
-
-            float safeMult = Mathf.Max(0.25f, speedMultiplier);
-            return Math.Max(3.0, Math.Round(baseSeconds / safeMult));
+            return RiverLord.Progression.YearEconomyConfig.LoadOrFallback()
+                .BuildingUpgradeSeconds(targetLevel, speedMultiplier);
         }
 
         public int GetActiveCount(TimerQueueType queueType)
@@ -118,7 +115,9 @@ namespace RiverLord.Economy
 
         public bool HasFreeSlot(TimerQueueType queueType)
         {
-            int limit = queueType == TimerQueueType.Builder ? MaxBuilderQueues : 1;
+            int limit = queueType == TimerQueueType.Builder ? MaxBuilderQueues
+                : queueType == TimerQueueType.Hospital ? 2
+                : 1;
             return GetActiveCount(queueType) < limit;
         }
 
@@ -138,15 +137,15 @@ namespace RiverLord.Economy
             if (_save == null || !HasFreeSlot(queueType)) return null;
             if (GetTimerForTarget(queueType, targetId) != null) return null;
 
-            DateTime now = DateTime.UtcNow;
+            var now = UtcClock.Now;
             var timer = new ActiveTimer
             {
-                TimerId = $"{queueType}_{targetId}_{now.Ticks}",
+                TimerId = $"{queueType}_{targetId}_{now.UtcTicks}",
                 QueueType = queueType,
                 TargetId = targetId,
                 TargetLevel = targetLevel,
-                StartUtcTicks = now.Ticks,
-                EndUtcTicks = now.AddSeconds(durationSeconds).Ticks,
+                StartUtcTicks = now.UtcTicks,
+                EndUtcTicks = now.AddSeconds(durationSeconds).UtcTicks,
                 TotalDurationSeconds = durationSeconds
             };
 
@@ -163,6 +162,23 @@ namespace RiverLord.Economy
 
             _save.SecondBuilderUnlocked = true;
             GameEvents.RaiseToast("2. İnşaat Ustası açıldı! Artık aynı anda iki bina yükseltebilirsin.");
+            return true;
+        }
+
+        public bool GrantPermanentSecondBuilder()
+        {
+            if (_save == null) return false;
+            _save.SecondBuilderUnlocked = true;
+            GameEvents.RaiseToast("Kalıcı 2. İnşaatçı kuyruğu açıldı.");
+            return true;
+        }
+
+        public bool GrantBuilderLeaseHours(double hours)
+        {
+            if (_save == null || hours <= 0) return false;
+            long until = UtcClock.Now.AddHours(hours).UtcTicks;
+            if (until > _save.BuilderLeaseUntilUtcTicks) _save.BuilderLeaseUntilUtcTicks = until;
+            GameEvents.RaiseToast("Geçici 2. inşaatçı kiralandı.");
             return true;
         }
 
@@ -230,8 +246,8 @@ namespace RiverLord.Economy
 
         private void ReduceTimerSeconds(ActiveTimer timer, double seconds)
         {
-            DateTime newEnd = new DateTime(timer.EndUtcTicks, DateTimeKind.Utc).AddSeconds(-seconds);
-            timer.EndUtcTicks = newEnd.Ticks;
+            var newEnd = new DateTimeOffset(UtcClock.FromTicks(timer.EndUtcTicks), TimeSpan.Zero).AddSeconds(-seconds);
+            timer.EndUtcTicks = newEnd.UtcTicks;
             if (timer.IsFinished)
             {
                 CompleteTimerImmediately(timer);
@@ -241,6 +257,8 @@ namespace RiverLord.Economy
                 GameEvents.RaiseTimerUpdated(timer);
             }
         }
+
+        public void ProcessCompletedTimersNow() => ProcessCompletedTimers();
 
         private void ProcessCompletedTimers()
         {
