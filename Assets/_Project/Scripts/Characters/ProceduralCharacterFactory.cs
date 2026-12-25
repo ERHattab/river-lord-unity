@@ -74,7 +74,14 @@ namespace RiverLord.Characters
                         var body = root.transform.Find("BodyRoot");
                         if (body != null) UnityEngine.Object.Destroy(body.gameObject);
                         AttachWeaponsToImported(root.transform, characterId);
-                        GltfClipAnimator.EnsureOn(go, bobIfNoClips: true);
+                        if (mounted)
+                        {
+                            var asyncHorse = root.GetComponentInChildren<HorseActor>(true);
+                            float asyncSeat = asyncHorse != null && asyncHorse.riderSocket != null ? asyncHorse.riderSocket.localPosition.y : 1.35f;
+                            go.transform.localPosition = new Vector3(0f, asyncSeat * 0.42f, 0.04f);
+                        }
+                        var asyncClip = GltfClipAnimator.EnsureOn(go, bobIfNoClips: true);
+                        asyncClip?.RefreshBaseTransform();
                     }
                 });
             }
@@ -86,7 +93,6 @@ namespace RiverLord.Characters
                 anim = root.GetComponent<ProceduralCharacterAnimator>() ?? root.AddComponent<ProceduralCharacterAnimator>();
                 weapon = AttachWeaponsToImported(root.transform, characterId);
                 anim.weapon = weapon;
-                GltfClipAnimator.EnsureOn(visual, bobIfNoClips: true);
             }
             else if (waitingForGlb)
             {
@@ -115,6 +121,12 @@ namespace RiverLord.Characters
                 if (imported != null && visual == null) imported.localPosition = new Vector3(0f, seat * 0.42f, 0.04f);
             }
 
+            if (visual != null)
+            {
+                var clipAnim = GltfClipAnimator.EnsureOn(visual, bobIfNoClips: true);
+                clipAnim?.RefreshBaseTransform();
+            }
+
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0f, mounted ? 1.6f : 0.95f, 0f);
             capsule.height = mounted ? 2.4f : 1.9f;
@@ -140,7 +152,9 @@ namespace RiverLord.Characters
         {
             string[] preferred =
             {
-                bossId, "boss_wyvern", "boss_yeti", "dam_guard", "beast", "keeper", "enemy_dire_wolf"
+                bossId, "boss_wyvern", "boss_yeti", "boss_dragon", "boss_demon_lord", "boss_demon_warlord",
+                "enemy_orc_warrior", "enemy_skeleton_knight", "enemy_skeleton_mage",
+                "dam_guard", "beast", "keeper", "enemy_dire_wolf"
             };
             for (int i = 0; i < preferred.Length; i++)
             {
@@ -357,8 +371,20 @@ namespace RiverLord.Characters
             }
 
             WeaponFactory.ResolveLoadout(characterId, out var main, out var off, out var metal);
-            var handR = FindDeep(root, "RightHand") ?? FindDeep(root, "Hand_R") ?? FindDeep(root, "hand_r") ?? root;
-            var handL = FindDeep(root, "LeftHand") ?? FindDeep(root, "Hand_L") ?? FindDeep(root, "hand_l") ?? root;
+            var handR = FindDeep(root, "RightHand")
+                        ?? FindDeep(root, "rightArm_Hand")
+                        ?? FindDeep(root, "Hand_R")
+                        ?? FindDeep(root, "hand_r")
+                        ?? FindDeep(root, "mixamorig:RightHand")
+                        ?? FindHandBone(root, isRight: true)
+                        ?? root;
+            var handL = FindDeep(root, "LeftHand")
+                        ?? FindDeep(root, "leftArm_Hand")
+                        ?? FindDeep(root, "Hand_L")
+                        ?? FindDeep(root, "hand_l")
+                        ?? FindDeep(root, "mixamorig:LeftHand")
+                        ?? FindHandBone(root, isRight: false)
+                        ?? root;
             return WeaponFactory.AttachLoadout(handR, handL, main, off, metal, characterId);
         }
 
@@ -411,6 +437,25 @@ namespace RiverLord.Characters
             for (int i = 0; i < root.childCount; i++)
             {
                 var found = FindDeep(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private static Transform FindHandBone(Transform root, bool isRight)
+        {
+            if (root == null) return null;
+            string n = (root.name ?? string.Empty).ToLowerInvariant();
+            if (n.Contains("hand"))
+            {
+                bool matchesSide = isRight
+                    ? (n.Contains("right") || n.EndsWith("_r") || n.EndsWith(".r") || n.Contains("_r_") || n.Contains("r_hand"))
+                    : (n.Contains("left") || n.EndsWith("_l") || n.EndsWith(".l") || n.Contains("_l_") || n.Contains("l_hand"));
+                if (matchesSide) return root;
+            }
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindHandBone(root.GetChild(i), isRight);
                 if (found != null) return found;
             }
             return null;

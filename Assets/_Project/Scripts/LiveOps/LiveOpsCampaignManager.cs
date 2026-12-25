@@ -169,9 +169,9 @@ namespace RiverLord.LiveOps
             if (day == 1)
             {
                 heroes?.EnsureRuntimeHeroes();
-                UnlockHero("kagan");
+                UnlockHero("alparslan");
                 GameManager.Instance.Resources.Add(ResourceType.Diamonds, 100);
-                GameEvents.RaiseToast("Gün 1: UR Kağan ve 100 elmas indi.");
+                GameEvents.RaiseToast("Gün 1: UR Alparslan ve 100 elmas indi.");
             }
             else if (day == 2)
             {
@@ -240,7 +240,7 @@ namespace RiverLord.LiveOps
             _save.SummonTickets += day == 1 ? 5 : 2;
             _save.HeroXp += 8000;
             VipManager.Instance?.AddXp(80);
-            if (day == 1) UnlockHero("kagan");
+            if (day == 1) UnlockHero("alparslan");
             GameEvents.RaiseToast($"Değerli Etkinlik {day}. gün ödülü alındı.");
             return true;
         }
@@ -314,7 +314,7 @@ namespace RiverLord.LiveOps
             _save.ClaimedNewcomerMilestones.Add(mark);
             if (mark >= 700)
             {
-                UnlockHero("kagan");
+                UnlockHero("alparslan");
                 _save.SummonTickets += 5;
                 GameEvents.RaiseToast("Büyük kahraman sandığı açıldı!");
             }

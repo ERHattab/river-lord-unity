@@ -17,12 +17,14 @@ namespace RiverLord.Presentation
         private string _idle;
         private string _move;
         private string _attack;
+        private string _hit;
         private string _death;
         private string _current;
         private bool _hasClips;
         private bool _dead;
         private bool _bobFallback;
         private Vector3 _baseLocalPos;
+        private bool _baseCaptured;
         private float _bobPhase;
         private float _returnToIdleAt;
         private bool _moving;
@@ -36,6 +38,7 @@ namespace RiverLord.Presentation
             var existing = root.GetComponent<GltfClipAnimator>() ?? root.GetComponentInChildren<GltfClipAnimator>(true);
             if (existing != null)
             {
+                existing.RefreshBaseTransform();
                 existing.Bind();
                 existing.PlayIdle();
                 return existing;
@@ -45,6 +48,7 @@ namespace RiverLord.Presentation
             if (!hasPlayback && !bobIfNoClips) return null;
 
             var host = root.GetComponent<GltfClipAnimator>() ?? root.AddComponent<GltfClipAnimator>();
+            host.RefreshBaseTransform();
             host.Bind();
             host.PlayIdle();
             return host;
@@ -70,13 +74,20 @@ namespace RiverLord.Presentation
 
         private void Awake()
         {
-            _baseLocalPos = transform.localPosition;
+            RefreshBaseTransform();
             Bind();
         }
 
         private void Start()
         {
-            PlayIdle();
+            if (!_baseCaptured) RefreshBaseTransform();
+            if (!_dead) PlayIdle();
+        }
+
+        public void RefreshBaseTransform()
+        {
+            _baseLocalPos = transform.localPosition;
+            _baseCaptured = true;
         }
 
         public void Bind()
@@ -86,7 +97,8 @@ namespace RiverLord.Presentation
             var names = CollectClipNames();
             _idle = PickClip(names, "idle", "stand", "breathe", "flying_idle", "flying idle");
             _move = PickClip(names, "walk", "run", "gallop", "move", "fly");
-            _attack = PickClip(names, "attack", "slash", "swing", "cast", "bite", "hit");
+            _attack = PickClip(names, "attack", "slash", "swing", "cast", "bite", "punch", "kick", "strike");
+            _hit = PickClip(names, "hit_chest", "hitreact", "hit_react", "gethit", "damage", "hurt", "hit");
             _death = PickClip(names, "death", "die");
             if (string.IsNullOrEmpty(_idle) && names.Count > 0) _idle = names[0];
             if (string.IsNullOrEmpty(_move)) _move = _idle;
@@ -120,13 +132,21 @@ namespace RiverLord.Presentation
             _returnToIdleAt = Time.time + ClipLength(clip, 0.55f);
         }
 
+        public void PlayHit()
+        {
+            if (_dead) return;
+            string clip = !string.IsNullOrEmpty(_hit) ? _hit : _idle;
+            PlayClip(clip, loop: false);
+            _returnToIdleAt = Time.time + ClipLength(clip, 0.28f);
+        }
+
         public void PlayDeath()
         {
             _dead = true;
             _moving = false;
             _returnToIdleAt = 0f;
             string clip = !string.IsNullOrEmpty(_death) ? _death : _idle;
-            PlayClip(clip, loop: false);
+            PlayClip(clip, loop: false, clampForever: true);
         }
 
         public void SetMoving(bool moving)
@@ -138,7 +158,9 @@ namespace RiverLord.Presentation
 
         private void Update()
         {
-            if (_returnToIdleAt > 0f && Time.time >= _returnToIdleAt && !_dead)
+            if (_dead) return;
+
+            if (_returnToIdleAt > 0f && Time.time >= _returnToIdleAt)
             {
                 _returnToIdleAt = 0f;
                 if (_moving) PlayMove();
@@ -147,12 +169,23 @@ namespace RiverLord.Presentation
 
             if (!_bobFallback) return;
 
+            if (!_baseCaptured)
+            {
+                RefreshBaseTransform();
+            }
+            else if (Mathf.Abs(transform.localPosition.y - _baseLocalPos.y) > 0.25f
+                     || Mathf.Abs(transform.localPosition.x - _baseLocalPos.x) > 0.25f
+                     || Mathf.Abs(transform.localPosition.z - _baseLocalPos.z) > 0.25f)
+            {
+                _baseLocalPos = transform.localPosition;
+            }
+
             _bobPhase += Time.deltaTime * (_moving ? 7.4f : 1.8f);
             float amp = _moving ? 0.035f : 0.014f;
             transform.localPosition = _baseLocalPos + Vector3.up * (Mathf.Sin(_bobPhase) * amp);
         }
 
-        private void PlayClip(string clipName, bool loop)
+        private void PlayClip(string clipName, bool loop, bool clampForever = false)
         {
             if (string.IsNullOrEmpty(clipName) || !_hasClips)
             {
@@ -160,16 +193,17 @@ namespace RiverLord.Presentation
                 return;
             }
 
-            if (_current == clipName && loop && IsPlaying(clipName)) return;
+            if (_current == clipName && loop && !clampForever && IsPlaying(clipName)) return;
             _current = clipName;
 
             if (_legacy != null)
             {
                 var state = _legacy[clipName];
+                WrapMode mode = clampForever ? WrapMode.ClampForever : (loop ? WrapMode.Loop : WrapMode.Once);
                 if (state != null)
                 {
-                    state.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
-                    _legacy.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
+                    state.wrapMode = mode;
+                    _legacy.wrapMode = mode;
                 }
                 _legacy.CrossFade(clipName, CrossFadeSeconds);
                 return;
@@ -223,7 +257,7 @@ namespace RiverLord.Presentation
             {
                 if (state == null) continue;
                 bool death = NameMatches(state.name, "death", "die");
-                state.wrapMode = death ? WrapMode.Once : WrapMode.Loop;
+                state.wrapMode = death ? WrapMode.ClampForever : WrapMode.Loop;
             }
         }
 
@@ -261,8 +295,7 @@ namespace RiverLord.Presentation
                     if (state == null || string.IsNullOrEmpty(state.name)) continue;
                     if (!names.Contains(state.name)) names.Add(state.name);
                 }
-
-                if (_legacy.clip != null && !names.Contains(_legacy.clip.name))
+                if (names.Count == 0 && _legacy.clip != null && !string.IsNullOrEmpty(_legacy.clip.name))
                 {
                     names.Add(_legacy.clip.name);
                 }

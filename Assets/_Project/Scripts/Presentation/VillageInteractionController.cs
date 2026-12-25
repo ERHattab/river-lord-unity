@@ -22,18 +22,23 @@ namespace RiverLord.Presentation
             bool pressed = false;
             bool released = false;
 
-            if (Touchscreen.current != null)
+            bool touchActive = Touchscreen.current != null &&
+                (Touchscreen.current.primaryTouch.press.isPressed
+                 || Touchscreen.current.primaryTouch.press.wasPressedThisFrame
+                 || Touchscreen.current.primaryTouch.press.wasReleasedThisFrame);
+
+            if (touchActive)
             {
                 var t = Touchscreen.current.primaryTouch;
                 pos = t.position.ReadValue();
                 pressed = t.press.wasPressedThisFrame;
                 released = t.press.wasReleasedThisFrame;
             }
-            if (Mouse.current != null)
+            else if (Mouse.current != null)
             {
                 pos = Mouse.current.position.ReadValue();
-                pressed |= Mouse.current.leftButton.wasPressedThisFrame;
-                released |= Mouse.current.leftButton.wasReleasedThisFrame;
+                pressed = Mouse.current.leftButton.wasPressedThisFrame;
+                released = Mouse.current.leftButton.wasReleasedThisFrame;
             }
 
             if (pressed)

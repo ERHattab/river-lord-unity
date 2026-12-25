@@ -6,6 +6,7 @@ namespace RiverLord.Audio
 {
     /// <summary>
     /// Lightweight mobile-friendly BGM & SFX controller wired to the real River Lord audio clips.
+    /// Rotates bgm_village and bgm_hearth in village ambience so both tracks play naturally.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour
     {
@@ -29,6 +30,8 @@ namespace RiverLord.Audio
         [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.85f;
         private bool _musicMuted;
         private bool _sfxMuted;
+        private bool _inVillagePlaylist;
+        private bool _playingHearth;
 
         private AudioSource _musicSource;
         private AudioSource _sfxSource;
@@ -48,6 +51,17 @@ namespace RiverLord.Audio
 
             EnsureCatalogClips();
             RebuildMap();
+        }
+
+        private void Update()
+        {
+            if (!_inVillagePlaylist || _musicMuted || _musicSource == null) return;
+            if (bgmVillage == null || bgmHearth == null) return;
+            if (!_musicSource.isPlaying && _musicSource.clip != null)
+            {
+                _playingHearth = !_playingHearth;
+                PlayMusicInternal(_playingHearth ? bgmHearth : bgmVillage, loop: false);
+            }
         }
 
         private void EnsureCatalogClips()
@@ -102,14 +116,45 @@ namespace RiverLord.Audio
             RebuildMap();
         }
 
-        public void PlayVillageMusic() => PlayMusic(bgmVillage != null ? bgmVillage : bgmHearth);
-        public void PlayBattleMusic() => PlayMusic(bgmBattle);
+        public void PlayVillageMusic()
+        {
+            EnsureCatalogClips();
+            bool hasBoth = bgmVillage != null && bgmHearth != null;
+            _inVillagePlaylist = hasBoth;
+            AudioClip target = _playingHearth && bgmHearth != null
+                ? bgmHearth
+                : (bgmVillage != null ? bgmVillage : bgmHearth);
+            PlayMusicInternal(target, loop: !hasBoth);
+        }
+
+        public void PlayHearthMusic()
+        {
+            EnsureCatalogClips();
+            _inVillagePlaylist = bgmVillage != null && bgmHearth != null;
+            _playingHearth = bgmHearth != null;
+            PlayMusicInternal(bgmHearth != null ? bgmHearth : bgmVillage, loop: !_inVillagePlaylist);
+        }
+
+        public void PlayBattleMusic()
+        {
+            EnsureCatalogClips();
+            _inVillagePlaylist = false;
+            PlayMusicInternal(bgmBattle, loop: true);
+        }
 
         public void PlayMusic(AudioClip clip)
         {
+            _inVillagePlaylist = false;
+            PlayMusicInternal(clip, loop: true);
+        }
+
+        private void PlayMusicInternal(AudioClip clip, bool loop)
+        {
             if (clip == null || _musicSource == null) return;
+            _musicSource.loop = loop;
             if (_musicMuted)
             {
+                _musicSource.clip = clip;
                 _musicSource.Stop();
                 return;
             }

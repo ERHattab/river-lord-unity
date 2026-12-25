@@ -35,6 +35,7 @@ namespace RiverLord.Characters
         private float _phase;
         private float _attackTimer;
         private float _hitTimer;
+        private bool _dead;
         private Vector3 _hipsBase;
         private Renderer[] _flashRenderers;
         private Color[] _flashColors;
@@ -56,6 +57,7 @@ namespace RiverLord.Characters
         public void SetLocomotion(float speed)
         {
             moveSpeed = speed;
+            if (_dead) return;
             EnsureClipAnimator();
             if (state == CharacterAnimState.Attack || state == CharacterAnimState.Hit || state == CharacterAnimState.Gather) return;
             if (speed > 3.2f) state = CharacterAnimState.Run;
@@ -72,6 +74,7 @@ namespace RiverLord.Characters
 
         public void PlayAttack()
         {
+            if (_dead) return;
             state = CharacterAnimState.Attack;
             _attackTimer = 0.42f;
             EnsureClipAnimator();
@@ -80,6 +83,7 @@ namespace RiverLord.Characters
 
         public void PlayGather()
         {
+            if (_dead) return;
             state = CharacterAnimState.Gather;
             EnsureClipAnimator();
             _clipAnimator?.PlayAttack();
@@ -87,6 +91,7 @@ namespace RiverLord.Characters
 
         public void PlayFlee()
         {
+            if (_dead) return;
             state = CharacterAnimState.Flee;
             EnsureClipAnimator();
             _clipAnimator?.PlayMove();
@@ -94,21 +99,30 @@ namespace RiverLord.Characters
 
         public void PlayHit()
         {
+            if (_dead) return;
             state = CharacterAnimState.Hit;
             _hitTimer = 0.22f;
             EnsureClipAnimator();
-            _clipAnimator?.PlayAttack();
+            _clipAnimator?.PlayHit();
         }
 
         public void PlayIdle()
         {
+            if (_dead) return;
             state = CharacterAnimState.Idle;
+            _attackTimer = 0f;
+            _hitTimer = 0f;
             EnsureClipAnimator();
             _clipAnimator?.PlayIdle();
         }
 
         public void PlayDeath()
         {
+            _dead = true;
+            _attackTimer = 0f;
+            _hitTimer = 0f;
+            state = CharacterAnimState.Idle;
+            ApplyFlash(false);
             EnsureClipAnimator();
             _clipAnimator?.PlayDeath();
         }
@@ -123,10 +137,11 @@ namespace RiverLord.Characters
 
         private void Update()
         {
+            if (_dead) return;
             EnsureClipAnimator();
             if (_clipAnimator != null && _clipAnimator.HasClips)
             {
-                TickHitFlashOnly();
+                TickClipTimersAndFlash();
                 return;
             }
 
@@ -193,17 +208,52 @@ namespace RiverLord.Characters
             }
         }
 
-        private void TickHitFlashOnly()
+        private void TickClipTimersAndFlash()
         {
-            if (_hitTimer <= 0f) return;
-            _hitTimer -= Time.deltaTime;
-            ApplyFlash(true);
-            transform.position += -transform.forward * Time.deltaTime * 1.6f;
-            if (_hitTimer <= 0f)
+            float dt = Time.deltaTime;
+            bool recovered = false;
+
+            if (_attackTimer > 0f)
             {
-                ApplyFlash(false);
-                if (state == CharacterAnimState.Hit) state = CharacterAnimState.Idle;
-                _clipAnimator?.PlayIdle();
+                _attackTimer -= dt;
+                if (_attackTimer <= 0f)
+                {
+                    _attackTimer = 0f;
+                    if (state == CharacterAnimState.Attack)
+                    {
+                        state = CharacterAnimState.Idle;
+                        recovered = true;
+                    }
+                }
+            }
+
+            if (_hitTimer > 0f)
+            {
+                _hitTimer -= dt;
+                ApplyFlash(true);
+                transform.position += -transform.forward * dt * 1.6f;
+                if (_hitTimer <= 0f)
+                {
+                    _hitTimer = 0f;
+                    ApplyFlash(false);
+                    if (state == CharacterAnimState.Hit)
+                    {
+                        state = CharacterAnimState.Idle;
+                        recovered = true;
+                    }
+                }
+            }
+
+            if (recovered)
+            {
+                if (moveSpeed > 0.15f)
+                {
+                    SetLocomotion(moveSpeed);
+                }
+                else
+                {
+                    _clipAnimator?.PlayIdle();
+                }
             }
         }
 

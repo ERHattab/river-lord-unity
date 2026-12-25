@@ -122,19 +122,43 @@ namespace RiverLord.Presentation
             float scroll = 0f;
             bool overUi = IsPointerOverUI();
 
-            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            TouchControl activeA = null;
+            TouchControl activeB = null;
+            int activeTouchCount = 0;
+            if (Touchscreen.current != null)
             {
-                pointer = Touchscreen.current.primaryTouch.position.ReadValue();
-                pressed = Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
-                held = true;
-                if (!overUi && Touchscreen.current.touches.Count >= 2)
+                var touches = Touchscreen.current.touches;
+                for (int i = 0; i < touches.Count; i++)
                 {
-                    var a = Touchscreen.current.touches[0];
-                    var b = Touchscreen.current.touches[1];
-                    float prev = (a.position.ReadValue() - a.delta.ReadValue() - (b.position.ReadValue() - b.delta.ReadValue())).magnitude;
-                    float curr = (a.position.ReadValue() - b.position.ReadValue()).magnitude;
-                    _height = Mathf.Clamp(_height - (curr - prev) * 0.02f, minHeight, maxHeight);
+                    TouchControl t = touches[i];
+                    if (t == null || !t.press.isPressed) continue;
+                    activeTouchCount++;
+                    if (activeA == null) activeA = t;
+                    else if (activeB == null) activeB = t;
                 }
+            }
+
+            if (activeTouchCount >= 2 && activeA != null && activeB != null)
+            {
+                _dragging = false;
+                if (!overUi)
+                {
+                    Vector2 posA = activeA.position.ReadValue();
+                    Vector2 posB = activeB.position.ReadValue();
+                    Vector2 prevA = posA - activeA.delta.ReadValue();
+                    Vector2 prevB = posB - activeB.delta.ReadValue();
+                    float prevDist = (prevA - prevB).magnitude;
+                    float currDist = (posA - posB).magnitude;
+                    _height = Mathf.Clamp(_height - (currDist - prevDist) * 0.02f, minHeight, maxHeight);
+                }
+                return;
+            }
+
+            if (activeTouchCount == 1 && activeA != null)
+            {
+                pointer = activeA.position.ReadValue();
+                pressed = activeA.press.wasPressedThisFrame;
+                held = true;
             }
             else if (Mouse.current != null)
             {
