@@ -130,7 +130,7 @@ namespace RiverLord.Combat
             hero.animator?.PlayAttack();
             CombatVfx.PlaySlash(hero.weapon);
             CombatVfx.SpawnSparks(_boss.transform.position + Vector3.up * 2.2f);
-            GameManager.Instance?.Audio?.PlaySfx("slash");
+            RiverLord.Feel.GameFeelManager.Instance?.BossHit();
             float dmg = 0.035f + Random.Range(0f, 0.02f);
             if (_phase >= 2) dmg *= 1.1f;
             _hp = Mathf.Max(0f, _hp - dmg);
@@ -160,7 +160,7 @@ namespace RiverLord.Combat
             }
             VillageCameraController.Instance?.Shake(_phase >= 3 ? 0.42f : 0.28f, 0.4f);
             CombatVfx.SpawnImpact(center + Vector3.up * 0.2f, new Color(1f, 0.4f, 0.12f), 24);
-            GameManager.Instance?.Audio?.PlaySfx("hit");
+            RiverLord.Feel.GameFeelManager.Instance?.BossHit();
             if (_heroes != null)
             {
                 for (int i = 0; i < _heroes.Length; i++) _heroes[i]?.animator?.PlayHit();

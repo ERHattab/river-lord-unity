@@ -62,9 +62,11 @@ namespace RiverLord.Economy
             get
             {
                 if (_save == null) return 1;
-                if (_save.SecondBuilderUnlocked) return 2;
-                if (_save.BuilderLeaseUntilUtcTicks > UtcClock.UtcTicks) return 2;
-                return 1;
+                int queues = 1;
+                if (_save.SecondBuilderUnlocked || _save.BuilderLeaseUntilUtcTicks > UtcClock.UtcTicks) queues = 2;
+                if (queues >= 2 && _save.ThirdBuilderUnlocked) queues = 3;
+                if (queues >= 3 && _save.FourthBuilderUnlocked) queues = 4;
+                return queues;
             }
         }
 
@@ -255,6 +257,8 @@ namespace RiverLord.Economy
                 GameEvents.RaiseTimerUpdated(timer);
             }
         }
+
+        public void ProcessCompletedTimersNow() => ProcessCompletedTimers();
 
         private void ProcessCompletedTimers()
         {

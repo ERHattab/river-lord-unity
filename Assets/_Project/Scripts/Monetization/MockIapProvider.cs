@@ -39,7 +39,26 @@ namespace RiverLord.Monetization
         public string GetLocalizedPrice(string sku)
         {
             var product = IAPCatalog.Find(sku);
-            return product != null ? $"${product.usdPrice:0.00}" : "—";
+            if (product == null) return "—";
+            return FormatUsdTry(product.usdPrice);
+        }
+
+        public static string FormatUsdTry(float usd)
+        {
+            float tryPrice = usd switch
+            {
+                0.99f => 52.99f,
+                1.99f => 104.99f,
+                2.99f => 159.00f,
+                4.99f => 264.99f,
+                6.99f => 369.99f,
+                9.99f => 529.99f,
+                19.99f => 1049.99f,
+                49.99f => 2649.99f,
+                99.99f => 5299.99f,
+                _ => usd * 53.5f
+            };
+            return $"${usd:0.00} / ₺{tryPrice:0.00}";
         }
     }
 }

@@ -7,17 +7,64 @@
       "sku": "rl_starter_lord_099",
       "type": "non_consumable",
       "usd": 0.99,
-      "titleTr": "İlk Lord Başlangıç Paketi",
-      "descriptionTr": "Yüksek değerli kahraman parçası, hızlandırma ve elmas. Tek seferlik.",
-      "grants": { "diamonds": 180, "speedupMinutes": 60, "heroShards": 20, "unlockHero": "bram" }
+      "tryHint": 52.99,
+      "titleTr": "İlk Yükleme",
+      "descriptionTr": "UR kahraman, elmas, çağrı bileti ve 3 günlük hediye. Tek seferlik.",
+      "grants": { "diamonds": 100, "urHero": "kagan", "day2Tickets": 10, "day3HeroXp": 100000 }
     },
     {
       "sku": "rl_builder_queue_299",
       "type": "non_consumable",
       "usd": 2.99,
-      "titleTr": "Kalıcı 2. İnşaatçı Kuyruğu",
-      "descriptionTr": "İkinci usta kalıcı olarak açılır. Aynı anda iki bina yükselir.",
-      "grants": { "secondBuilder": true }
+      "tryHint": 159.00,
+      "titleTr": "SSR İnşaatçı Paketi",
+      "descriptionTr": "İkinci usta kalıcı olarak açılır. 300 elmas, VIP puanı ve kaynak tedariki.",
+      "grants": { "secondBuilder": true, "diamonds": 300, "vipXp": 500, "resourceChests": 5 }
+    },
+    {
+      "sku": "rl_twin_dragon_499",
+      "type": "non_consumable",
+      "usd": 4.99,
+      "tryHint": 264.99,
+      "titleTr": "İkiz Ejder Broşu Paketi",
+      "descriptionTr": "Yadigâr broş, elmas ve kahraman parçası.",
+      "grants": { "diamonds": 420, "forgeStones": 20, "heroShards": 15 }
+    },
+    {
+      "sku": "rl_builder_hammer_199",
+      "type": "consumable",
+      "usd": 1.99,
+      "tryHint": 104.99,
+      "titleTr": "İnşaatçı Çekici Paketi",
+      "descriptionTr": "3 günlük 2. usta kirası ve inşa hızlandırmaları.",
+      "grants": { "builderLeaseHours": 72, "diamonds": 80, "speedupMinutes": 60 }
+    },
+    {
+      "sku": "rl_valuable_special_499",
+      "type": "non_consumable",
+      "usd": 4.99,
+      "tryHint": 264.99,
+      "titleTr": "Özel Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 200, "valuableBundle": true }
+    },
+    {
+      "sku": "rl_valuable_precious_699",
+      "type": "non_consumable",
+      "usd": 6.99,
+      "tryHint": 369.99,
+      "titleTr": "Değerli Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 360, "valuableBundle": true }
+    },
+    {
+      "sku": "rl_valuable_magnificent_999",
+      "type": "non_consumable",
+      "usd": 9.99,
+      "tryHint": 529.99,
+      "titleTr": "Muhteşem Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 560, "valuableBundle": true }
     },
     {
       "sku": "rl_monthly_card_499",

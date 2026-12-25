@@ -16,6 +16,7 @@ namespace RiverLord.UI
         public void EnsureBuilt(Transform canvas)
         {
             if (_built || canvas == null) return;
+            if (VillageHudDirector.Instance != null) { _built = true; return; }
             _built = true;
 
             _root = new GameObject("QuestTracker", typeof(RectTransform), typeof(Image), typeof(Button));

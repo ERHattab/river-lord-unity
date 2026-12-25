@@ -29,6 +29,7 @@ namespace RiverLord.UI
 
         private readonly Dictionary<string, Transform> _targets = new Dictionary<string, Transform>();
         private Transform _activeTarget;
+        private GameObject _groundRing;
 
         public void SetReferences(LineRenderer line, Transform origin)
         {
@@ -53,6 +54,7 @@ namespace RiverLord.UI
             }
 
             _activeTarget = target;
+            EnsureGroundRing(target.position);
             if (breadcrumbLine != null) breadcrumbLine.enabled = true;
 
             var villageCam = RiverLord.Presentation.VillageCameraController.Instance;
@@ -82,6 +84,7 @@ namespace RiverLord.UI
         {
             _activeTarget = null;
             if (breadcrumbLine != null) breadcrumbLine.enabled = false;
+            if (_groundRing != null) _groundRing.SetActive(false);
         }
 
         private void Update()
@@ -104,6 +107,31 @@ namespace RiverLord.UI
             float width = 0.22f + Mathf.Sin(Time.time * pulseSpeed) * 0.06f;
             breadcrumbLine.startWidth = width;
             breadcrumbLine.endWidth = width * 0.7f;
+
+            if (_groundRing != null && _activeTarget != null)
+            {
+                _groundRing.SetActive(true);
+                _groundRing.transform.position = _activeTarget.position + Vector3.up * 0.08f;
+                float pulse = 1.6f + Mathf.Sin(Time.time * pulseSpeed) * 0.25f;
+                _groundRing.transform.localScale = new Vector3(pulse, 0.04f, pulse);
+            }
+        }
+
+        private void EnsureGroundRing(Vector3 world)
+        {
+            if (_groundRing == null)
+            {
+                _groundRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                _groundRing.name = "QuestPulseRing";
+                Object.Destroy(_groundRing.GetComponent<Collider>());
+                var rend = _groundRing.GetComponent<Renderer>();
+                if (rend != null)
+                {
+                    rend.sharedMaterial = RiverLord.World.StudioMaterials.Lit("quest_ring", new Color(0.72f, 0.60f, 0.28f), 0.04f, 0.25f);
+                }
+            }
+            _groundRing.SetActive(true);
+            _groundRing.transform.position = world + Vector3.up * 0.08f;
         }
     }
 }
