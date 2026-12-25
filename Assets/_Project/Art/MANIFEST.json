@@ -2,17 +2,9 @@
   "pack": "RiverLordArt",
   "target_unity_path": "Assets/_Project/Art",
   "updated_utc": "2026-12-25T17:06:09Z",
-  "total_files": 172,
+  "total_files": 162,
   "total_bytes": 91677431,
   "categories": {
-    "Audio/BGM": {
-      "count": 3,
-      "bytes": 1113051
-    },
-    "Audio/SFX": {
-      "count": 9,
-      "bytes": 75938
-    },
     "Models/Characters": {
       "count": 42,
       "bytes": 29189076
@@ -76,64 +68,9 @@
   },
   "files": [
     {
-      "path": "Audio/BGM/bgm_battle.mp3",
-      "bytes": 335769,
-      "sha256": "546ee666de5c6acabb227301f5a5997bcf684d531cdbd0eefa0bd4726be1d063"
-    },
-    {
-      "path": "Audio/BGM/bgm_hearth.mp3",
-      "bytes": 441513,
-      "sha256": "368a4df7f72524e10d88022e7dc8c12efab9b7c6db157cd5134688b6dc4da2e5"
-    },
-    {
-      "path": "Audio/BGM/bgm_village.mp3",
-      "bytes": 335769,
-      "sha256": "6e7766681b4efc1cde2e3fdb3271bad09508e4397a703fab3922ac4667ede871"
-    },
-    {
-      "path": "Audio/SFX/sfx_build.mp3",
-      "bytes": 7880,
-      "sha256": "c117b315a0b2cf6bef3bdbfea6633523b2b20253d3667f8523f9fd88a03274e6"
-    },
-    {
-      "path": "Audio/SFX/sfx_click.mp3",
-      "bytes": 2865,
-      "sha256": "d1dec7c8334c515d53d04d0c23e15732a5cc091d40523b26de314e84187531a5"
-    },
-    {
-      "path": "Audio/SFX/sfx_coin.mp3",
-      "bytes": 6313,
-      "sha256": "9fb556b53655caae3f33d3b6260407b901cb018ff04cfd0677a4f33913bbe041"
-    },
-    {
-      "path": "Audio/SFX/sfx_forge.mp3",
-      "bytes": 8507,
-      "sha256": "c1c343de1410783b4cf6797eb65a278c0db306ce869baf3c7409a14ff37cd2c8"
-    },
-    {
-      "path": "Audio/SFX/sfx_hit.mp3",
-      "bytes": 5373,
-      "sha256": "60d82d7d5dea6672072280cf45ca4777a1883946b2cf87cf12ef9b5efdb76dd1"
-    },
-    {
-      "path": "Audio/SFX/sfx_levelup.mp3",
-      "bytes": 11955,
-      "sha256": "e5c360ed71f135a36eecb4448670530d901bb46f9ebe920118ef697d8fabf8d4"
-    },
-    {
-      "path": "Audio/SFX/sfx_slash.mp3",
-      "bytes": 5059,
-      "sha256": "841de6cf03cd08082f4c81d921acc89367e509b0985b788fc0aefdd11f4d27cc"
-    },
-    {
-      "path": "Audio/SFX/sfx_victory.mp3",
-      "bytes": 20419,
-      "sha256": "9a712c469ae2f02e5db7a76b92d5dfc119dbd160fa5909d3fa4855ac47ec65c9"
-    },
-    {
-      "path": "Audio/SFX/sfx_water.mp3",
-      "bytes": 7567,
-      "sha256": "371f1e506227cd31ac2c13cee4f95e758d602831d8f9f5a7938441b3a1f783b6"
+      "path": "Models/Characters/alparslan.glb",
+      "bytes": 3408108,
+      "sha256": "924775dff36680d6e3dc229d8ad5ab799c4c609583491e8cda9143057ac040e2"
     },
     {
       "path": "Models/Characters/axe_raider.glb",
@@ -189,6 +126,11 @@
       "path": "Models/Characters/dam_guard.glb",
       "bytes": 1042824,
       "sha256": "cf6e44ebfd4fb7e482aebdc6ab2efa832383bea30ac07d54c214562f0ff9004c"
+    },
+    {
+      "path": "Models/Characters/elara.glb",
+      "bytes": 4858168,
+      "sha256": "924775dff36680d6e3dc229d8ad5ab799c4c609583491e8cda9143057ac040e2"
     },
     {
       "path": "Models/Characters/fence.glb",
@@ -641,11 +583,6 @@
       "sha256": "5ebe511952f2f7806cce9f2e586742c6744b140f008b37c57bf1b723c04809cc"
     },
     {
-      "path": "Portraits/boss_kaynak_bekcisi.jpg",
-      "bytes": 194105,
-      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
-    },
-    {
       "path": "Portraits/Heroes/alparslan.jpg",
       "bytes": 162704,
       "sha256": "9fd32da9e75b610fee40d35c65fe538e44f1aaabd5fedced0f573a828b1c1aec"
@@ -724,6 +661,11 @@
       "path": "Portraits/NPCs/sera.jpg",
       "bytes": 95056,
       "sha256": "dc35c4549fccece7abab48840f68b7dfe9fa8d905d2dc412bb5ceb4e3fe19b01"
+    },
+    {
+      "path": "Portraits/boss_kaynak_bekcisi.jpg",
+      "bytes": 194105,
+      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
     },
     {
       "path": "Store/app_icon_1024.png",
