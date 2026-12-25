@@ -124,11 +124,14 @@ namespace RiverLord.Heroes
             }
 
             int shardCost = entry.Unlocked ? def.GetStarUpShardCost(entry.Stars + 1) : def.unlockShardCost;
-            if (!GameManager.Instance.Resources.TrySpendSingle(ResourceType.HeroShards, shardCost))
+            int fromEntry = Mathf.Min(entry.Shards, shardCost);
+            int fromGlobal = shardCost - fromEntry;
+            if (fromGlobal > 0 && !GameManager.Instance.Resources.TrySpendSingle(ResourceType.HeroShards, fromGlobal))
             {
                 failReason = $"Yetersiz Kahraman Parçası ({shardCost} gerekli).";
                 return false;
             }
+            entry.Shards -= fromEntry;
 
             if (!entry.Unlocked)
             {
@@ -308,7 +311,11 @@ namespace RiverLord.Heroes
                 return false;
             }
 
-            string[] pool = { "bram", "sera", "alparslan", "elara", "kagan", "mira", "boran", "selin" };
+            EnsureStarterCatalog();
+            EnsureRuntimeHeroes();
+
+            // Every hero in the summon pool has a verified GLB model and portrait (no blank capsules).
+            string[] pool = { "bram", "sera", "alparslan", "elara", "mira", "rowan", "lina" };
             string pick = pool[UnityEngine.Random.Range(0, pool.Length)];
             var entry = GetEntry(pick);
             var def = GetDefinition(pick);
@@ -321,12 +328,20 @@ namespace RiverLord.Heroes
             int shards = def != null && def.rarity >= HeroRarity.SSR ? 4 : 8;
             if (entry != null)
             {
-                entry.Shards += shards;
-                if (!entry.Unlocked && entry.Shards >= (def?.unlockShardCost ?? 10))
+                if (!entry.Unlocked)
                 {
-                    entry.Unlocked = true;
-                    entry.Shards -= def?.unlockShardCost ?? 10;
-                    GameEvents.RaiseToast($"{def?.displayNameTr ?? pick} saflarına katıldı!");
+                    entry.Shards += shards;
+                    int unlockCost = def?.unlockShardCost ?? 10;
+                    if (entry.Shards >= unlockCost)
+                    {
+                        entry.Unlocked = true;
+                        entry.Shards -= unlockCost;
+                        GameEvents.RaiseToast($"{def?.displayNameTr ?? pick} saflarına katıldı!");
+                    }
+                    else
+                    {
+                        GameEvents.RaiseToast($"+{shards} {def?.displayNameTr ?? pick} parçası ({entry.Shards}/{unlockCost})");
+                    }
                 }
                 else
                 {
@@ -362,10 +377,8 @@ namespace RiverLord.Heroes
 
         public void EnsureRuntimeHeroes()
         {
-            AddRuntimeHero("kagan", "Kağan", "Nehir Muhafızı", HeroRarity.UR, HeroRole.Commander, 72, "UR muhafız — ordu komutası");
+            EnsureStarterCatalog();
             AddRuntimeHero("mira", "Mira", "Vadi Şifacısı", HeroRarity.SR, HeroRole.Healer, 36, "Şifa ve destek");
-            AddRuntimeHero("boran", "Boran", "Kıyı Mızrakçısı", HeroRarity.SR, HeroRole.Ranger, 37, "Mızrak hattı");
-            AddRuntimeHero("selin", "Selin", "Pınar Büyücüsü", HeroRarity.SSR, HeroRole.Arcanist, 54, "Büyü desteği");
         }
 
         private void AddRuntimeHero(string id, string name, string title, HeroRarity rarity, HeroRole role, int pwr, string bonus)
