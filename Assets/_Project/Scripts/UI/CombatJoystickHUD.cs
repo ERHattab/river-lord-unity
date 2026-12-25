@@ -110,15 +110,18 @@ namespace RiverLord.UI
 
         private void BuildUi()
         {
+            var canvas = GetComponentInParent<Canvas>();
+            VillageUiKit.EnsureCanvasScaling(canvas);
+
             // Bottom-left weathered stone joystick ring + bronze knob
             var joyZone = new GameObject("JoystickZone", typeof(RectTransform), typeof(Image));
             joyZone.transform.SetParent(transform, false);
             var jzRect = joyZone.GetComponent<RectTransform>();
-            jzRect.anchorMin = new Vector2(0.03f, 0.04f);
-            jzRect.anchorMax = new Vector2(0.03f, 0.04f);
+            jzRect.anchorMin = new Vector2(0.04f, 0.035f);
+            jzRect.anchorMax = new Vector2(0.04f, 0.035f);
             jzRect.pivot = new Vector2(0f, 0f);
-            jzRect.anchoredPosition = new Vector2(22f, 22f);
-            jzRect.sizeDelta = new Vector2(176f, 176f);
+            jzRect.anchoredPosition = new Vector2(18f, 18f);
+            jzRect.sizeDelta = new Vector2(168f, 168f);
             var jzImg = joyZone.GetComponent<Image>();
             jzImg.sprite = VillageUiKit.GetUiSprite("joystick_ring");
             jzImg.color = Color.white;
@@ -141,59 +144,55 @@ namespace RiverLord.UI
             _pad = joyZone.AddComponent<JoystickPad>();
             _pad.Configure(jzRect, knobRect, 54f);
 
-            // Bottom-center hero HP bar + tactical hint
-            var statusBar = VillageUiKit.Panel(transform, "HeroStatusBar", new Vector2(0.28f, 0.04f), new Vector2(0.68f, 0.12f), new Color(0.11f, 0.12f, 0.13f, 0.88f));
+            // Bottom-center hero HP bar + tactical hint, clear of joystick and screen edge
+            var statusBar = VillageUiKit.StyledPanel(transform, "HeroStatusBar", new Vector2(0.30f, 0.028f), new Vector2(0.70f, 0.108f), "panel_dark");
             statusBar.GetComponent<Image>().raycastTarget = false;
 
-            var hpBg = VillageUiKit.Panel(statusBar.transform, "HpBg", new Vector2(0.04f, 0.46f), new Vector2(0.96f, 0.86f), new Color(0.18f, 0.16f, 0.14f, 0.95f));
+            var hpBg = VillageUiKit.StyledPanel(statusBar.transform, "HpBg", new Vector2(0.05f, 0.48f), new Vector2(0.95f, 0.88f), "progress_bg");
             hpBg.GetComponent<Image>().raycastTarget = false;
 
-            var hpFillGo = new GameObject("HpFill", typeof(RectTransform), typeof(Image));
-            hpFillGo.transform.SetParent(hpBg.transform, false);
-            var hfRect = hpFillGo.GetComponent<RectTransform>();
-            hfRect.anchorMin = Vector2.zero;
-            hfRect.anchorMax = Vector2.one;
-            hfRect.offsetMin = Vector2.zero;
-            hfRect.offsetMax = Vector2.zero;
-            _heroHpFill = hpFillGo.GetComponent<Image>();
-            _heroHpFill.color = VillageUiKit.GreenBar;
-            _heroHpFill.type = Image.Type.Filled;
-            _heroHpFill.fillMethod = Image.FillMethod.Horizontal;
+            _heroHpFill = VillageUiKit.ProgressFill(hpBg.transform, "HpFill", "progress_green", new Vector2(0.02f, 0.14f), new Vector2(0.98f, 0.86f), VillageUiKit.GreenBar);
             _heroHpFill.fillAmount = 1f;
             _heroHpFill.raycastTarget = false;
 
             _heroHpLabel = VillageUiKit.Label(hpBg.transform, "HpLabel", "Lord  %100", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Ink);
-            _hintLabel = VillageUiKit.Label(statusBar.transform, "Hint", "Sol çubukla hareket et · Kırmızı halkadan Kaçın!", 12, new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.44f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            _hintLabel = VillageUiKit.Label(statusBar.transform, "Hint", "Sol çubukla hareket et · Kırmızı halkadan Kaçın!", 12, new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
 
-            // Top-right Auto-Combat toggle button (defaults to manual joystick control)
-            var autoBtn = VillageUiKit.Button(transform, "AutoCombatToggle", "OTO: KAPALI",
-                new Vector2(0.76f, 0.89f), new Vector2(0.96f, 0.95f),
-                () =>
-                {
-                    AutoCombatEnabled = !AutoCombatEnabled;
-                    RefreshAutoButton();
-                },
-                VillageUiKit.Slate, 14);
-            _autoBg = autoBtn.GetComponent<Image>();
-            _autoLabel = autoBtn.GetComponentInChildren<Text>();
+            // Auto-combat sits beside the action cluster so it never covers the shop/resource bar.
+            var autoGo = VillageUiKit.StyledPanel(transform, "AutoCombatToggle", new Vector2(1f, 0f), new Vector2(1f, 0f), "btn_slate");
+            var autoRect = autoGo.GetComponent<RectTransform>();
+            autoRect.anchorMin = new Vector2(1f, 0f);
+            autoRect.anchorMax = new Vector2(1f, 0f);
+            autoRect.pivot = new Vector2(1f, 0f);
+            autoRect.anchoredPosition = new Vector2(-22f, 248f);
+            autoRect.sizeDelta = new Vector2(132f, 44f);
+            var autoBtn = autoGo.GetComponent<Button>() ?? autoGo.AddComponent<Button>();
+            autoBtn.targetGraphic = autoGo.GetComponent<Image>();
+            autoBtn.onClick.RemoveAllListeners();
+            autoBtn.onClick.AddListener(() =>
+            {
+                RiverLord.Feel.GameFeelManager.Instance?.Tap();
+                AutoCombatEnabled = !AutoCombatEnabled;
+                RefreshAutoButton();
+            });
+            _autoBg = autoGo.GetComponent<Image>();
+            _autoLabel = VillageUiKit.Label(autoGo.transform, "Label", "OTO: KAPALI", 13, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
             RefreshAutoButton();
 
-            // Bottom-right medieval combat action buttons: Attack (primary), Dodge, Ultimate Skill
-            BuildActionButton("AttackBtn", "SALDIR", new Vector2(-24f, 26f), new Vector2(124f, 124f),
-                new Color(0.54f, 0.24f, 0.16f, 0.94f), 18, () => OnAttackPressed?.Invoke(), out _);
+            BuildActionButton("AttackBtn", "SALDIR", "btn_crimson", new Vector2(-22f, 28f), new Vector2(118f, 118f),
+                18, () => OnAttackPressed?.Invoke(), out _);
 
-            BuildActionButton("DodgeBtn", "KAÇIN", new Vector2(-162f, 26f), new Vector2(96f, 96f),
-                new Color(0.28f, 0.36f, 0.42f, 0.94f), 15, () => OnDodgePressed?.Invoke(), out _dodgeCdOverlay);
+            BuildActionButton("DodgeBtn", "KAÇIN", "btn_slate", new Vector2(-154f, 28f), new Vector2(92f, 92f),
+                15, () => OnDodgePressed?.Invoke(), out _dodgeCdOverlay);
 
-            BuildActionButton("SkillBtn", "BECERİ", new Vector2(-148f, 138f), new Vector2(104f, 104f),
-                new Color(0.58f, 0.46f, 0.22f, 0.94f), 15, () => OnSkillPressed?.Invoke(), out _skillCdOverlay);
+            BuildActionButton("SkillBtn", "BECERİ", "btn_gold", new Vector2(-142f, 136f), new Vector2(100f, 100f),
+                15, () => OnSkillPressed?.Invoke(), out _skillCdOverlay);
         }
 
-        private void BuildActionButton(string name, string label, Vector2 anchoredPos, Vector2 size,
-            Color color, int fontSize, Action onClick, out Image cdOverlay)
+        private void BuildActionButton(string name, string label, string style, Vector2 anchoredPos, Vector2 size,
+            int fontSize, Action onClick, out Image cdOverlay)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(transform, false);
+            var go = VillageUiKit.StyledPanel(transform, name, new Vector2(1f, 0f), new Vector2(1f, 0f), style);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(1f, 0f);
             rect.anchorMax = new Vector2(1f, 0f);
@@ -202,9 +201,12 @@ namespace RiverLord.UI
             rect.sizeDelta = size;
 
             var img = go.GetComponent<Image>();
-            img.color = color;
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.preserveAspect = false;
 
-            var btn = go.GetComponent<Button>();
+            var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() =>
             {
                 RiverLord.Feel.GameFeelManager.Instance?.Tap();
@@ -219,14 +221,15 @@ namespace RiverLord.UI
             cdRect.offsetMin = Vector2.zero;
             cdRect.offsetMax = Vector2.zero;
             cdOverlay = cdGo.GetComponent<Image>();
-            cdOverlay.color = new Color(0.06f, 0.06f, 0.07f, 0.65f);
-            cdOverlay.type = Image.Type.Filled;
-            cdOverlay.fillMethod = Image.FillMethod.Vertical;
-            cdOverlay.fillOrigin = (int)Image.OriginVertical.Bottom;
+            cdOverlay.color = new Color(0.06f, 0.06f, 0.07f, 0.62f);
+            cdOverlay.type = UnityEngine.UI.Image.Type.Filled;
+            cdOverlay.fillMethod = UnityEngine.UI.Image.FillMethod.Radial360;
+            cdOverlay.fillOrigin = (int)UnityEngine.UI.Image.Origin360.Top;
             cdOverlay.fillAmount = 0f;
             cdOverlay.raycastTarget = false;
 
-            VillageUiKit.Label(go.transform, "Label", label, fontSize, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            Color textColor = style == "btn_gold" ? VillageUiKit.SlateDeep : VillageUiKit.Parchment;
+            VillageUiKit.Label(go.transform, "Label", label, fontSize, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f), TextAnchor.MiddleCenter, textColor);
         }
 
         private void RefreshAutoButton()

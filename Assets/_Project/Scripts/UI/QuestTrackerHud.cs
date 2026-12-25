@@ -47,6 +47,11 @@ namespace RiverLord.UI
 
         private void HandleQuest(GuidedQuest quest) => Refresh();
 
+        public void SetCombatHidden(bool hidden)
+        {
+            if (_root != null) _root.SetActive(!hidden);
+        }
+
         public void Refresh()
         {
             if (_label == null) return;

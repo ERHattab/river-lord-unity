@@ -42,7 +42,11 @@ namespace RiverLord.UI
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5625f;
             // Portrait phones match width cleanly; wide editor windows blend width+height so HUD stays readable.
-            scaler.matchWidthOrHeight = aspect > 0.75f ? 0.65f : 0.35f;
+            // Portrait phones match width; Free Aspect landscape in the Editor blends
+            // toward height so HUD chrome stays readable instead of stretching wide.
+            if (aspect >= 1.15f) scaler.matchWidthOrHeight = 0.82f;
+            else if (aspect > 0.75f) scaler.matchWidthOrHeight = 0.62f;
+            else scaler.matchWidthOrHeight = 0.28f;
         }
 
         public static Sprite GetUiSprite(string key)
@@ -162,7 +166,8 @@ namespace RiverLord.UI
         {
             switch (key)
             {
-                case "panel_stone": return "ui_panel_dark";
+                case "panel_stone":
+                case "panel_dark": return "ui_panel_dark";
                 case "panel_parchment": return "ui_panel_parchment";
                 case "card_slate": return "ui_card_slate";
                 case "panel_inset": return "ui_card_slate";

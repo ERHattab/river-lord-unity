@@ -53,7 +53,8 @@ namespace RiverLord.Combat
 
             if (outerRingTransform != null)
             {
-                outerRingTransform.localScale = new Vector3(maxRadius * 2f, 0.05f, maxRadius * 2f);
+                outerRingTransform.localPosition = new Vector3(0f, 0.04f, 0f);
+                outerRingTransform.localScale = new Vector3(maxRadius * 2f, 0.015f, maxRadius * 2f);
             }
 
             float elapsed = 0f;
@@ -64,7 +65,8 @@ namespace RiverLord.Combat
                 if (innerFillTransform != null)
                 {
                     float d = Mathf.Lerp(0.2f, maxRadius * 2f, t);
-                    innerFillTransform.localScale = new Vector3(d, 0.06f, d);
+                    innerFillTransform.localPosition = new Vector3(0f, 0.045f, 0f);
+                    innerFillTransform.localScale = new Vector3(d, 0.012f, d);
                 }
                 yield return null;
             }

@@ -49,7 +49,14 @@ namespace RiverLord.World
             {
                 mat.EnableKeyword("_EMISSION");
                 Color muted = MedievalPaletteNormalizer.WeatherColor(emission, key);
-                mat.SetColor("_EmissionColor", muted * Mathf.Min(intensity, 1.45f));
+                // Keep emission under the URP bloom threshold so torches and telegraphs
+                // never blow out to a pure white blob.
+                float capped = Mathf.Min(intensity, 0.95f);
+                Color emit = muted * capped;
+                emit.r = Mathf.Min(emit.r, 0.92f);
+                emit.g = Mathf.Min(emit.g, 0.78f);
+                emit.b = Mathf.Min(emit.b, 0.62f);
+                mat.SetColor("_EmissionColor", emit);
             }
             return mat;
         }

@@ -12,19 +12,22 @@ namespace RiverLord.Presentation
 
         [SerializeField] private float panSpeed = 0.045f;
         [SerializeField] private float zoomSpeed = 0.08f;
-        [SerializeField] private float minHeight = 12f;
-        [SerializeField] private float maxHeight = 28f;
-        [SerializeField] private Vector2 bounds = new Vector2(22f, 22f);
+        [SerializeField] private float minHeight = 10f;
+        [SerializeField] private float maxHeight = 24f;
+        [SerializeField] private Vector2 bounds = new Vector2(22f, 26f);
 
         private Camera _cam;
         private Vector3 _focus = new Vector3(0f, 0f, -2.5f);
-        private float _height = 20f;
+        private float _height = 16.2f;
         private Vector2 _lastPointer;
         private bool _dragging;
         private float _shakeTimer;
         private float _shakeAmp;
         private Vector3 _shakeOffset;
         private bool _cinematicLock;
+        private bool _combatFraming;
+        private Vector3 _combatLead;
+        private Vector3 _combatBoss;
 
         public bool CinematicLock
         {
@@ -56,6 +59,27 @@ namespace RiverLord.Presentation
             if (instant) ApplyTransform();
         }
 
+        public void SetCombatFraming(bool enabled)
+        {
+            _combatFraming = enabled;
+            if (enabled)
+            {
+                _height = 8.1f;
+            }
+            else
+            {
+                _height = 16.2f;
+            }
+        }
+
+        public void SetCombatFocus(Vector3 lead, Vector3 boss)
+        {
+            _combatLead = lead;
+            _combatBoss = boss;
+            _focus = Vector3.Lerp(lead, boss, 0.42f);
+            _focus.y = 0f;
+        }
+
         public void Shake(float amplitude, float duration)
         {
             _shakeAmp = amplitude;
@@ -67,7 +91,7 @@ namespace RiverLord.Presentation
             if (_cam == null) _cam = Camera.main;
             if (_cam == null) return;
 
-            if (!_cinematicLock) HandleInput();
+            if (!_cinematicLock && !_combatFraming) HandleInput();
 
             if (_shakeTimer > 0f)
             {
@@ -207,9 +231,24 @@ namespace RiverLord.Presentation
 
         private void ApplyTransform()
         {
-            Vector3 pos = _focus + new Vector3(0f, _height, -_height * 1.05f) + _shakeOffset;
+            if (_cinematicLock && !_combatFraming) return;
+
+            Vector3 pos;
+            Vector3 look;
+            if (_combatFraming)
+            {
+                Vector3 mid = Vector3.Lerp(_combatLead, _combatBoss, 0.42f);
+                pos = mid + new Vector3(4.8f, 7.6f, -6.4f) + _shakeOffset;
+                look = mid + Vector3.up * 1.55f;
+            }
+            else
+            {
+                pos = _focus + new Vector3(0f, _height, -_height * 1.05f) + _shakeOffset;
+                look = _focus + Vector3.up * 1.2f;
+            }
+
             transform.position = Vector3.Lerp(transform.position, pos, 1f - Mathf.Exp(-Time.deltaTime * 8f));
-            transform.LookAt(_focus + Vector3.up * 1.2f);
+            transform.LookAt(look);
         }
     }
 }

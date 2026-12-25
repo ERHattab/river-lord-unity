@@ -9,7 +9,17 @@ namespace RiverLord.Presentation
 {
     public sealed class FeedbackVfxController : MonoBehaviour
     {
+        public static FeedbackVfxController Instance { get; private set; }
+
         private Canvas _canvas;
+
+        private void Awake() => Instance = this;
+
+        public static void SpawnDamageNumber(Vector3 world, string text, Color color)
+        {
+            var host = Instance ?? FindFirstObjectByType<FeedbackVfxController>();
+            host?.SpawnFloater(world, text, color);
+        }
 
         private void OnEnable()
         {
@@ -62,7 +72,7 @@ namespace RiverLord.Presentation
             GameEvents.RaiseToast($"Ufuk açıldı: {name}");
         }
 
-        private void SpawnFloater(Vector3 world, string text, Color color)
+        public void SpawnFloater(Vector3 world, string text, Color color)
         {
             _canvas ??= FindFirstObjectByType<Canvas>();
             if (_canvas == null || Camera.main == null) return;

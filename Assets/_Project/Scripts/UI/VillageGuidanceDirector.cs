@@ -15,6 +15,13 @@ namespace RiverLord.UI
 
         private RectTransform _pip;
         private bool _built;
+        private bool _combatHidden;
+
+        public void SetCombatHidden(bool hidden)
+        {
+            _combatHidden = hidden;
+            if (_pip != null && hidden) _pip.gameObject.SetActive(false);
+        }
 
         private void Awake() => Instance = this;
 
@@ -51,7 +58,7 @@ namespace RiverLord.UI
             bool ready = QuestGuidanceManager.Instance != null && QuestGuidanceManager.Instance.IsReadyToClaim;
             RectTransform target = VillageHudDirector.Instance?.QuestStripRect;
 
-            bool show = !cutscene && !modalOpen && ready && target != null && target.gameObject.activeInHierarchy;
+            bool show = !_combatHidden && !cutscene && !modalOpen && ready && target != null && target.gameObject.activeInHierarchy;
             if (_pip.gameObject.activeSelf != show) _pip.gameObject.SetActive(show);
             if (!show) return;
 

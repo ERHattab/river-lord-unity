@@ -25,6 +25,7 @@ namespace RiverLord.UI
         private Canvas _canvas;
         private Transform _root;
         private bool _built;
+        private bool _combatOverlay;
         private float _refresh;
         private int _lastW;
         private int _lastH;
@@ -151,6 +152,7 @@ namespace RiverLord.UI
 
         public void Refresh()
         {
+            if (_combatOverlay) return;
             var gm = GameManager.Instance;
             if (gm == null) return;
             var res = gm.Resources;
@@ -278,6 +280,41 @@ namespace RiverLord.UI
 
         public RectTransform QuestStripRect => _questRoot != null ? _questRoot.GetComponent<RectTransform>() : null;
         public RectTransform BuildButtonRect { get; private set; }
+
+        public void SetCombatOverlay(bool combatActive)
+        {
+            _combatOverlay = combatActive;
+            if (!_built || _root == null) return;
+            bool villageVisible = !combatActive;
+            SetNamedActive("PortraitTopBar", villageVisible);
+            SetNamedActive("VipBadge", villageVisible);
+            SetNamedActive("BuilderQueueBtn", villageVisible);
+            SetNamedActive("RaidBanner", villageVisible && VillageRaidDirector.Instance != null && VillageRaidDirector.Instance.IsActive);
+            SetNamedActive("RailFirst", villageVisible);
+            SetNamedActive("RailValuable", villageVisible);
+            SetNamedActive("RailSpecial", villageVisible);
+            SetNamedActive("RailPath", villageVisible);
+            SetNamedActive("RailDaily", villageVisible);
+            SetNamedActive("AlwaysOnQuestStrip", villageVisible);
+            SetNamedActive("BottomNavDock", villageVisible);
+            SetNamedActive("FloatA", villageVisible);
+            SetNamedActive("FloatB", villageVisible);
+
+            var tracker = _canvas != null
+                ? (_canvas.GetComponent<QuestTrackerHud>() ?? _canvas.GetComponentInChildren<QuestTrackerHud>(true))
+                : null;
+            tracker?.SetCombatHidden(combatActive);
+            VillageGuidanceDirector.Instance?.SetCombatHidden(combatActive);
+
+            if (!combatActive) Refresh();
+        }
+
+        private void SetNamedActive(string name, bool active)
+        {
+            if (_root == null) return;
+            var found = _root.Find(name) ?? FindDeep(_root, name);
+            if (found != null) found.gameObject.SetActive(active);
+        }
 
         private void CloseSheets()
         {
