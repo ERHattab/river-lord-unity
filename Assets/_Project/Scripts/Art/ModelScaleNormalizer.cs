@@ -18,8 +18,8 @@ namespace RiverLord.Art
     /// </summary>
     public static class ModelScaleNormalizer
     {
-        public const float HeroHeight = 1.85f;
-        public const float VillagerHeight = 1.75f;
+        public const float HeroHeight = 2.22f;
+        public const float VillagerHeight = 2.05f;
         public const float WarhorseShoulder = 2.2f;
         public const float WarhorseLength = 2.6f;
         public const float CottageHeight = 5.5f;
@@ -36,10 +36,10 @@ namespace RiverLord.Art
             { "warrior_cc0", 1.82f }, { "dam_guard", 1.88f }, { "axe_raider", 1.82f },
             { "char_female_casual", VillagerHeight }, { "char_female_dress", VillagerHeight },
             { "char_male_long", VillagerHeight }, { "char_male_shirt", VillagerHeight },
-            { "beast", 1.55f }, { "enemy_dire_wolf", 1.35f }, { "enemy_orc_warrior", 2.05f },
-            { "enemy_skeleton_knight", 1.90f }, { "enemy_skeleton_mage", 1.90f },
-            { "boss_wyvern", 4.2f }, { "boss_yeti", 3.6f }, { "boss_dragon", 4.5f },
-            { "boss_demon_lord", 3.4f }, { "boss_demon_warlord", 3.5f }, { "boss", 3.8f },
+            { "beast", 1.85f }, { "enemy_dire_wolf", 1.95f }, { "enemy_orc_warrior", 2.28f },
+            { "enemy_skeleton_knight", 2.18f }, { "enemy_skeleton_mage", 2.16f },
+            { "boss_wyvern", 5.1f }, { "boss_yeti", 4.2f }, { "boss_dragon", 5.4f },
+            { "boss_demon_lord", 3.9f }, { "boss_demon_warlord", 4.0f }, { "boss", 4.4f },
 
             { "mount_warhorse_black", WarhorseLength }, { "mount_warhorse_brown", WarhorseLength },
             { "mount_warhorse_white", WarhorseLength }, { "mount_donkey_grey", 2.25f },

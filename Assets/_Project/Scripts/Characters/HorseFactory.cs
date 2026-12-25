@@ -52,7 +52,9 @@ namespace RiverLord.Characters
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
+            worldPos = WalkableBounds.ClampToWalkable(worldPos);
             root.transform.position = worldPos;
+            if (root.GetComponent<WalkClamp>() == null) root.AddComponent<WalkClamp>();
 
             string mountId = MountIdFor(riderId, coat, armored);
             var imported = StudioArtSpawner.TrySpawnMount(mountId, root.transform, Vector3.zero);

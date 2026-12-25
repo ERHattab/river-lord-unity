@@ -73,7 +73,7 @@ namespace RiverLord.Story
                 new Vector3(0f, 14f, 8f), new Vector3(0f, 0f, 15f), 3.8f),
             Beat("d2", StoryEra.RivalWarlords, "Baraj Kuşatması", "Nehir Beyi", "lord",
                 "Barajı başınıza yıkacağız. Demir savaş beyleri de ardınızdan gelecek.",
-                new Vector3(0f, 13f, 4f), new Vector3(0f, 0f, 12f), 3.6f, "lord", new Vector3(0f, 0f, 8f)),
+                new Vector3(0f, 13f, 4f), new Vector3(0f, 0f, 15.2f), 3.6f, "lord", new Vector3(0f, 0f, 15.4f)),
             Beat("d3", StoryEra.RivalWarlords, "Baraj Kuşatması", "Lord — Nehir Komutanı", "alparslan",
                 "Kapı çatladı. Yeni topraklar sisin ardında — harita açılıyor Beyim.",
                 new Vector3(4f, 13f, 6f), new Vector3(0f, 0f, 14f), 3.5f)
@@ -96,7 +96,7 @@ namespace RiverLord.Story
                 new Vector3(0f, 16f, 6f), new Vector3(0f, 2f, 16f), 3.8f),
             Beat("wy2", StoryEra.ImperialAscent, "Wyvern Hükümdarı", "Nehir Beyi", "lord",
                 "Ejderha da olsa, taç da olsa — bu nehir boyun eğmeyecek.",
-                new Vector3(-2f, 14f, 4f), new Vector3(0f, 1f, 15f), 3.6f, "lord", new Vector3(0f, 0f, 10f)),
+                new Vector3(-2f, 14f, 4f), new Vector3(0f, 1f, 15f), 3.6f, "lord", new Vector3(0f, 0f, 15.6f)),
             Beat("wy3", StoryEra.ImperialAscent, "Wyvern Hükümdarı", "Lord — Nehir Komutanı", "alparslan",
                 "Hükümdar düşerse vasal topraklar diz çöker. Dünya fermanı senin kaleminde.",
                 new Vector3(3f, 14f, 5f), new Vector3(0f, 0f, 12f), 3.6f)

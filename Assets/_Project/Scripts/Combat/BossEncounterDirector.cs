@@ -20,6 +20,7 @@ namespace RiverLord.Combat
         public static BossEncounterDirector Instance { get; private set; }
 
         public bool IsFighting { get; private set; }
+        public bool IsEncounterActive => IsFighting;
 
         private sealed class MinionUnit
         {
@@ -76,10 +77,6 @@ namespace RiverLord.Combat
         private const float DodgeCooldownSeconds = 1.8f;
         private const float SkillCooldownSeconds = 6.0f;
         private const float HeroMoveSpeed = 6.2f;
-        private const float ArenaMinX = -8.5f;
-        private const float ArenaMaxX = 8.5f;
-        private const float ArenaMinZ = 7.5f;
-        private const float ArenaMaxZ = 20.5f;
 
         private void Awake()
         {
@@ -98,12 +95,14 @@ namespace RiverLord.Combat
         private IEnumerator RunEncounter()
         {
             IsFighting = true;
+            VillageHudDirector.Instance?.SetCombatOverlay(true);
             GameManager.Instance?.SetCutsceneState(true);
             GameManager.Instance?.Audio?.PlayBattleMusic();
             if (VillageCameraController.Instance != null)
             {
                 VillageCameraController.Instance.CinematicLock = true;
-                VillageCameraController.Instance.FocusOn(new Vector3(0f, 0f, 14f));
+                VillageCameraController.Instance.SetCombatFraming(true);
+                VillageCameraController.Instance.FocusOn(new Vector3(0f, 0f, 17.2f));
             }
 
             SelectBossForStage();
@@ -128,19 +127,24 @@ namespace RiverLord.Combat
             RefreshHud();
 
             Transform worldParent = _world != null ? _world : transform;
-            Vector3 bossPos = new Vector3(0f, 0f, 16.5f);
+            Vector3 bossPos = new Vector3(0f, 0f, 19.2f);
             _boss = ProceduralCharacterFactory.BuildBoss(worldParent, _activeBossId, bossPos);
+            EnableArenaClamp(_boss);
             CombatVfx.AttachSlashTrail(_boss.weapon);
 
             // Lead hero (index 0) is player-steered via virtual joystick; squadmates fight alongside.
             _heroes = new[]
             {
-                ProceduralCharacterFactory.Spawn(worldParent, "alparslan", new Vector3(0f, 0f, 11.4f), mounted: true),
-                ProceduralCharacterFactory.Spawn(worldParent, "lord", new Vector3(-2.6f, 0f, 11.8f), mounted: true),
-                ProceduralCharacterFactory.Spawn(worldParent, "sera", new Vector3(-4.0f, 0f, 10.6f)),
-                ProceduralCharacterFactory.Spawn(worldParent, "bram", new Vector3(3.4f, 0f, 11.2f)),
+                ProceduralCharacterFactory.Spawn(worldParent, "alparslan", new Vector3(0f, 0f, 15.6f), mounted: true),
+                ProceduralCharacterFactory.Spawn(worldParent, "lord", new Vector3(-2.6f, 0f, 15.8f), mounted: true),
+                ProceduralCharacterFactory.Spawn(worldParent, "sera", new Vector3(-4.0f, 0f, 15.2f)),
+                ProceduralCharacterFactory.Spawn(worldParent, "bram", new Vector3(3.4f, 0f, 15.4f)),
             };
-            for (int i = 0; i < _heroes.Length; i++) CombatVfx.AttachSlashTrail(_heroes[i].weapon);
+            for (int i = 0; i < _heroes.Length; i++)
+            {
+                EnableArenaClamp(_heroes[i]);
+                CombatVfx.AttachSlashTrail(_heroes[i].weapon);
+            }
 
             SpawnEscortWave(worldParent, bossPos);
 
@@ -150,12 +154,22 @@ namespace RiverLord.Combat
             var outer = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             outer.name = "OuterRing";
             outer.transform.SetParent(telegraphGo.transform, false);
-            outer.GetComponent<Renderer>().sharedMaterial = World.StudioMaterials.Emissive("tele_outer", new Color(0.78f, 0.22f, 0.14f), new Color(0.78f, 0.16f, 0.08f), 1.4f);
+            outer.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            outer.transform.localScale = new Vector3(9f, 0.015f, 9f);
+            var outerMat = World.StudioMaterials.Emissive("tele_outer", new Color(0.72f, 0.18f, 0.12f, 0.42f), new Color(0.62f, 0.12f, 0.08f), 0.7f);
+            World.StudioMaterials.ApplyTransparentSurface(outerMat, new Color(0.72f, 0.18f, 0.12f, 0.42f));
+            outer.GetComponent<Renderer>().sharedMaterial = outerMat;
+            outer.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Destroy(outer.GetComponent<Collider>());
             var inner = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             inner.name = "InnerFill";
             inner.transform.SetParent(telegraphGo.transform, false);
-            inner.GetComponent<Renderer>().sharedMaterial = World.StudioMaterials.Emissive("tele_inner", new Color(0.92f, 0.32f, 0.12f), new Color(0.92f, 0.24f, 0.08f), 1.7f);
+            inner.transform.localPosition = new Vector3(0f, 0.045f, 0f);
+            inner.transform.localScale = new Vector3(0.4f, 0.012f, 0.4f);
+            var innerMat = World.StudioMaterials.Emissive("tele_inner", new Color(0.82f, 0.26f, 0.10f, 0.38f), new Color(0.70f, 0.16f, 0.06f), 0.75f);
+            World.StudioMaterials.ApplyTransparentSurface(innerMat, new Color(0.82f, 0.26f, 0.10f, 0.38f));
+            inner.GetComponent<Renderer>().sharedMaterial = innerMat;
+            inner.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Destroy(inner.GetComponent<Collider>());
             _telegraph.ResetEncounter(_activeBossId);
 
@@ -227,8 +241,9 @@ namespace RiverLord.Combat
             for (int i = 0; i < EscortPool.Length; i++)
             {
                 string enemyId = EscortPool[i];
-                var rig = ProceduralCharacterFactory.Spawn(parent, enemyId, bossPos + offsets[i], mounted: false);
+                var rig = ProceduralCharacterFactory.Spawn(parent, enemyId, RiverLord.World.WalkableBounds.ClampToArena(bossPos + offsets[i]), mounted: false);
                 if (rig == null) continue;
+                EnableArenaClamp(rig);
                 CombatVfx.AttachSlashTrail(rig.weapon);
                 _minions.Add(new MinionUnit
                 {
@@ -251,9 +266,7 @@ namespace RiverLord.Combat
             {
                 _dashTimer -= dt;
                 Vector3 nextDash = lead.transform.position + _dashVelocity * dt;
-                nextDash.x = Mathf.Clamp(nextDash.x, ArenaMinX, ArenaMaxX);
-                nextDash.z = Mathf.Clamp(nextDash.z, ArenaMinZ, ArenaMaxZ);
-                lead.transform.position = nextDash;
+                lead.transform.position = ClampArena(nextDash);
                 lead.animator?.SetLocomotion(HeroMoveSpeed * 1.4f);
                 if (lead.mount != null) lead.mount.moving = true;
                 return;
@@ -287,9 +300,7 @@ namespace RiverLord.Combat
             if (speed > 0.1f)
             {
                 Vector3 next = lead.transform.position + moveDir * (HeroMoveSpeed * dt);
-                next.x = Mathf.Clamp(next.x, ArenaMinX, ArenaMaxX);
-                next.z = Mathf.Clamp(next.z, ArenaMinZ, ArenaMaxZ);
-                lead.transform.position = next;
+                lead.transform.position = ClampArena(next);
                 Quaternion targetRot = Quaternion.LookRotation(moveDir.normalized);
                 lead.transform.rotation = Quaternion.Slerp(lead.transform.rotation, targetRot, dt * 10f);
                 lead.animator?.SetLocomotion(speed);
@@ -314,6 +325,7 @@ namespace RiverLord.Combat
         private void UpdateSquadAndBossMovement(float dt)
         {
             if (_boss == null || _heroes == null) return;
+            _boss.transform.position = ClampArena(_boss.transform.position);
             var lead = _heroes.Length > 0 ? _heroes[0] : null;
             if (lead != null)
             {
@@ -334,7 +346,7 @@ namespace RiverLord.Combat
                 float dist = dir.magnitude;
                 if (dist > 4.2f)
                 {
-                    ally.transform.position += dir.normalized * (3.2f * dt);
+                    ally.transform.position = ClampArena(ally.transform.position + dir.normalized * (3.2f * dt));
                     ally.animator?.SetLocomotion(3.2f);
                     if (ally.mount != null) ally.mount.moving = true;
                 }
@@ -369,7 +381,7 @@ namespace RiverLord.Combat
 
                 if (dist > 2.4f)
                 {
-                    m.Rig.transform.position += toLead.normalized * (2.6f * dt);
+                    m.Rig.transform.position = ClampArena(m.Rig.transform.position + toLead.normalized * (2.6f * dt));
                     m.Rig.animator?.SetLocomotion(2.6f);
                 }
                 else
@@ -391,15 +403,13 @@ namespace RiverLord.Combat
 
         private void UpdateCombatCamera(float dt)
         {
+            _ = dt;
             var cam = Camera.main;
             if (cam == null || _boss == null) return;
             Vector3 leadPos = (_heroes != null && _heroes.Length > 0 && _heroes[0] != null)
                 ? _heroes[0].transform.position
-                : new Vector3(0f, 0f, 12f);
-            Vector3 mid = Vector3.Lerp(leadPos, _boss.transform.position, 0.45f);
-            Vector3 desired = new Vector3(mid.x * 0.55f, 13.8f, mid.z - 9.8f);
-            cam.transform.position = Vector3.Lerp(cam.transform.position, desired, dt * 3.5f);
-            cam.transform.LookAt(new Vector3(mid.x * 0.6f, 1.4f, mid.z + 0.5f));
+                : new Vector3(0f, 0f, 16.2f);
+            VillageCameraController.Instance?.SetCombatFocus(leadPos, _boss.transform.position);
         }
 
         private void PerformPlayerAttack()
@@ -409,7 +419,10 @@ namespace RiverLord.Combat
             var lead = _heroes[0];
             lead.animator?.PlayAttack();
             CombatVfx.PlaySlash(lead.weapon);
+            Vector3 slashFwd = _boss != null ? (_boss.transform.position - lead.transform.position) : lead.transform.forward;
+            CombatVfx.SpawnSlashArc(lead.transform.position, slashFwd, new Color(0.92f, 0.78f, 0.42f, 0.88f), 1.65f);
             GameManager.Instance?.Audio?.PlaySfx("slash");
+            VillageCameraController.Instance?.Shake(0.12f, 0.16f);
             StartCoroutine(StopTrailLater(lead.weapon));
 
             bool hitSomething = false;
@@ -419,6 +432,7 @@ namespace RiverLord.Combat
                 _hp = Mathf.Max(0f, _hp - dmg);
                 _boss.animator?.PlayHit();
                 CombatVfx.SpawnSparks(_boss.transform.position + Vector3.up * 2.0f);
+                FeedbackVfxController.SpawnDamageNumber(_boss.transform.position + Vector3.up * 2.6f, $"-{Mathf.RoundToInt(dmg * 1000f)}", new Color(1f, 0.82f, 0.38f));
                 RiverLord.Feel.GameFeelManager.Instance?.BossHit();
                 hitSomething = true;
             }
@@ -441,7 +455,7 @@ namespace RiverLord.Combat
                 toBoss.y = 0f;
                 if (toBoss.sqrMagnitude > 0.01f)
                 {
-                    lead.transform.position += toBoss.normalized * 0.65f;
+                    lead.transform.position = ClampArena(lead.transform.position + toBoss.normalized * 0.65f);
                 }
             }
         }
@@ -462,8 +476,10 @@ namespace RiverLord.Combat
             if (dir.sqrMagnitude < 0.01f) dir = Vector3.back;
             _dashVelocity = dir.normalized * 14.5f;
             lead.transform.rotation = Quaternion.LookRotation(dir.normalized);
+            lead.animator?.PlayDodge();
             GameManager.Instance?.Audio?.PlaySfx("click");
             CombatVfx.SpawnImpact(lead.transform.position + Vector3.up * 0.3f, new Color(0.76f, 0.68f, 0.50f), 10);
+            CombatVfx.SpawnDustTrail(lead.transform.position, dir);
         }
 
         private void PerformPlayerSkill()
@@ -471,8 +487,11 @@ namespace RiverLord.Combat
             if (!IsFighting || _skillCd > 0f || _heroes == null || _heroes.Length == 0 || _heroes[0] == null) return;
             _skillCd = SkillCooldownSeconds;
             var lead = _heroes[0];
-            lead.animator?.PlayAttack();
+            lead.animator?.PlaySkill();
             CombatVfx.PlaySlash(lead.weapon);
+            Vector3 skillFwd = _boss != null ? (_boss.transform.position - lead.transform.position) : lead.transform.forward;
+            CombatVfx.SpawnSlashArc(lead.transform.position, skillFwd, new Color(0.96f, 0.74f, 0.28f, 0.92f), 2.15f);
+            CombatVfx.SpawnShockwave(lead.transform.position, new Color(0.86f, 0.62f, 0.22f, 0.7f), 4.6f);
             StartCoroutine(StopTrailLater(lead.weapon));
             VillageCameraController.Instance?.Shake(0.32f, 0.35f);
             CombatVfx.SpawnImpact(lead.transform.position + Vector3.up * 0.6f, new Color(0.84f, 0.64f, 0.26f), 26);
@@ -484,6 +503,7 @@ namespace RiverLord.Combat
                 _hp = Mathf.Max(0f, _hp - 0.14f);
                 _boss.animator?.PlayHit();
                 CombatVfx.SpawnSparks(_boss.transform.position + Vector3.up * 2.2f);
+                FeedbackVfxController.SpawnDamageNumber(_boss.transform.position + Vector3.up * 2.8f, "-140", new Color(1f, 0.72f, 0.28f));
             }
 
             for (int i = 0; i < _minions.Count; i++)
@@ -650,8 +670,10 @@ namespace RiverLord.Combat
             if (_telegraph != null) Destroy(_telegraph.gameObject);
             if (_hud != null) _hud.SetActive(false);
             if (_joystickHud != null) _joystickHud.SetVisible(false);
+            VillageHudDirector.Instance?.SetCombatOverlay(false);
             if (VillageCameraController.Instance != null)
             {
+                VillageCameraController.Instance.SetCombatFraming(false);
                 VillageCameraController.Instance.CinematicLock = false;
                 VillageCameraController.Instance.FocusOn(new Vector3(0f, 0f, -1f));
             }
@@ -680,37 +702,34 @@ namespace RiverLord.Combat
             var canvas = FindFirstObjectByType<Canvas>();
             if (canvas == null) return;
             _hud = new GameObject("BossHud", typeof(RectTransform));
-            var portraitGo = new GameObject("BossPortraitHud", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            portraitGo.transform.SetParent(_hud.transform, false);
+            _hud.transform.SetParent(canvas.transform, false);
+            var rect = _hud.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.16f, 0.845f);
+            rect.anchorMax = new Vector2(0.84f, 0.918f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var frame = VillageUiKit.StyledPanel(_hud.transform, "BossFrame", Vector2.zero, Vector2.one, "panel_dark");
+            frame.GetComponent<Image>().raycastTarget = false;
+
+            var portraitGo = new GameObject("BossPortraitHud", typeof(RectTransform), typeof(Image));
+            portraitGo.transform.SetParent(frame.transform, false);
             var pRect = portraitGo.GetComponent<RectTransform>();
-            pRect.anchorMin = new Vector2(0f, 0.15f);
-            pRect.anchorMax = new Vector2(0.16f, 1f);
+            pRect.anchorMin = new Vector2(0.02f, 0.12f);
+            pRect.anchorMax = new Vector2(0.16f, 0.88f);
             pRect.offsetMin = Vector2.zero;
             pRect.offsetMax = Vector2.zero;
-            var portrait = portraitGo.GetComponent<UnityEngine.UI.Image>();
+            var portrait = portraitGo.GetComponent<Image>();
             portrait.sprite = RiverLord.Art.AssetOverrideRegistry.LoadPortrait("boss_kaynak_bekcisi")
                               ?? RiverLord.Art.AssetOverrideRegistry.LoadPortrait("boss");
             portrait.preserveAspect = true;
             portrait.color = portrait.sprite != null ? Color.white : new Color(1f, 1f, 1f, 0.12f);
-            _hud.transform.SetParent(canvas.transform, false);
-            var rect = _hud.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.12f, 0.78f);
-            rect.anchorMax = new Vector2(0.88f, 0.88f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            portrait.raycastTarget = false;
 
-            var bg = VillageUiKit.StyledPanel(_hud.transform, "BarBg", new Vector2(0.18f, 0.15f), new Vector2(1f, 0.62f), "pill_bar");
-
-            var fill = new GameObject("BarFill", typeof(RectTransform), typeof(Image));
-            fill.transform.SetParent(bg.transform, false);
-            Stretch(fill.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
-            _hpFill = fill.GetComponent<Image>();
-            _hpFill.color = new Color(0.68f, 0.22f, 0.16f, 0.95f);
-            _hpFill.type = Image.Type.Filled;
-            _hpFill.fillMethod = Image.FillMethod.Horizontal;
-
-            _phaseLabel = MakeLabel(_hud.transform, "Phase", new Vector2(0f, 0.62f), new Vector2(1f, 1f));
-            _hpLabel = MakeLabel(_hud.transform, "Hp", new Vector2(0f, 0f), new Vector2(1f, 0.2f));
+            _phaseLabel = MakeLabel(frame.transform, "Phase", new Vector2(0.18f, 0.62f), new Vector2(0.98f, 0.96f));
+            var bg = VillageUiKit.StyledPanel(frame.transform, "BarBg", new Vector2(0.18f, 0.28f), new Vector2(0.98f, 0.60f), "progress_bg");
+            _hpFill = VillageUiKit.ProgressFill(bg.transform, "BarFill", "progress_red", new Vector2(0.02f, 0.12f), new Vector2(0.98f, 0.88f), VillageUiKit.Danger);
+            _hpLabel = MakeLabel(bg.transform, "Hp", Vector2.zero, Vector2.one);
         }
 
         private void RefreshHud()
@@ -733,12 +752,22 @@ namespace RiverLord.Combat
             return VillageUiKit.Label(parent, name, "", 17, min, max, TextAnchor.MiddleCenter, VillageUiKit.Parchment);
         }
 
-        private static void Stretch(RectTransform rect, Vector2 min, Vector2 max)
+        private static Vector3 ClampArena(Vector3 position)
         {
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            return RiverLord.World.WalkableBounds.ClampToArena(position);
+        }
+
+        private static void EnableArenaClamp(CharacterRig rig)
+        {
+            if (rig == null) return;
+            var clamp = rig.GetComponent<RiverLord.World.WalkClamp>() ?? rig.gameObject.AddComponent<RiverLord.World.WalkClamp>();
+            clamp.ArenaOnly = true;
+            if (rig.mount != null)
+            {
+                var mountClamp = rig.mount.GetComponent<RiverLord.World.WalkClamp>() ?? rig.mount.gameObject.AddComponent<RiverLord.World.WalkClamp>();
+                mountClamp.ArenaOnly = true;
+            }
+            rig.transform.position = ClampArena(rig.transform.position);
         }
     }
 }

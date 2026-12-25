@@ -111,6 +111,31 @@ namespace RiverLord.World
             HideActorCapsule("Actor_Lord");
             HideActorCapsule("Actor_Rowan");
             HideActorCapsule("Actor_Lina");
+            HideLegacyBorderPosts();
+            HideStrayPrimitives();
+        }
+
+        private static void HideStrayPrimitives()
+        {
+            var renderers = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var rend = renderers[i];
+                if (rend == null) continue;
+                string n = rend.gameObject.name ?? string.Empty;
+                bool strayActor = n.StartsWith("Actor_");
+                bool strayBeacon = n.StartsWith("ExpansionBeacon_") && rend.GetComponent<MeshFilter>() != null
+                    && rend.GetComponent<MeshFilter>().sharedMesh != null
+                    && rend.GetComponent<MeshFilter>().sharedMesh.name.IndexOf("Cylinder", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                bool strayCapsule = rend.GetComponent<MeshFilter>() != null
+                    && rend.GetComponent<MeshFilter>().sharedMesh != null
+                    && rend.GetComponent<MeshFilter>().sharedMesh.name.IndexOf("Capsule", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    && (n.StartsWith("Actor_") || n.IndexOf("Placeholder", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                if (!strayActor && !strayBeacon && !strayCapsule) continue;
+                rend.enabled = false;
+                var col = rend.GetComponent<Collider>();
+                if (col != null) col.enabled = false;
+            }
         }
 
         private static void HideActorCapsule(string name)
@@ -119,6 +144,22 @@ namespace RiverLord.World
             if (go == null) return;
             var renderer = go.GetComponent<Renderer>();
             if (renderer != null) renderer.enabled = false;
+            var filter = go.GetComponent<MeshFilter>();
+            if (filter != null) filter.sharedMesh = null;
+            var col = go.GetComponent<Collider>();
+            if (col != null) col.enabled = false;
+            go.transform.localScale = Vector3.one * 0.01f;
+        }
+
+        private static void HideLegacyBorderPosts()
+        {
+            var roots = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var t = roots[i];
+                if (t == null || string.IsNullOrEmpty(t.name) || !t.name.StartsWith("BorderPost_Stage")) continue;
+                t.gameObject.SetActive(false);
+            }
         }
 
         private static void HidePrimitiveChildren(Transform root)
@@ -253,8 +294,8 @@ namespace RiverLord.World
             CreateBeacon(2, "Doğu Taş Ocağı", new Vector3(12f, 0f, 5f));
             CreateBeacon(3, "Güney Gözcü Tepesi", new Vector3(0f, 0f, -16f));
             CreateBeacon(4, "Yukarı Baraj Kapısı", new Vector3(0f, 0f, 18f));
-            CreateBeacon(5, "Demir Geçit", new Vector3(16f, 0f, 10f));
-            CreateBeacon(6, "Gümüş Kanyon", new Vector3(-16f, 0f, 12f));
+            CreateBeacon(5, "Demir Geçit", new Vector3(16f, 0f, 15.2f));
+            CreateBeacon(6, "Gümüş Kanyon", new Vector3(-16f, 0f, 15.4f));
             CreateBeacon(7, "Vasal Kıyı", new Vector3(14f, 0f, -14f));
             CreateBeacon(8, "İmparatorluk Ucu", new Vector3(0f, 0f, 24f));
         }
@@ -276,12 +317,20 @@ namespace RiverLord.World
 
         private static void CreateBeacon(int stage, string name, Vector3 pos)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "ExpansionBeacon_" + stage;
-            go.transform.position = pos + Vector3.up * 0.6f;
-            go.transform.localScale = new Vector3(0.7f, 0.6f, 0.7f);
-            StudioMaterials.TintRenderer(go.GetComponent<Renderer>(),
-                StudioMaterials.Emissive("beacon", new Color(0.62f, 0.50f, 0.26f), new Color(0.58f, 0.42f, 0.18f), 1.2f));
+            var go = StudioPrims.Empty(null, "ExpansionBeacon_" + stage, pos);
+            var wood = StudioMaterials.Lit("beacon_wood", new Color(0.40f, 0.26f, 0.13f), 0.03f, 0.18f);
+            var stone = StudioMaterials.Lit("beacon_stone", new Color(0.46f, 0.44f, 0.38f), 0.04f, 0.16f);
+            var gold = StudioMaterials.Lit("beacon_gold", new Color(0.62f, 0.50f, 0.26f), 0.35f, 0.32f);
+            var cloth = StudioMaterials.Lit("beacon_flag", new Color(0.48f, 0.18f, 0.14f), 0.04f, 0.22f);
+
+            StudioPrims.Cyl(go.transform, "CairnBase", new Vector3(0f, 0.10f, 0f), new Vector3(0.72f, 0.10f, 0.72f), stone, true);
+            StudioPrims.Cyl(go.transform, "CairnMid", new Vector3(0.04f, 0.26f, -0.02f), new Vector3(0.50f, 0.08f, 0.46f), stone);
+            StudioPrims.Cyl(go.transform, "CairnTop", new Vector3(-0.03f, 0.40f, 0.03f), new Vector3(0.32f, 0.07f, 0.30f), stone);
+            StudioPrims.Cyl(go.transform, "Post", new Vector3(0f, 0.95f, 0f), new Vector3(0.08f, 0.55f, 0.08f), wood);
+            StudioPrims.Box(go.transform, "Arm", new Vector3(0.28f, 1.38f, 0f), new Vector3(0.56f, 0.06f, 0.06f), wood);
+            StudioPrims.Box(go.transform, "Flag", new Vector3(0.42f, 1.22f, 0.01f), new Vector3(0.32f, 0.22f, 0.02f), cloth);
+            StudioPrims.Sphere(go.transform, "Finial", new Vector3(0f, 1.52f, 0f), Vector3.one * 0.08f, gold);
+
             var marker = go.AddComponent<ExpansionClickMarker>();
             marker.stage = stage;
             marker.displayNameTr = name;

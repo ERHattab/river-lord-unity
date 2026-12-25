@@ -25,7 +25,9 @@ namespace RiverLord.Characters
         {
             var root = new GameObject("Char_" + characterId);
             root.transform.SetParent(parent, false);
+            worldPos = WalkableBounds.ClampToWalkable(worldPos);
             root.transform.position = worldPos;
+            if (root.GetComponent<WalkClamp>() == null) root.AddComponent<WalkClamp>();
 
             string resolvedId = ResolveCharacterArtId(characterId);
             GameObject visual = StudioArtSpawner.TrySpawnCharacter(resolvedId, root.transform, Vector3.zero);
@@ -82,6 +84,15 @@ namespace RiverLord.Characters
                         }
                         var asyncClip = GltfClipAnimator.EnsureOn(go, bobIfNoClips: true);
                         asyncClip?.RefreshBaseTransform();
+                        var asyncAnim = root.GetComponent<ProceduralCharacterAnimator>() ?? root.AddComponent<ProceduralCharacterAnimator>();
+                        asyncAnim.BindImportedRigIfNeeded();
+                        var asyncRig = root.GetComponent<CharacterRig>();
+                        if (asyncRig != null)
+                        {
+                            asyncRig.animator = asyncAnim;
+                            asyncRig.weapon = AttachWeaponsToImported(root.transform, characterId);
+                            asyncAnim.weapon = asyncRig.weapon;
+                        }
                     }
                 });
             }
@@ -93,6 +104,7 @@ namespace RiverLord.Characters
                 anim = root.GetComponent<ProceduralCharacterAnimator>() ?? root.AddComponent<ProceduralCharacterAnimator>();
                 weapon = AttachWeaponsToImported(root.transform, characterId);
                 anim.weapon = weapon;
+                anim.BindImportedRigIfNeeded();
             }
             else if (waitingForGlb)
             {
