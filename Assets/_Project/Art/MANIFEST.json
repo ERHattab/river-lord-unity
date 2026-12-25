@@ -1,9 +1,9 @@
 {
   "pack": "RiverLordArt",
   "target_unity_path": "Assets/_Project/Art",
-  "updated_utc": "2026-12-25T16:11:16Z",
+  "updated_utc": "2026-12-25T17:06:09Z",
   "total_files": 172,
-  "total_bytes": 79887495,
+  "total_bytes": 91677431,
   "categories": {
     "Audio/BGM": {
       "count": 3,
@@ -15,11 +15,11 @@
     },
     "Models/Characters": {
       "count": 42,
-      "bytes": 26414788
+      "bytes": 29189076
     },
     "Models/Enemies": {
       "count": 9,
-      "bytes": 12799236
+      "bytes": 21814884
     },
     "Models/Environment": {
       "count": 26,
@@ -137,8 +137,8 @@
     },
     {
       "path": "Models/Characters/axe_raider.glb",
-      "bytes": 87424,
-      "sha256": "c5b75daa25f6d092239330b5de69604c829f9340f8a73eeea980477bc510faf8"
+      "bytes": 2861712,
+      "sha256": "924775dff36680d6e3dc229d8ad5ab799c4c609583491e8cda9143057ac040e2"
     },
     {
       "path": "Models/Characters/beast.glb",
@@ -347,48 +347,48 @@
     },
     {
       "path": "Models/Enemies/boss_demon_lord.glb",
-      "bytes": 439488,
-      "sha256": "6a8e743deba6f43f0f9b1e702016b04ddba1d3bf73b7101d2c86d64ae526f87c"
+      "bytes": 2301500,
+      "sha256": "889160dad551a24070fb274a4427a27bde70165b4ef98a9563bbf04e43e99515"
     },
     {
       "path": "Models/Enemies/boss_demon_warlord.glb",
-      "bytes": 485516,
-      "sha256": "7da854e1d43428b89b1afca0feca3f323b869b1d8ed7df74d17354260b607262"
+      "bytes": 2365896,
+      "sha256": "96ec6e8362c5a6e4729973a858486e0e00b0e40b02ada81e8c02b4eba3803dbc"
     },
     {
       "path": "Models/Enemies/boss_dragon.glb",
-      "bytes": 436000,
-      "sha256": "f660d8f48be4ea3f39639f6206a0181127e7fe7503cb4bad8d07d27d80528f3a"
+      "bytes": 2505044,
+      "sha256": "48bee26346b9ce122172dcf04d47a6c3705b4f8728462018218bdfb9124615f9"
     },
     {
       "path": "Models/Enemies/boss_wyvern.glb",
-      "bytes": 268896,
-      "sha256": "983f28d4864199f45e1ca67005466d35f2381f08ecf2e234735bf65ecd7be252"
+      "bytes": 2350804,
+      "sha256": "bdcb79252145835efc9d3d9097ea586c5770f812ab36f5907432a3132774531b"
     },
     {
       "path": "Models/Enemies/boss_yeti.glb",
-      "bytes": 423024,
-      "sha256": "789fcdd3d32a1bf6ceaa0e30f9ac5d8d2c52d15fa0181d4d1d980a1b2a2ac869"
+      "bytes": 2684120,
+      "sha256": "baeca1bc47fee2126b03fab300f4947f004f20be86223a30345fe86b7480dc90"
     },
     {
       "path": "Models/Enemies/enemy_dire_wolf.glb",
-      "bytes": 608660,
-      "sha256": "8382f3d3b97e2338d2fd26190ddcc095d34d642d0e97105bda807ec87ccfd534"
+      "bytes": 2332256,
+      "sha256": "d615518e21cbedce57f10ba3e8c6e3d834e96e0ae4d31e2d488e60797a7bd952"
     },
     {
       "path": "Models/Enemies/enemy_orc_warrior.glb",
-      "bytes": 512984,
-      "sha256": "fb5d9da18e16fd3bd6f066692576845d411acf19536d46c7598f5d701b6db19f"
+      "bytes": 2390544,
+      "sha256": "5b7fdbf35b11a75fe9daf0952f2ce86298b30aa720457593a79029907952f449"
     },
     {
       "path": "Models/Enemies/enemy_skeleton_knight.glb",
-      "bytes": 4863620,
-      "sha256": "178b6fda810b814c250d8a2010c24dfd9b458b9006dd323353e620b7ff118bbe"
+      "bytes": 2667456,
+      "sha256": "44f47ad6df0e906c613cce1909d5cb7696fe1c74c660f435d944bf3ca16aea94"
     },
     {
       "path": "Models/Enemies/enemy_skeleton_mage.glb",
-      "bytes": 4761048,
-      "sha256": "e05b0f5cfa395271c9f75fd07c0a0613c56f401ece4ab644e080001a79971075"
+      "bytes": 2217264,
+      "sha256": "248f14e405f18e03dd196d6ad9d9ad834937b72c16691b827c352469227cb9d4"
     },
     {
       "path": "Models/Environment/env_barracks.glb",
@@ -641,6 +641,11 @@
       "sha256": "5ebe511952f2f7806cce9f2e586742c6744b140f008b37c57bf1b723c04809cc"
     },
     {
+      "path": "Portraits/boss_kaynak_bekcisi.jpg",
+      "bytes": 194105,
+      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
+    },
+    {
       "path": "Portraits/Heroes/alparslan.jpg",
       "bytes": 162704,
       "sha256": "9fd32da9e75b610fee40d35c65fe538e44f1aaabd5fedced0f573a828b1c1aec"
@@ -719,11 +724,6 @@
       "path": "Portraits/NPCs/sera.jpg",
       "bytes": 95056,
       "sha256": "dc35c4549fccece7abab48840f68b7dfe9fa8d905d2dc412bb5ceb4e3fe19b01"
-    },
-    {
-      "path": "Portraits/boss_kaynak_bekcisi.jpg",
-      "bytes": 194105,
-      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
     },
     {
       "path": "Store/app_icon_1024.png",
