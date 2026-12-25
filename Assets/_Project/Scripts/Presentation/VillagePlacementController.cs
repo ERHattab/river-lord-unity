@@ -90,6 +90,7 @@ namespace RiverLord.Presentation
 
             if (buildings.TryStartUpgrade(_buildingId, out string reason))
             {
+                RiverLord.Feel.GameFeelManager.Instance?.PlaceBuilding();
                 GameEvents.RaiseToast("İnşaat başladı.");
                 _active = false;
                 if (_preview != null) _preview.SetActive(false);

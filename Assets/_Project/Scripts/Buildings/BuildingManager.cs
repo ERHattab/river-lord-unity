@@ -198,6 +198,10 @@ namespace RiverLord.Buildings
             float buildSpeedMult = GameManager.Instance.Research != null
                 ? GameManager.Instance.Research.GetBuildSpeedMultiplier()
                 : 1f;
+            if (RiverLord.WorldMap.LordshipDecreeManager.Instance != null)
+            {
+                buildSpeedMult *= RiverLord.WorldMap.LordshipDecreeManager.Instance.BuildSpeedMultiplier;
+            }
             double duration = TimerManager.CalculateUpgradeDurationSeconds(targetLevel, buildSpeedMult);
 
             var timer = timers.StartTimer(TimerQueueType.Builder, buildingId, targetLevel, duration);
@@ -232,6 +236,14 @@ namespace RiverLord.Buildings
             return true;
         }
 
+        public static double MaxProductionSeconds(int level)
+        {
+            double hours = System.Math.Min(SaveManagerMaxOfflineHours(), 0.5 + System.Math.Max(1, level) * 0.15);
+            return hours * 3600.0;
+        }
+
+        private static double SaveManagerMaxOfflineHours() => RiverLord.Core.SaveManager.MaxOfflineHours;
+
         public int GetAvailableVillagers()
         {
             int pop = SaveManager.Instance?.Data?.VillagePopulation ?? 8;
@@ -260,7 +272,10 @@ namespace RiverLord.Buildings
             var entry = GetSaveEntry(buildingId);
             if (def == null || entry == null || entry.Level <= 0) return 0f;
             float research = GameManager.Instance?.Research != null ? GameManager.Instance.Research.GetProductionMultiplier() : 1f;
-            return def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * 60f * research;
+            float decree = RiverLord.WorldMap.LordshipDecreeManager.Instance != null
+                ? RiverLord.WorldMap.LordshipDecreeManager.Instance.ProductionMultiplier
+                : 1f;
+            return def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * 60f * research * decree;
         }
 
         public int PreviewUpgradeLordExp(string buildingId)
@@ -285,7 +300,10 @@ namespace RiverLord.Buildings
                 var def = GetDefinition(entry.Id);
                 if (def == null || entry.Level <= 0) continue;
 
-                float rate = def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * researchMultiplier;
+                float decree = RiverLord.WorldMap.LordshipDecreeManager.Instance != null
+                    ? RiverLord.WorldMap.LordshipDecreeManager.Instance.ProductionMultiplier
+                    : 1f;
+                float rate = def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * researchMultiplier * decree;
                 switch (def.producedResource)
                 {
                     case ResourceType.Gold: gold += rate; break;
@@ -319,7 +337,7 @@ namespace RiverLord.Buildings
             int visualTier = BuildingDataSO.GetVisualTierForLevel(entry.Level);
             RefreshBuildingVisual(timer.TargetId);
 
-            GameManager.Instance.Audio?.PlaySfx("levelup");
+            RiverLord.Feel.GameFeelManager.Instance?.UpgradeComplete();
             GameEvents.RaiseBuildingUpgraded(timer.TargetId, entry.Level, visualTier);
             int lordExp = 40 + entry.Level * 12;
             int powerGain = 4200 + entry.AssignedWorkers * 380;

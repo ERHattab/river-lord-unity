@@ -481,6 +481,12 @@ namespace RiverLord.EditorTools
             gmGo.AddComponent<RiverLord.Village.LordshipStarManager>();
             gmGo.AddComponent<RiverLord.Village.VillageRaidDirector>();
             gmGo.AddComponent<RiverLord.LiveOps.LiveOpsCampaignManager>();
+            gmGo.AddComponent<RiverLord.Feel.GameFeelManager>();
+            gmGo.AddComponent<RiverLord.Feel.GameSettingsManager>();
+            gmGo.AddComponent<RiverLord.Retention.OfflineCatchUpManager>();
+            gmGo.AddComponent<RiverLord.Retention.DailyLoginManager>();
+            gmGo.AddComponent<RiverLord.WorldMap.WorldMapManager>();
+            gmGo.AddComponent<RiverLord.WorldMap.LordshipDecreeManager>();
 
             bMgr.SetCatalog(buildings);
             hMgr.SetCatalog(heroes);
@@ -600,6 +606,8 @@ namespace RiverLord.EditorTools
             var hudCtrl = canvasGo.AddComponent<UIPanelController>();
             canvasGo.AddComponent<VillageHudDirector>();
             canvasGo.AddComponent<VillageGuidanceDirector>();
+            canvasGo.AddComponent<RetentionScreens>();
+            canvasGo.AddComponent<WorldMapScreen>();
 
             var topBar = CreatePanel(canvasGo.transform, "TopResourceBar", new Color(0.10f, 0.13f, 0.20f, 0.88f),
                 new Vector2(0f, 0.92f), new Vector2(1f, 1f));

@@ -65,6 +65,12 @@ namespace RiverLord.UI
         private VillagePanels _panels;
         private HeroRosterScreen _heroes;
         private LiveOpsScreens _live;
+        private RetentionScreens _retention;
+        private WorldMapScreen _world;
+        private GameObject _dailyRail;
+        private GameObject _dailyDot;
+        private GameObject _worldBadgeRoot;
+        private Text _worldBadge;
 
         private void Awake() => Instance = this;
 
@@ -89,10 +95,15 @@ namespace RiverLord.UI
             _panels = gameObject.GetComponent<VillagePanels>() ?? gameObject.AddComponent<VillagePanels>();
             _heroes = gameObject.GetComponent<HeroRosterScreen>() ?? gameObject.AddComponent<HeroRosterScreen>();
             _live = gameObject.GetComponent<LiveOpsScreens>() ?? gameObject.AddComponent<LiveOpsScreens>();
+            _retention = gameObject.GetComponent<RetentionScreens>() ?? gameObject.AddComponent<RetentionScreens>();
+            _world = gameObject.GetComponent<WorldMapScreen>() ?? gameObject.AddComponent<WorldMapScreen>();
             _panels.EnsureBuilt(_root);
             _heroes.EnsureBuilt(_root);
             _live.EnsureBuilt(_root);
+            _retention.EnsureBuilt(_root);
+            _world.EnsureBuilt(_root);
             Refresh();
+            _retention.TryAutoPrompt();
         }
 
         private void Update()
@@ -177,9 +188,14 @@ namespace RiverLord.UI
             if (_valuableTimer != null) _valuableTimer.text = "3 gün";
             if (_pathTimer != null) _pathTimer.text = "Gün " + (live?.NewcomerDay ?? 1);
 
+            VillageUiKit.SetActive(_dailyDot, RiverLord.Retention.DailyLoginManager.Instance != null && RiverLord.Retention.DailyLoginManager.Instance.HasUnclaimed);
+            VillageUiKit.SetActive(_worldBadgeRoot, RiverLord.WorldMap.WorldMapManager.Instance?.ActiveMarch != null);
+            if (_worldBadge != null) _worldBadge.text = "!";
+
             _panels?.RefreshOpen();
             _heroes?.RefreshOpen();
             _live?.RefreshOpen();
+            _retention?.RefreshOpen();
         }
 
         public void OpenStore()
@@ -191,7 +207,11 @@ namespace RiverLord.UI
             store.ToggleStore();
         }
 
-        public void OpenLordProfile() { Click(); CloseSheets(); _panels?.ShowLordProfile(); }
+        public void OpenLordProfile() { Click(); CloseSheets(); _retention?.ShowSettings(); }
+        public void OpenLordProfileFromSettings() { CloseSheets(); _panels?.ShowLordProfile(); }
+        public void OpenDailyLogin() { Click(); CloseSheets(); _retention?.ShowDaily(); }
+        public void OpenWorldMap() { Click(); CloseSheets(); _world?.ToggleMap(); }
+        public void CloseSheetsPublic() => CloseSheets();
         public void OpenConstructionQueue() { Click(); CloseSheets(); _panels?.ShowConstructionQueue(); }
         public void OpenBuildingRadial(string buildingId) { Click(); _panels?.ShowBuildingRadial(buildingId); }
         public void OpenBuildingDetails(string buildingId) { Click(); CloseSheets(); _panels?.ShowBuildingDetails(buildingId); }
@@ -234,6 +254,8 @@ namespace RiverLord.UI
             _panels?.CloseAll();
             _heroes?.CloseAll();
             _live?.CloseAll();
+            _retention?.CloseAll();
+            _world?.CloseAll();
             GetComponent<StorefrontPanel>()?.CloseAll();
         }
 
@@ -303,7 +325,7 @@ namespace RiverLord.UI
             _raidRoot = VillageUiKit.Panel(_root, "RaidBanner", new Vector2(0.02f, 0.62f), new Vector2(0.28f, 0.725f), VillageUiKit.Danger);
             var raidBtn = _raidRoot.GetComponent<Button>() ?? _raidRoot.AddComponent<Button>();
             raidBtn.onClick.RemoveAllListeners();
-            raidBtn.onClick.AddListener(() => { Click(); VillageRaidDirector.Instance?.HandleBannerTap(); });
+            raidBtn.onClick.AddListener(() => { RiverLord.Feel.GameFeelManager.Instance?.Tap(); VillageRaidDirector.Instance?.HandleBannerTap(); });
             _raidPortrait = VillageUiKit.Image(_raidRoot.transform, "RaidFace", new Vector2(0.04f, 0.18f), new Vector2(0.32f, 0.88f), VillageUiKit.Parchment);
             _raidText = VillageUiKit.Label(_raidRoot.transform, "RaidTxt", "Yardım edin!", 13, new Vector2(0.34f, 0.48f), new Vector2(0.98f, 0.92f), TextAnchor.MiddleLeft, Color.white);
             _raidTimer = VillageUiKit.Label(_raidRoot.transform, "RaidTime", "00:00:45", 13, new Vector2(0.34f, 0.08f), new Vector2(0.98f, 0.48f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
@@ -316,6 +338,8 @@ namespace RiverLord.UI
             _valuableRail = RailButton("RailValuable", "Değerli Etkinlik", new Vector2(0.80f, 0.705f), new Vector2(0.98f, 0.772f), OpenValuable, out _valuableTimer);
             _specialRail = RailButton("RailSpecial", "Özel Etkinlik", new Vector2(0.80f, 0.63f), new Vector2(0.98f, 0.697f), OpenPowerEvent, out _specialTimer);
             _pathRail = RailButton("RailPath", "Nehir Yolu", new Vector2(0.80f, 0.555f), new Vector2(0.98f, 0.622f), OpenNewcomerPath, out _pathTimer);
+            _dailyRail = RailButton("RailDaily", "Günlük Giriş", new Vector2(0.80f, 0.480f), new Vector2(0.98f, 0.547f), OpenDailyLogin, out _);
+            _dailyDot = VillageUiKit.DotBadge(_dailyRail.transform, "DailyDot", new Vector2(0.82f, 0.62f), new Vector2(0.98f, 0.96f));
         }
 
         private GameObject RailButton(string name, string title, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action, out Text timer)
@@ -337,7 +361,7 @@ namespace RiverLord.UI
             _questRoot = VillageUiKit.Panel(_root, "AlwaysOnQuestStrip", new Vector2(0.02f, 0.125f), new Vector2(0.62f, 0.188f), new Color(0.42f, 0.34f, 0.22f, 0.94f));
             var qBtn = _questRoot.GetComponent<Button>() ?? _questRoot.AddComponent<Button>();
             qBtn.onClick.RemoveAllListeners();
-            qBtn.onClick.AddListener(OnQuestTap);
+            qBtn.onClick.AddListener(() => { RiverLord.Feel.GameFeelManager.Instance?.Tap(); OnQuestTap(); });
             VillageUiKit.Label(_questRoot.transform, "Quill", "✒", 18, new Vector2(0.02f, 0.1f), new Vector2(0.12f, 0.9f), TextAnchor.MiddleCenter);
             var qb = VillageUiKit.Panel(_questRoot.transform, "QBadge", new Vector2(0.10f, 0.58f), new Vector2(0.18f, 0.96f), VillageUiKit.Danger);
             _questBadge = VillageUiKit.Label(qb.transform, "Qn", "0", 11, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
@@ -353,6 +377,10 @@ namespace RiverLord.UI
 
         private void BuildBottomRight()
         {
+            var world = VillageUiKit.Button(_root, "WorldMapBtn", "Dünya", new Vector2(0.78f, 0.210f), new Vector2(0.98f, 0.272f), OpenWorldMap, VillageUiKit.Blue, 15);
+            _worldBadgeRoot = VillageUiKit.Panel(world.transform, "Badge", new Vector2(0.78f, 0.58f), new Vector2(0.98f, 0.96f), VillageUiKit.Danger);
+            _worldBadge = VillageUiKit.Label(_worldBadgeRoot.transform, "N", "!", 11, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
+            _worldBadgeRoot.SetActive(false);
             StackBtn("StarsBtn", "Yıldızlar", new Vector2(0.78f, 0.145f), new Vector2(0.98f, 0.205f), OpenStars, out _starBadge);
             StackBtn("MailBtn", "Posta", new Vector2(0.78f, 0.082f), new Vector2(0.98f, 0.140f), OpenMail, out _mailBadge);
             StackBtn("BagBtn", "Çanta", new Vector2(0.78f, 0.02f), new Vector2(0.98f, 0.077f), OpenBag, out _);
@@ -383,7 +411,14 @@ namespace RiverLord.UI
             OpenConstructionQueue();
         }
 
-        private static void Click() => GameManager.Instance?.Audio?.PlaySfx("click");
+        private static void Click()
+        {
+            // VillageUiKit.Button already fires tap feel; keep a safe fallback for non-kit callers.
+            if (RiverLord.Feel.GameFeelManager.Instance == null)
+            {
+                GameManager.Instance?.Audio?.PlaySfx("click");
+            }
+        }
 
         private static string FormatLong(double seconds)
         {

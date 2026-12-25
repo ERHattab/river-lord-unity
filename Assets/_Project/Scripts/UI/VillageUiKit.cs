@@ -58,6 +58,7 @@ namespace RiverLord.UI
             var go = Panel(parent, name, min, max, color ?? Wood);
             var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
             btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => RiverLord.Feel.GameFeelManager.Instance?.Tap());
             if (action != null) btn.onClick.AddListener(action);
             var txt = Label(go.transform, "Label", label, fontSize, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Parchment);
             txt.raycastTarget = false;
@@ -103,6 +104,21 @@ namespace RiverLord.UI
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             return scroll;
+        }
+
+        public static InputField Input(Transform parent, string name, string placeholder, Vector2 min, Vector2 max)
+        {
+            var go = Panel(parent, name, min, max, new Color(0.12f, 0.13f, 0.14f, 0.96f));
+            var field = go.GetComponent<InputField>() ?? go.AddComponent<InputField>();
+            var text = Label(go.transform, "Text", "", 15, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, Ink);
+            text.raycastTarget = true;
+            text.supportRichText = false;
+            var hint = Label(go.transform, "Placeholder", placeholder, 14, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, Muted);
+            field.textComponent = text;
+            field.placeholder = hint;
+            field.characterLimit = 16;
+            field.lineType = InputField.LineType.SingleLine;
+            return field;
         }
 
         public static void Stretch(RectTransform rect, Vector2 min, Vector2 max)

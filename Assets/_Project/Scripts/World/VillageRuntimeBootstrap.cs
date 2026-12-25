@@ -76,6 +76,10 @@ namespace RiverLord.World
                 GameManager.Instance.Stars?.InitializeFromSave(SaveManager.Instance.Data);
                 GameManager.Instance.Raids?.InitializeFromSave(SaveManager.Instance.Data);
                 GameManager.Instance.LiveOps?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Settings?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Decrees?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.DailyLogin?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.WorldMap?.InitializeFromSave(SaveManager.Instance.Data);
             }
             PolishHud();
 
