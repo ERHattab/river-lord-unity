@@ -83,18 +83,7 @@ namespace RiverLord.Village
             }
 
             VillageCameraController.Instance?.FocusOn(EventWorldPosition);
-            var boss = Object.FindFirstObjectByType<BossEncounterDirector>();
-            if (boss != null && !boss.IsFighting)
-            {
-                int stage = Mathf.Max(1, (GameManager.Instance?.Expeditions?.HighestClearedStage ?? 0) + 1);
-                boss.StartEncounter(stage);
-            }
-            else
-            {
-                GameManager.Instance?.Expeditions?.RunExpeditionOrEncounter(
-                    Mathf.Max(1, (GameManager.Instance?.Expeditions?.HighestClearedStage ?? 0) + 1));
-            }
-
+            GameEvents.RaiseToast("Yardım çağrısı! Köylüleri korumak için Sefer'e dokun.");
             ResolveRaid(timeout: false);
         }
 

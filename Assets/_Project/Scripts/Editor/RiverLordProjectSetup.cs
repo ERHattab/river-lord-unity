@@ -593,11 +593,20 @@ namespace RiverLord.EditorTools
                 mist.transform.localScale = new Vector3(10f, 0.42f, 8f);
                 StudioMaterials.ApplyTerritoryMist(mist);
 
-                var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                post.name = $"BorderPost_Stage{zd.stage}";
-                post.transform.position = zd.pos + new Vector3(0f, -0.5f, -3.5f);
-                post.transform.localScale = new Vector3(0.35f, 1.4f, 0.35f);
-                TintObject(post, new Color(0.54f, 0.36f, 0.18f));
+                var post = new GameObject($"BorderPost_Stage{zd.stage}");
+                post.transform.position = zd.pos + new Vector3(0f, 0f, -3.5f);
+                var shaft = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                shaft.name = "Stake";
+                shaft.transform.SetParent(post.transform, false);
+                shaft.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+                shaft.transform.localScale = new Vector3(0.12f, 0.7f, 0.12f);
+                TintObject(shaft, new Color(0.42f, 0.28f, 0.14f));
+                var cap = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cap.name = "Sign";
+                cap.transform.SetParent(post.transform, false);
+                cap.transform.localPosition = new Vector3(0.22f, 1.22f, 0f);
+                cap.transform.localScale = new Vector3(0.42f, 0.22f, 0.04f);
+                TintObject(cap, new Color(0.50f, 0.34f, 0.16f));
 
                 zoneBindings.Add(new TerritoryZoneBinding
                 {
@@ -697,11 +706,11 @@ namespace RiverLord.EditorTools
 
         private static GameObject CreateActor(string name, Vector3 pos, Color color)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.name = name;
-            go.transform.position = pos + Vector3.up;
-            go.transform.localScale = new Vector3(0.75f, 1.0f, 0.75f);
-            TintObject(go, color);
+            // Invisible cutscene marker only. Runtime bootstrap spawns the real GLB hero
+            // instead of a raw placeholder capsule.
+            var go = new GameObject(name);
+            go.transform.position = pos;
+            _ = color;
             return go;
         }
 
@@ -713,7 +722,8 @@ namespace RiverLord.EditorTools
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.matchWidthOrHeight = 0.28f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
 
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {

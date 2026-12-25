@@ -98,18 +98,17 @@ namespace RiverLord.World
                 anchor.scaffoldObject = overlay.scaffold;
             }
 
-            var canvas = MakeWorldCanvas(anchor.transform, "BuildOverlay", new Vector3(0f, 3.3f, 0f), new Vector2(220f, 90f));
-            overlay.level = MakeWorldLabel(canvas.transform, "Lv", "1", new Vector2(0.02f, 0.55f), new Vector2(0.28f, 0.98f));
-            overlay.timer = MakeWorldLabel(canvas.transform, "Timer", "", new Vector2(0.28f, 0.55f), new Vector2(0.98f, 0.98f));
-            overlay.arrow = MakeWorldButton(canvas.transform, "Arrow", "▲", new Vector2(0.70f, 0.05f), new Vector2(0.98f, 0.50f), () =>
+            var canvas = MakeWorldCanvas(anchor.transform, "BuildOverlay", new Vector3(0f, 3.35f, 0f), new Vector2(220f, 110f));
+            overlay.timer = MakeWorldLabel(canvas.transform, "Timer", "", new Vector2(0.22f, 0.62f), new Vector2(0.98f, 0.98f));
+            overlay.arrow = MakeCircleBubble(canvas.transform, "Arrow", "▲", new Vector2(0.70f, 0.08f), new Vector2(0.98f, 0.58f), VillageUiKit.SkyBlue, () =>
             {
                 VillageHudDirector.Instance?.OpenBuildingUpgrade(anchor.buildingId);
             });
-            overlay.worker = MakeWorldButton(canvas.transform, "Worker", "👤", new Vector2(0.36f, 0.05f), new Vector2(0.66f, 0.50f), () =>
+            overlay.worker = MakeCircleBubble(canvas.transform, "Worker", "♟", new Vector2(0.36f, 0.08f), new Vector2(0.64f, 0.58f), VillageUiKit.SkyBlue, () =>
             {
                 VillageHudDirector.Instance?.OpenWorkers(anchor.buildingId);
             });
-            overlay.check = MakeWorldButton(canvas.transform, "Check", "✓", new Vector2(0.02f, 0.05f), new Vector2(0.32f, 0.50f), () =>
+            overlay.check = MakeCircleBubble(canvas.transform, "Check", "✓", new Vector2(0.02f, 0.08f), new Vector2(0.30f, 0.58f), VillageUiKit.Emerald, () =>
             {
                 var timer = GameManager.Instance?.Timers?.GetTimerForTarget(TimerQueueType.Builder, anchor.buildingId);
                 if (timer != null && GameManager.Instance.Timers.CanFreeFinish(timer))
@@ -117,8 +116,14 @@ namespace RiverLord.World
                     GameManager.Instance.Timers.TryFreeFinish(timer.TimerId);
                     GameEvents.RaiseToast("İnşaat ücretsiz tamamlandı.");
                 }
-                else VillageHudDirector.Instance?.OpenBuildingRadial(anchor.buildingId);
+                else CollectOrOpen(anchor.buildingId);
             });
+
+            var sign = MakeWorldCanvas(anchor.transform, "LevelSign", new Vector3(1.15f, 0.85f, 1.05f), new Vector2(54f, 64f));
+            var post = VillageUiKit.Image(sign.transform, "Post", new Vector2(0.42f, 0.00f), new Vector2(0.58f, 0.42f), new Color(0.40f, 0.26f, 0.13f, 1f));
+            post.raycastTarget = false;
+            var board = VillageUiKit.StyledPanel(sign.transform, "Board", new Vector2(0.08f, 0.38f), new Vector2(0.92f, 0.96f), "btn_bronze");
+            overlay.level = MakeWorldLabel(board.transform, "Lv", "1", Vector2.zero, Vector2.one);
             return overlay;
         }
 
@@ -146,7 +151,8 @@ namespace RiverLord.World
                     overlay.timer.text = constructing ? "-" + FormatShort(timer.RemainingSeconds) : "";
                 }
                 bool free = constructing && timers.CanFreeFinish(timer);
-                VillageUiKit.SetActive(overlay.check, constructing && (free || timer.IsFinished));
+                bool collectReady = !constructing && buildings.GetLevel(kv.Key) > 0 && buildings.GetHourlyProduction(kv.Key) > 0.1f;
+                VillageUiKit.SetActive(overlay.check, (constructing && (free || timer.IsFinished)) || collectReady);
                 VillageUiKit.SetActive(overlay.arrow, !constructing && buildings.CanAffordUpgrade(kv.Key));
                 VillageUiKit.SetActive(overlay.worker, !constructing && buildings.HasOpenWorkerSlot(kv.Key));
             }
@@ -263,6 +269,7 @@ namespace RiverLord.World
             {
                 var canvas = kv.Value.root != null ? kv.Value.root.Find("BuildOverlay") : null;
                 Face(canvas);
+                Face(kv.Value.root != null ? kv.Value.root.Find("LevelSign") : null);
             }
             for (int i = 0; i < _pins.Count; i++) Face(_pins[i].root != null ? _pins[i].root.transform : null);
             for (int i = 0; i < _bubbles.Count; i++) Face(_bubbles[i].root != null ? _bubbles[i].root.transform : null);
@@ -296,6 +303,34 @@ namespace RiverLord.World
         private static GameObject MakeWorldButton(Transform parent, string name, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
         {
             return VillageUiKit.Button(parent, name, label, min, max, action, VillageUiKit.Wood, 18).gameObject;
+        }
+
+        private static GameObject MakeCircleBubble(Transform parent, string name, string label, Vector2 min, Vector2 max, Color color, UnityEngine.Events.UnityAction action)
+        {
+            var btn = VillageUiKit.Button(parent, name, label, min, max, action, color, 18);
+            var img = btn.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = VillageUiKit.GetUiSprite("hud_circle");
+            img.type = UnityEngine.UI.Image.Type.Simple;
+            img.preserveAspect = true;
+            img.color = Color.white;
+            return btn.gameObject;
+        }
+
+        private static void CollectOrOpen(string buildingId)
+        {
+            var buildings = GameManager.Instance?.Buildings;
+            var res = GameManager.Instance?.Resources;
+            var def = buildings?.GetDefinition(buildingId);
+            if (buildings != null && res != null && def != null && buildings.GetLevel(buildingId) > 0)
+            {
+                float hourly = buildings.GetHourlyProduction(buildingId);
+                int grant = Mathf.Max(1, Mathf.RoundToInt(hourly / 12f));
+                res.Add(def.producedResource, grant);
+                VillageHudDirector.Instance?.ShowFloatingReward("+" + grant, def.displayNameTr);
+                GameEvents.RaiseToast(def.displayNameTr + " kaynağı toplandı.");
+                return;
+            }
+            VillageHudDirector.Instance?.OpenBuildingRadial(buildingId);
         }
 
         private static string FormatShort(double seconds)

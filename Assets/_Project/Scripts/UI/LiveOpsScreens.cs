@@ -117,7 +117,7 @@ namespace RiverLord.UI
             VillageUiKit.Button(_valuable.transform, "Day3", "3. GÜN", new Vector2(0.66f, 0.36f), new Vector2(0.92f, 0.44f), () => { _valuableDay = 3; RefreshValuable(); }, VillageUiKit.Slate, 12);
             var buy = VillageUiKit.Button(_valuable.transform, "Buy", "Satın Al", new Vector2(0.10f, 0.16f), new Vector2(0.90f, 0.28f), BuyOrClaimValuable, VillageUiKit.Gold, 16);
             _valuableBuyLabel = buy.GetComponentInChildren<Text>();
-            VillageUiKit.Label(_valuable.transform, "Warn", "Dikkatli seç! Yalnızca bir Paket satın alabilirsin.", 13, new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.14f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            VillageUiKit.ModalLabel(_valuable.transform, "Warn", "Dikkatli seç! Yalnızca bir Paket satın alabilirsin.", 13, new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.14f), TextAnchor.MiddleCenter);
         }
 
         private void BuildPath()
@@ -141,10 +141,9 @@ namespace RiverLord.UI
 
         private GameObject Sheet(string name, string title, out Text body)
         {
-            var go = VillageUiKit.Panel(_root, name, new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.88f), VillageUiKit.SlateDeep);
-            VillageUiKit.Label(go.transform, "Title", title, 22, new Vector2(0.06f, 0.90f), new Vector2(0.70f, 0.98f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(go.transform, "Close", "Kapat", new Vector2(0.74f, 0.90f), new Vector2(0.96f, 0.98f), CloseAll, VillageUiKit.Wood, 14);
-            body = VillageUiKit.Label(go.transform, "Body", "", 15, new Vector2(0.08f, 0.70f), new Vector2(0.92f, 0.88f), TextAnchor.UpperLeft);
+            var go = VillageUiKit.LightSheet(_root, name, new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.88f));
+            VillageUiKit.ModalHeaderBar(go.transform, "Header", title, CloseAll, true);
+            body = VillageUiKit.ModalLabel(go.transform, "Body", "", 15, new Vector2(0.08f, 0.70f), new Vector2(0.92f, 0.88f), TextAnchor.UpperLeft);
             go.SetActive(false);
             return go;
         }
@@ -165,8 +164,8 @@ namespace RiverLord.UI
                 int mark = marks[i];
                 var def = live.GetPowerMilestone(mark);
                 float yMax = 1f - i * 0.14f;
-                var row = VillageUiKit.Panel(_powerList, "P" + mark, new Vector2(0.02f, yMax - 0.12f), new Vector2(0.98f, yMax), VillageUiKit.Slate);
-                VillageUiKit.Label(row.transform, "T", $"{mark:N0}\n{def.RewardTr}", 13, new Vector2(0.04f, 0.08f), new Vector2(0.62f, 0.92f));
+                var row = VillageUiKit.StyledPanel(_powerList, "P" + mark, new Vector2(0.02f, yMax - 0.12f), new Vector2(0.98f, yMax), "modal_card");
+                VillageUiKit.ModalLabel(row.transform, "T", $"{mark:N0}\n{def.RewardTr}", 13, new Vector2(0.04f, 0.08f), new Vector2(0.62f, 0.92f));
                 bool reached = power >= mark;
                 bool claimed = live.IsPowerClaimed(mark);
                 VillageUiKit.Button(row.transform, "Act", claimed ? "Alındı" : reached ? "Topla" : "Git", new Vector2(0.66f, 0.18f), new Vector2(0.96f, 0.82f), () =>

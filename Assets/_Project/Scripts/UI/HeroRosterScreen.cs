@@ -62,7 +62,7 @@ namespace RiverLord.UI
 
         public void ShowDetail(string heroId)
         {
-            _heroId = string.IsNullOrEmpty(heroId) || heroId == "lord" ? "rowan" : heroId;
+            _heroId = string.IsNullOrEmpty(heroId) || heroId == "lord" ? "alparslan" : heroId;
             CloseAll();
             VillageUiKit.SetActive(_detail, true);
             _tab = 0;
@@ -78,27 +78,26 @@ namespace RiverLord.UI
 
         private void BuildRoster()
         {
-            _roster = VillageUiKit.Panel(_root, "HeroRoster", new Vector2(0.04f, 0.10f), new Vector2(0.96f, 0.90f), VillageUiKit.SlateDeep);
-            VillageUiKit.Label(_roster.transform, "Title", "Kahraman", 22, new Vector2(0.06f, 0.92f), new Vector2(0.60f, 0.99f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(_roster.transform, "Close", "Kapat", new Vector2(0.74f, 0.92f), new Vector2(0.96f, 0.99f), CloseAll, VillageUiKit.Wood, 14);
-            VillageUiKit.Button(_roster.transform, "FAll", "Tümü", new Vector2(0.04f, 0.84f), new Vector2(0.26f, 0.91f), () => SetFilter("all"), VillageUiKit.Wood, 12);
-            VillageUiKit.Button(_roster.transform, "FInf", "Piyade/Kalkan", new Vector2(0.27f, 0.84f), new Vector2(0.50f, 0.91f), () => SetFilter("infantry"), VillageUiKit.Wood, 11);
-            VillageUiKit.Button(_roster.transform, "FRng", "Okçu/Mızrak", new Vector2(0.51f, 0.84f), new Vector2(0.74f, 0.91f), () => SetFilter("ranged"), VillageUiKit.Wood, 11);
-            VillageUiKit.Button(_roster.transform, "FMag", "Büyü/Destek", new Vector2(0.75f, 0.84f), new Vector2(0.96f, 0.91f), () => SetFilter("magic"), VillageUiKit.Wood, 11);
-            VillageUiKit.Scroll(_roster.transform, "HeroGrid", new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.83f), out var content);
+            _roster = VillageUiKit.LightSheet(_root, "HeroRoster", new Vector2(0.04f, 0.10f), new Vector2(0.96f, 0.90f));
+            VillageUiKit.ModalHeaderBar(_roster.transform, "Header", "Kahraman", CloseAll, true);
+            VillageUiKit.Button(_roster.transform, "FAll", "Tümü", new Vector2(0.04f, 0.82f), new Vector2(0.26f, 0.89f), () => SetFilter("all"), VillageUiKit.SkyBlue, 12);
+            VillageUiKit.Button(_roster.transform, "FInf", "Piyade/Kalkan", new Vector2(0.27f, 0.82f), new Vector2(0.50f, 0.89f), () => SetFilter("infantry"), VillageUiKit.SkyBlue, 11);
+            VillageUiKit.Button(_roster.transform, "FRng", "Okçu/Mızrak", new Vector2(0.51f, 0.82f), new Vector2(0.74f, 0.89f), () => SetFilter("ranged"), VillageUiKit.SkyBlue, 11);
+            VillageUiKit.Button(_roster.transform, "FMag", "Büyü/Destek", new Vector2(0.75f, 0.82f), new Vector2(0.96f, 0.89f), () => SetFilter("magic"), VillageUiKit.SkyBlue, 11);
+            VillageUiKit.Scroll(_roster.transform, "HeroGrid", new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.81f), out var content);
             _grid = content;
-            VillageUiKit.Button(_roster.transform, "Recruit", "Kahraman Edin", new Vector2(0.18f, 0.02f), new Vector2(0.82f, 0.10f), ShowRecruitment, VillageUiKit.Blue, 16);
+            VillageUiKit.Button(_roster.transform, "Recruit", "Kahraman Edin", new Vector2(0.18f, 0.02f), new Vector2(0.82f, 0.10f), ShowRecruitment, VillageUiKit.SkyBlue, 16);
         }
 
         private void BuildDetail()
         {
-            _detail = VillageUiKit.Panel(_root, "HeroDetail", new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.92f), VillageUiKit.SlateDeep);
-            VillageUiKit.Button(_detail.transform, "Close", "Kapat", new Vector2(0.78f, 0.93f), new Vector2(0.97f, 0.99f), CloseAll, VillageUiKit.Wood, 13);
-            VillageUiKit.Button(_detail.transform, "Prev", "<", new Vector2(0.04f, 0.52f), new Vector2(0.12f, 0.62f), () => Cycle(-1), VillageUiKit.Wood, 20);
-            VillageUiKit.Button(_detail.transform, "Next", ">", new Vector2(0.88f, 0.52f), new Vector2(0.96f, 0.62f), () => Cycle(1), VillageUiKit.Wood, 20);
-            _detailTitle = VillageUiKit.Label(_detail.transform, "Name", "", 18, new Vector2(0.18f, 0.90f), new Vector2(0.76f, 0.98f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            _detailPortrait = VillageUiKit.Image(_detail.transform, "Full", new Vector2(0.30f, 0.46f), new Vector2(0.70f, 0.88f), Color.white);
-            _detailPower = VillageUiKit.Label(_detail.transform, "Pwr", "", 16, new Vector2(0.30f, 0.40f), new Vector2(0.70f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.Gold);
+            _detail = VillageUiKit.LightSheet(_root, "HeroDetail", new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.92f));
+            VillageUiKit.ModalHeaderBar(_detail.transform, "Header", "Kahraman", CloseAll, true);
+            VillageUiKit.Button(_detail.transform, "Prev", "<", new Vector2(0.04f, 0.52f), new Vector2(0.12f, 0.62f), () => Cycle(-1), VillageUiKit.SkyBlue, 20);
+            VillageUiKit.Button(_detail.transform, "Next", ">", new Vector2(0.88f, 0.52f), new Vector2(0.96f, 0.62f), () => Cycle(1), VillageUiKit.SkyBlue, 20);
+            _detailTitle = VillageUiKit.ModalLabel(_detail.transform, "Name", "", 18, new Vector2(0.18f, 0.84f), new Vector2(0.82f, 0.90f), TextAnchor.MiddleCenter);
+            _detailPortrait = VillageUiKit.Image(_detail.transform, "Full", new Vector2(0.30f, 0.46f), new Vector2(0.70f, 0.84f), Color.white);
+            _detailPower = VillageUiKit.Label(_detail.transform, "Pwr", "", 16, new Vector2(0.30f, 0.40f), new Vector2(0.70f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.Amber);
 
             PlaceGear(0, "Silah", new Vector2(0.04f, 0.70f), new Vector2(0.26f, 0.86f), GearSlot.Weapon);
             PlaceGear(1, "Zırh", new Vector2(0.74f, 0.70f), new Vector2(0.96f, 0.86f), GearSlot.Armor);
@@ -115,28 +114,29 @@ namespace RiverLord.UI
                 _skillLv[i] = VillageUiKit.Label(_skills[i].transform, "Lv", "Lv.1", 11, new Vector2(0.1f, 0.05f), new Vector2(0.9f, 0.35f), TextAnchor.MiddleCenter);
             }
 
-            _tabBody = VillageUiKit.Label(_detail.transform, "TabBody", "", 14, new Vector2(0.06f, 0.16f), new Vector2(0.94f, 0.40f), TextAnchor.UpperLeft);
-            VillageUiKit.Button(_detail.transform, "TabStats", "Özellikler", new Vector2(0.04f, 0.08f), new Vector2(0.34f, 0.15f), () => { _tab = 0; RefreshDetail(); }, VillageUiKit.Wood, 13);
-            VillageUiKit.Button(_detail.transform, "TabStars", "Yıldızlar", new Vector2(0.35f, 0.08f), new Vector2(0.65f, 0.15f), () => { _tab = 1; RefreshDetail(); }, VillageUiKit.Wood, 13);
-            VillageUiKit.Button(_detail.transform, "TabSkill", "Beceri", new Vector2(0.66f, 0.08f), new Vector2(0.96f, 0.15f), () => { _tab = 2; RefreshDetail(); }, VillageUiKit.Wood, 13);
-            VillageUiKit.Button(_detail.transform, "UpgradeHero", "Yükselt", new Vector2(0.28f, 0.01f), new Vector2(0.72f, 0.07f), UpgradeHero, VillageUiKit.Gold, 15);
+            var statStrip = VillageUiKit.StyledPanel(_detail.transform, "StatStrip", new Vector2(0.08f, 0.34f), new Vector2(0.92f, 0.40f), "btn_slate");
+            VillageUiKit.Label(statStrip.transform, "StripHint", "SP   SAV   Komuta Kap.", 12, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
+            _tabBody = VillageUiKit.ModalLabel(_detail.transform, "TabBody", "", 14, new Vector2(0.06f, 0.16f), new Vector2(0.94f, 0.34f), TextAnchor.UpperLeft);
+            VillageUiKit.Button(_detail.transform, "TabStats", "Özellikler", new Vector2(0.04f, 0.08f), new Vector2(0.34f, 0.15f), () => { _tab = 0; RefreshDetail(); }, VillageUiKit.SkyBlue, 13);
+            VillageUiKit.Button(_detail.transform, "TabStars", "Yıldızlar", new Vector2(0.35f, 0.08f), new Vector2(0.65f, 0.15f), () => { _tab = 1; RefreshDetail(); }, VillageUiKit.SkyBlue, 13);
+            VillageUiKit.Button(_detail.transform, "TabSkill", "Beceri", new Vector2(0.66f, 0.08f), new Vector2(0.96f, 0.15f), () => { _tab = 2; RefreshDetail(); }, VillageUiKit.SkyBlue, 13);
+            VillageUiKit.Button(_detail.transform, "UpgradeHero", "Yükselt", new Vector2(0.28f, 0.01f), new Vector2(0.72f, 0.07f), UpgradeHero, VillageUiKit.Amber, 15);
         }
 
         private void PlaceGear(int i, string name, Vector2 min, Vector2 max, GearSlot slot)
         {
-            var btn = VillageUiKit.Button(_detail.transform, "Gear" + name, name, min, max, () => UpgradeGear(slot), VillageUiKit.Wood, 12);
+            var btn = VillageUiKit.Button(_detail.transform, "Gear" + name, name, min, max, () => UpgradeGear(slot), VillageUiKit.SkyBlue, 12);
             _gear[i] = btn.GetComponent<Image>();
             _gearLv[i] = VillageUiKit.Label(btn.transform, "Lv", "Lv.0", 11, new Vector2(0.1f, 0.05f), new Vector2(0.9f, 0.35f), TextAnchor.MiddleCenter);
         }
 
         private void BuildRecruit()
         {
-            _recruit = VillageUiKit.Panel(_root, "RecruitPanel", new Vector2(0.08f, 0.22f), new Vector2(0.92f, 0.78f), VillageUiKit.SlateDeep);
-            VillageUiKit.Label(_recruit.transform, "Title", "Kahraman Edin", 22, new Vector2(0.06f, 0.88f), new Vector2(0.70f, 0.98f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(_recruit.transform, "Close", "Kapat", new Vector2(0.74f, 0.88f), new Vector2(0.96f, 0.98f), CloseAll, VillageUiKit.Wood, 14);
-            _recruitBody = VillageUiKit.Label(_recruit.transform, "Body", "", 16, new Vector2(0.08f, 0.36f), new Vector2(0.92f, 0.84f), TextAnchor.UpperLeft);
-            VillageUiKit.Button(_recruit.transform, "Ticket", "Bilet ile Çağır", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.32f), () => Summon(true), VillageUiKit.Green);
-            VillageUiKit.Button(_recruit.transform, "Gems", "300 Elmas ile Çağır", new Vector2(0.08f, 0.04f), new Vector2(0.92f, 0.16f), () => Summon(false), VillageUiKit.Gold);
+            _recruit = VillageUiKit.LightSheet(_root, "RecruitPanel", new Vector2(0.08f, 0.22f), new Vector2(0.92f, 0.78f));
+            VillageUiKit.ModalHeaderBar(_recruit.transform, "Header", "Kahraman Edin", CloseAll, true);
+            _recruitBody = VillageUiKit.ModalLabel(_recruit.transform, "Body", "", 16, new Vector2(0.08f, 0.36f), new Vector2(0.92f, 0.84f), TextAnchor.UpperLeft);
+            VillageUiKit.Button(_recruit.transform, "Ticket", "Bilet ile Çağır", new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.32f), () => Summon(true), VillageUiKit.Emerald);
+            VillageUiKit.Button(_recruit.transform, "Gems", "300 Elmas ile Çağır", new Vector2(0.08f, 0.04f), new Vector2(0.92f, 0.16f), () => Summon(false), VillageUiKit.Amber);
         }
 
         private void SetFilter(string filter)
@@ -181,7 +181,8 @@ namespace RiverLord.UI
                 string line = entry != null && entry.Unlocked
                     ? $"Lv.{entry.Level}  {entry.Stars}★"
                     : $"{entry?.Shards ?? 0}/{def.unlockShardCost}";
-                VillageUiKit.Label(card.transform, "N", def.displayNameTr + "\n" + line, 11, new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.32f), TextAnchor.MiddleCenter);
+                VillageUiKit.Label(card.transform, "Lv", entry != null && entry.Unlocked ? "Lv." + entry.Level : "", 11, new Vector2(0.04f, 0.78f), new Vector2(0.40f, 0.96f), TextAnchor.MiddleLeft, Color.white);
+                VillageUiKit.Label(card.transform, "N", def.displayNameTr + "\n" + line, 11, new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.32f), TextAnchor.MiddleCenter, Color.white);
                 if (entry != null && (heroes.CanLevelUp(id) || heroes.CanStarUp(id)))
                     VillageUiKit.DotBadge(card.transform, "Dot", new Vector2(0.78f, 0.82f), new Vector2(0.96f, 0.98f));
                 if (entry != null && entry.Wounded)

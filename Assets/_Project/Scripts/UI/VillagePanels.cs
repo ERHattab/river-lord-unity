@@ -53,16 +53,16 @@ namespace RiverLord.UI
             _built = true;
             _root = root;
             _vip = Sheet("VipPanel", "VIP", out _vipBody);
-            VillageUiKit.Button(_vip.transform, "VipClaim", "Günlük Sandık", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.16f), ClaimVip, VillageUiKit.Green);
+            VillageUiKit.Button(_vip.transform, "VipClaim", "Günlük Sandık", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.16f), ClaimVip, VillageUiKit.Emerald);
             _mail = Sheet("MailPanel", "Posta", out _);
             VillageUiKit.Scroll(_mail.transform, "MailScroll", new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.82f), out var mailContent);
             _mailList = mailContent;
-            VillageUiKit.Button(_mail.transform, "MailAll", "Tümünü Al", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.16f), () => { MailInboxManager.Instance?.ClaimAll(); RebuildMail(); }, VillageUiKit.Green);
+            VillageUiKit.Button(_mail.transform, "MailAll", "Tümünü Al", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.16f), () => { MailInboxManager.Instance?.ClaimAll(); RebuildMail(); }, VillageUiKit.Emerald);
             _bag = Sheet("BagPanel", "Çanta", out _);
-            VillageUiKit.Button(_bag.transform, "TabSpd", "Hızlandırma", new Vector2(0.04f, 0.82f), new Vector2(0.27f, 0.88f), () => ShowBag(BagTab.Speedups), VillageUiKit.Wood, 12);
-            VillageUiKit.Button(_bag.transform, "TabRes", "Kaynaklar", new Vector2(0.28f, 0.82f), new Vector2(0.51f, 0.88f), () => ShowBag(BagTab.Resources), VillageUiKit.Wood, 12);
-            VillageUiKit.Button(_bag.transform, "TabShd", "Parçalar", new Vector2(0.52f, 0.82f), new Vector2(0.75f, 0.88f), () => ShowBag(BagTab.HeroShards), VillageUiKit.Wood, 12);
-            VillageUiKit.Button(_bag.transform, "TabPot", "İksirler", new Vector2(0.76f, 0.82f), new Vector2(0.96f, 0.88f), () => ShowBag(BagTab.Potions), VillageUiKit.Wood, 12);
+            VillageUiKit.Button(_bag.transform, "TabSpd", "Hızlandırma", new Vector2(0.04f, 0.82f), new Vector2(0.27f, 0.88f), () => ShowBag(BagTab.Speedups), VillageUiKit.SkyBlue, 12);
+            VillageUiKit.Button(_bag.transform, "TabRes", "Kaynaklar", new Vector2(0.28f, 0.82f), new Vector2(0.51f, 0.88f), () => ShowBag(BagTab.Resources), VillageUiKit.SkyBlue, 12);
+            VillageUiKit.Button(_bag.transform, "TabShd", "Parçalar", new Vector2(0.52f, 0.82f), new Vector2(0.75f, 0.88f), () => ShowBag(BagTab.HeroShards), VillageUiKit.SkyBlue, 12);
+            VillageUiKit.Button(_bag.transform, "TabPot", "İksirler", new Vector2(0.76f, 0.82f), new Vector2(0.96f, 0.88f), () => ShowBag(BagTab.Potions), VillageUiKit.SkyBlue, 12);
             VillageUiKit.Scroll(_bag.transform, "BagScroll", new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.80f), out var bagContent);
             _bagList = bagContent;
             _stars = Sheet("StarsPanel", "Yıldızlar", out _);
@@ -73,15 +73,15 @@ namespace RiverLord.UI
             BuildRadial();
             _details = Sheet("BuildingDetails", "Ayrıntılar", out _detailsBody);
             BuildWorkerSlots(_details.transform);
-            VillageUiKit.Button(_details.transform, "QuickSend", "Hızlı Gönderim", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f), QuickSend, VillageUiKit.Blue);
+            VillageUiKit.Button(_details.transform, "QuickSend", "Hızlı Gönderim", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f), QuickSend, VillageUiKit.SkyBlue);
             _upgrade = Sheet("BuildingUpgradeModal", "Yükselt", out _upgradeBody);
             var upBar = VillageUiKit.StyledPanel(_upgrade.transform, "UpgradeProgress", new Vector2(0.08f, 0.20f), new Vector2(0.92f, 0.26f), "progress_bg");
             VillageUiKit.ProgressFill(upBar.transform, "Fill", "progress_gold", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.Gold).fillAmount = 0.62f;
-            VillageUiKit.Button(_upgrade.transform, "DoUpgrade", "Yükselt", new Vector2(0.08f, 0.06f), new Vector2(0.48f, 0.16f), ConfirmUpgrade, VillageUiKit.Green);
-            VillageUiKit.Button(_upgrade.transform, "PlaceInstead", "Yerleştir", new Vector2(0.52f, 0.06f), new Vector2(0.92f, 0.16f), PlaceCurrent, VillageUiKit.Blue);
+            VillageUiKit.Button(_upgrade.transform, "DoUpgrade", "Yükselt", new Vector2(0.08f, 0.06f), new Vector2(0.48f, 0.16f), ConfirmUpgrade, VillageUiKit.Amber);
+            VillageUiKit.Button(_upgrade.transform, "PlaceInstead", "Yerleştir", new Vector2(0.52f, 0.06f), new Vector2(0.92f, 0.16f), PlaceCurrent, VillageUiKit.SkyBlue);
             _workers = Sheet("WorkerPanel", "Köylüler", out _workersBody);
             BuildWorkerSlots(_workers.transform);
-            VillageUiKit.Button(_workers.transform, "QuickSendW", "Hızlı Gönderim", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f), QuickSend, VillageUiKit.Blue);
+            VillageUiKit.Button(_workers.transform, "QuickSendW", "Hızlı Gönderim", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f), QuickSend, VillageUiKit.SkyBlue);
             _lord = Sheet("LordProfile", "Lord", out _lordBody);
             CloseAll();
         }
@@ -153,8 +153,24 @@ namespace RiverLord.UI
         public void ShowBuildingRadial(string buildingId)
         {
             _buildingId = buildingId;
+            CloseSheetsKeepRadial();
             VillageUiKit.SetActive(_radial, true);
             RefreshRadial();
+            PlaceRadialNearBuilding();
+        }
+
+        private void CloseSheetsKeepRadial()
+        {
+            VillageUiKit.SetActive(_vip, false);
+            VillageUiKit.SetActive(_mail, false);
+            VillageUiKit.SetActive(_bag, false);
+            VillageUiKit.SetActive(_stars, false);
+            VillageUiKit.SetActive(_drawer, false);
+            VillageUiKit.SetActive(_queue, false);
+            VillageUiKit.SetActive(_details, false);
+            VillageUiKit.SetActive(_upgrade, false);
+            VillageUiKit.SetActive(_workers, false);
+            VillageUiKit.SetActive(_lord, false);
         }
 
         public void ShowBuildingDetails(string buildingId)
@@ -194,13 +210,10 @@ namespace RiverLord.UI
 
         private void BuildDrawer()
         {
-            _drawer = VillageUiKit.Panel(_root, "BuildDrawer", new Vector2(0.0f, 0.0f), new Vector2(1f, 0.46f), VillageUiKit.SlateDeep);
-            VillageUiKit.HeaderRibbon(_drawer.transform, "Header", new Vector2(0.22f, 0.88f), new Vector2(0.78f, 0.99f));
-            VillageUiKit.Icon(_drawer.transform, "BuildIcon", "village", new Vector2(0.24f, 0.89f), new Vector2(0.32f, 0.98f));
-            VillageUiKit.Label(_drawer.transform, "Title", "İnşa", 20, new Vector2(0.32f, 0.88f), new Vector2(0.72f, 0.98f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(_drawer.transform, "CloseDrawer", new Vector2(0.86f, 0.88f), new Vector2(0.98f, 0.99f), CloseAll);
-            VillageUiKit.Button(_drawer.transform, "TabEco", "Ekonomi", new Vector2(0.02f, 0.62f), new Vector2(0.24f, 0.84f), () => { _drawerTab = "Ekonomi"; RebuildDrawer(); }, VillageUiKit.Wood, 14);
-            VillageUiKit.Button(_drawer.transform, "TabMil", "Askeriye", new Vector2(0.02f, 0.36f), new Vector2(0.24f, 0.58f), () => { _drawerTab = "Askeriye"; RebuildDrawer(); }, VillageUiKit.Wood, 14);
+            _drawer = VillageUiKit.LightSheet(_root, "BuildDrawer", new Vector2(0.0f, 0.0f), new Vector2(1f, 0.46f));
+            VillageUiKit.ModalHeaderBar(_drawer.transform, "Header", "İnşa", CloseAll);
+            VillageUiKit.Button(_drawer.transform, "TabEco", "Ekonomi", new Vector2(0.02f, 0.62f), new Vector2(0.24f, 0.84f), () => { _drawerTab = "Ekonomi"; RebuildDrawer(); }, VillageUiKit.SkyBlue, 14);
+            VillageUiKit.Button(_drawer.transform, "TabMil", "Askeriye", new Vector2(0.02f, 0.36f), new Vector2(0.24f, 0.58f), () => { _drawerTab = "Askeriye"; RebuildDrawer(); }, VillageUiKit.SkyBlue, 14);
             VillageUiKit.Scroll(_drawer.transform, "DrawerScroll", new Vector2(0.26f, 0.04f), new Vector2(0.98f, 0.86f), out var content);
             _drawerList = content;
         }
@@ -212,21 +225,60 @@ namespace RiverLord.UI
             {
                 float yMax = 0.78f - i * 0.16f;
                 float yMin = yMax - 0.14f;
-                var row = VillageUiKit.Panel(_queue.transform, "Slot" + (i + 1), new Vector2(0.06f, yMin), new Vector2(0.94f, yMax), VillageUiKit.Slate);
-                _queueSlotText[i] = VillageUiKit.Label(row.transform, "Info", "", 13, new Vector2(0.04f, 0.08f), new Vector2(0.62f, 0.92f), TextAnchor.MiddleLeft);
+                var row = VillageUiKit.StyledPanel(_queue.transform, "Slot" + (i + 1), new Vector2(0.06f, yMin), new Vector2(0.94f, yMax), "modal_card");
+                _queueSlotText[i] = VillageUiKit.ModalLabel(row.transform, "Info", "", 13, new Vector2(0.04f, 0.08f), new Vector2(0.62f, 0.92f), TextAnchor.MiddleLeft);
                 int slot = i;
-                _queueSlotBtn[i] = VillageUiKit.Button(row.transform, "Act", "İnşa Et", new Vector2(0.64f, 0.16f), new Vector2(0.96f, 0.84f), () => OnQueueSlot(slot), VillageUiKit.Blue, 13);
+                _queueSlotBtn[i] = VillageUiKit.Button(row.transform, "Act", "İnşa Et", new Vector2(0.64f, 0.16f), new Vector2(0.96f, 0.84f), () => OnQueueSlot(slot), VillageUiKit.SkyBlue, 13);
                 _queueBtnLabel[i] = _queueSlotBtn[i].GetComponentInChildren<Text>();
             }
         }
 
         private void BuildRadial()
         {
-            _radial = VillageUiKit.Panel(_root, "BuildingRadial", new Vector2(0.18f, 0.28f), new Vector2(0.82f, 0.52f), new Color(0.10f, 0.11f, 0.12f, 0.55f));
-            VillageUiKit.Label(_radial.transform, "RadTitle", "", 16, new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.96f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            VillageUiKit.Button(_radial.transform, "RadDetails", "Ayrıntılar", new Vector2(0.04f, 0.12f), new Vector2(0.34f, 0.62f), () => ShowBuildingDetails(_buildingId), VillageUiKit.Blue, 14);
-            VillageUiKit.Button(_radial.transform, "RadUpgrade", "Yükselt", new Vector2(0.35f, 0.12f), new Vector2(0.65f, 0.62f), () => ShowBuildingUpgrade(_buildingId), VillageUiKit.Blue, 14);
-            VillageUiKit.Button(_radial.transform, "RadWorkers", "Köylüler", new Vector2(0.66f, 0.12f), new Vector2(0.96f, 0.62f), () => ShowWorkers(_buildingId), VillageUiKit.Blue, 14);
+            _radial = new GameObject("BuildingRadial", typeof(RectTransform));
+            _radial.transform.SetParent(_root, false);
+            var rect = _radial.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(320f, 210f);
+            rect.anchoredPosition = Vector2.zero;
+
+            VillageUiKit.Label(_radial.transform, "RadTitle", "", 18, new Vector2(0.04f, 0.78f), new Vector2(0.96f, 0.98f), TextAnchor.MiddleCenter, Color.white);
+            VillageUiKit.CircleAction(_radial.transform, "RadDetails", "☰", "Ayrıntılar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-92f, -18f), 72f, () => ShowBuildingDetails(_buildingId));
+            VillageUiKit.CircleAction(_radial.transform, "RadUpgrade", "▲", "Yükselt", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -8f), 78f, OnRadialUpgrade, true);
+            VillageUiKit.CircleAction(_radial.transform, "RadWorkers", "♟", "Görevlendir", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(92f, -18f), 72f, () => ShowWorkers(_buildingId));
+            _radial.SetActive(false);
+        }
+
+        private void OnRadialUpgrade()
+        {
+            var b = GameManager.Instance?.Buildings;
+            if (b != null && b.GetLevel(_buildingId) > 0)
+            {
+                if (b.TryStartUpgrade(_buildingId, out string reason))
+                {
+                    GameEvents.RaiseToast("İnşaat başladı.");
+                    VillageUiKit.SetActive(_radial, false);
+                    VillageWorldFeedback.Instance?.RefreshAll();
+                    return;
+                }
+                if (!string.IsNullOrEmpty(reason)) GameEvents.RaiseToast(reason);
+            }
+            ShowBuildingUpgrade(_buildingId);
+        }
+
+        private void PlaceRadialNearBuilding()
+        {
+            if (_radial == null) return;
+            var go = GameObject.Find("Building_" + _buildingId);
+            var cam = Camera.main;
+            var canvas = _root.GetComponentInParent<Canvas>();
+            if (go == null || cam == null || canvas == null) return;
+            Vector3 screen = cam.WorldToScreenPoint(go.transform.position + Vector3.up * 1.4f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_root as RectTransform ?? _radial.transform.parent as RectTransform, screen, canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : cam, out Vector2 local);
+            var rect = _radial.GetComponent<RectTransform>();
+            rect.anchoredPosition = local + new Vector2(0f, -36f);
         }
 
         private void BuildWorkerSlots(Transform parent)
@@ -244,11 +296,9 @@ namespace RiverLord.UI
 
         private GameObject Sheet(string name, string title, out Text body)
         {
-            var go = VillageUiKit.StyledPanel(_root, name, new Vector2(0.06f, 0.14f), new Vector2(0.94f, 0.86f), "panel_stone");
-            VillageUiKit.HeaderRibbon(go.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.99f));
-            VillageUiKit.Label(go.transform, "Title", title, 22, new Vector2(0.06f, 0.90f), new Vector2(0.74f, 0.98f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(go.transform, "Close", new Vector2(0.84f, 0.89f), new Vector2(0.97f, 0.99f), CloseAll);
-            body = VillageUiKit.Label(go.transform, "Body", "", 16, new Vector2(0.08f, 0.40f), new Vector2(0.92f, 0.88f), TextAnchor.UpperLeft);
+            var go = VillageUiKit.LightSheet(_root, name, new Vector2(0.06f, 0.14f), new Vector2(0.94f, 0.86f));
+            VillageUiKit.ModalHeaderBar(go.transform, "Header", title, CloseAll, true);
+            body = VillageUiKit.ModalLabel(go.transform, "Body", "", 16, new Vector2(0.08f, 0.40f), new Vector2(0.92f, 0.88f), TextAnchor.UpperLeft);
             go.SetActive(false);
             return go;
         }
@@ -270,9 +320,9 @@ namespace RiverLord.UI
             {
                 var mail = inbox[i];
                 float yMax = 1f - i * 0.18f;
-                var row = VillageUiKit.Panel(_mailList, "M" + i, new Vector2(0.02f, yMax - 0.16f), new Vector2(0.98f, yMax), VillageUiKit.Slate);
-                VillageUiKit.Label(row.transform, "T", mail.TitleTr + (mail.Claimed ? "  ✓" : ""), 14, new Vector2(0.04f, 0.48f), new Vector2(0.68f, 0.94f));
-                VillageUiKit.Label(row.transform, "B", mail.BodyTr, 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.Muted);
+                var row = VillageUiKit.StyledPanel(_mailList, "M" + i, new Vector2(0.02f, yMax - 0.16f), new Vector2(0.98f, yMax), "modal_card");
+                VillageUiKit.ModalLabel(row.transform, "T", mail.TitleTr + (mail.Claimed ? "  ✓" : ""), 14, new Vector2(0.04f, 0.48f), new Vector2(0.68f, 0.94f));
+                VillageUiKit.Label(row.transform, "B", mail.BodyTr, 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.ModalMuted);
                 string id = mail.Id;
                 VillageUiKit.Button(row.transform, "Al", mail.Claimed ? "Okundu" : "Al", new Vector2(0.70f, 0.18f), new Vector2(0.96f, 0.82f), () =>
                 {
@@ -293,9 +343,9 @@ namespace RiverLord.UI
             {
                 var item = items[i];
                 float yMax = 1f - i * 0.16f;
-                var row = VillageUiKit.Panel(_bagList, "B" + i, new Vector2(0.02f, yMax - 0.14f), new Vector2(0.98f, yMax), VillageUiKit.Slate);
-                VillageUiKit.Label(row.transform, "T", $"{item.TitleTr}  x{item.Count}", 14, new Vector2(0.04f, 0.50f), new Vector2(0.68f, 0.94f));
-                VillageUiKit.Label(row.transform, "D", item.DetailTr, 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.Muted);
+                var row = VillageUiKit.StyledPanel(_bagList, "B" + i, new Vector2(0.02f, yMax - 0.14f), new Vector2(0.98f, yMax), "modal_card");
+                VillageUiKit.ModalLabel(row.transform, "T", $"{item.TitleTr}  x{item.Count}", 14, new Vector2(0.04f, 0.50f), new Vector2(0.68f, 0.94f));
+                VillageUiKit.Label(row.transform, "D", item.DetailTr, 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.ModalMuted);
                 string id = item.Id;
                 VillageUiKit.Button(row.transform, "Use", "Kullan", new Vector2(0.70f, 0.18f), new Vector2(0.96f, 0.82f), () =>
                 {
@@ -316,10 +366,10 @@ namespace RiverLord.UI
             {
                 var def = all[i];
                 float yMax = 1f - i * 0.16f;
-                var row = VillageUiKit.Panel(_starList, "S" + i, new Vector2(0.02f, yMax - 0.14f), new Vector2(0.98f, yMax), VillageUiKit.Slate);
+                var row = VillageUiKit.StyledPanel(_starList, "S" + i, new Vector2(0.02f, yMax - 0.14f), new Vector2(0.98f, yMax), "modal_card");
                 bool claimed = LordshipStarManager.Instance.IsClaimed(def.Id);
-                VillageUiKit.Label(row.transform, "T", def.TitleTr, 14, new Vector2(0.04f, 0.50f), new Vector2(0.68f, 0.94f));
-                VillageUiKit.Label(row.transform, "D", def.DetailTr + $"  ·  {def.GemReward} elmas", 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.Muted);
+                VillageUiKit.ModalLabel(row.transform, "T", def.TitleTr, 14, new Vector2(0.04f, 0.50f), new Vector2(0.68f, 0.94f));
+                VillageUiKit.Label(row.transform, "D", def.DetailTr + $"  ·  {def.GemReward} elmas", 12, new Vector2(0.04f, 0.06f), new Vector2(0.68f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.ModalMuted);
                 string id = def.Id;
                 VillageUiKit.Button(row.transform, "Al", claimed ? "Alındı" : "Topla", new Vector2(0.70f, 0.18f), new Vector2(0.96f, 0.82f), () =>
                 {
@@ -353,7 +403,7 @@ namespace RiverLord.UI
                     CloseAll();
                     VillagePlacementController.Instance?.BeginFromCard(card.CardId);
                 }, VillageUiKit.Slate);
-                VillageUiKit.Label(row.transform, "T", $"{card.TitleTr}  {built}/{card.MaxCopies}", 15, new Vector2(0.04f, 0.50f), new Vector2(0.96f, 0.94f));
+                VillageUiKit.Label(row.transform, "T", $"{card.TitleTr}  {built}/{card.MaxCopies}", 15, new Vector2(0.04f, 0.50f), new Vector2(0.96f, 0.94f), TextAnchor.MiddleLeft, Color.white);
                 string costTr = $"Tahıl/Kereste: {ResourceManager.FormatCompact(cost.Food + cost.Wood)}   Taş {ResourceManager.FormatCompact(cost.Stone)}";
                 if (res != null) costTr += "";
                 VillageUiKit.Label(row.transform, "C", costTr, 12, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.50f), TextAnchor.UpperLeft, VillageUiKit.Muted);
@@ -493,7 +543,8 @@ namespace RiverLord.UI
             var def = GameManager.Instance?.Buildings?.GetDefinition(_buildingId);
             int lvl = GameManager.Instance?.Buildings?.GetLevel(_buildingId) ?? 0;
             var title = _radial.transform.Find("RadTitle")?.GetComponent<Text>();
-            if (title != null) title.text = $"{(def != null ? def.displayNameTr : _buildingId)}   Lv.{Mathf.Max(1, lvl)}";
+            if (title != null) title.text = $"Lv.{Mathf.Max(1, lvl)} {(def != null ? def.displayNameTr : _buildingId)}";
+            PlaceRadialNearBuilding();
         }
 
         private void RefreshDetails()

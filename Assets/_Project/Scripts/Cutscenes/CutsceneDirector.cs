@@ -95,7 +95,8 @@ namespace RiverLord.Cutscenes
 
                     if (movingActor != null)
                     {
-                        movingActor.position = Vector3.MoveTowards(movingActor.position, targetPos, actorRunSpeed * Time.deltaTime);
+                        movingActor.position = RiverLord.World.WalkableBounds.ClampToWalkable(
+                            Vector3.MoveTowards(movingActor.position, targetPos, actorRunSpeed * Time.deltaTime));
                         Vector3 lookDir = faceActor != null
                             ? (faceActor.position - movingActor.position)
                             : (targetPos - movingActor.position);

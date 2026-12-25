@@ -6,6 +6,8 @@ namespace RiverLord.Art
     /// Runtime and editor weathering pass for imported Quaternius / KayKit GLB materials.
     /// Pulls neon or flat pack colors onto a muted medieval palette: worn iron, aged timber,
     /// mossy stone, olive cloth, ochre leather, and deep slate-emerald water tones.
+    /// Always preserves glTFast / URP albedo maps so imported wolves and heroes never
+    /// collapse to untextured white.
     /// </summary>
     public static class MedievalPaletteNormalizer
     {
@@ -19,6 +21,31 @@ namespace RiverLord.Art
         public static readonly Color RiverDeep = new Color(0.10f, 0.24f, 0.26f, 1f);
         public static readonly Color OliveCloth = new Color(0.34f, 0.38f, 0.24f, 1f);
         public static readonly Color SlateCloth = new Color(0.28f, 0.32f, 0.36f, 1f);
+
+        private static readonly string[] AlbedoProps =
+        {
+            "_BaseMap", "_MainTex", "baseColorTexture", "_baseColorTexture", "_BaseColorMap"
+        };
+
+        private static readonly string[] NormalProps =
+        {
+            "_BumpMap", "normalTexture", "_normalTexture"
+        };
+
+        private static readonly string[] MetallicProps =
+        {
+            "_MetallicGlossMap", "metallicRoughnessTexture", "_metallicRoughnessTexture"
+        };
+
+        private static readonly string[] EmissionMapProps =
+        {
+            "_EmissionMap", "emissiveTexture", "_emissiveTexture"
+        };
+
+        private static readonly string[] ColorProps =
+        {
+            "_BaseColor", "_Color", "baseColorFactor", "_baseColorFactor"
+        };
 
         public static void Apply(GameObject root)
         {
@@ -46,11 +73,38 @@ namespace RiverLord.Art
 
         public static Material WeatherMaterial(Material source, string hint)
         {
-            Material mat = source != null ? new Material(source) : CreateFallbackLit();
-            EnsureUrpLit(mat);
+            Texture albedo = ReadTexture(source, AlbedoProps);
+            Texture normal = ReadTexture(source, NormalProps);
+            Texture metallicMap = ReadTexture(source, MetallicProps);
+            Texture emissionMap = ReadTexture(source, EmissionMapProps);
+            Color sourceColor = ReadColor(source);
 
-            Color color = ReadColor(mat);
-            color = WeatherColor(color, hint + " " + (source != null ? source.name : string.Empty));
+            Material mat = source != null ? new Material(source) : CreateFallbackLit();
+            EnsureUrpCompatible(mat, albedo, normal, metallicMap, emissionMap, sourceColor);
+
+            albedo = albedo ?? ReadTexture(mat, AlbedoProps);
+            BindAlbedo(mat, albedo);
+
+            Color color = sourceColor;
+            if (albedo != null)
+            {
+                // Keep textured GLB albedo readable. A white factor is the glTF default
+                // when the pack stores color in the map; weathering that factor to grey
+                // would muddy the texture, and dropping the map yields a flat white mesh.
+                color = new Color(
+                    Mathf.Clamp01(sourceColor.r <= 0.001f ? 1f : sourceColor.r),
+                    Mathf.Clamp01(sourceColor.g <= 0.001f ? 1f : sourceColor.g),
+                    Mathf.Clamp01(sourceColor.b <= 0.001f ? 1f : sourceColor.b),
+                    sourceColor.a <= 0.001f ? 1f : sourceColor.a);
+                Color weathered = WeatherColor(color, hint + " " + (source != null ? source.name : string.Empty));
+                color = Color.Lerp(color, weathered, 0.18f);
+            }
+            else
+            {
+                if (IsNearWhite(color)) color = WarmEarth;
+                color = WeatherColor(color, hint + " " + (source != null ? source.name : string.Empty));
+            }
+
             WriteColor(mat, color);
             TuneSurface(mat, hint + " " + (source != null ? source.name : string.Empty), color);
             MuteEmission(mat);
@@ -160,24 +214,71 @@ namespace RiverLord.Art
             float mag = emission.maxColorComponent;
             if (mag <= 0.01f) return;
             Color muted = WeatherColor(emission, "emissive");
-            mat.SetColor("_EmissionColor", muted * Mathf.Min(mag, 1.35f));
+            mat.SetColor("_EmissionColor", muted * Mathf.Min(mag, 0.85f));
         }
 
-        private static void EnsureUrpLit(Material mat)
+        private static void EnsureUrpCompatible(Material mat, Texture albedo, Texture normal, Texture metallicMap, Texture emissionMap, Color sourceColor)
         {
             if (mat == null) return;
-            if (mat.shader != null)
+
+            bool shaderBroken = mat.shader == null
+                || string.IsNullOrEmpty(mat.shader.name)
+                || mat.shader.name.IndexOf("InternalError", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || mat.shader.name == "Hidden/InternalErrorShader";
+
+            bool hasUrpAlbedoSlot = mat.HasProperty("_BaseMap") || mat.HasProperty("_MainTex");
+            bool needsConversion = shaderBroken || (albedo != null && !hasUrpAlbedoSlot);
+
+            if (needsConversion)
             {
-                string name = mat.shader.name;
-                if (!string.IsNullOrEmpty(name) && name.IndexOf("InternalError", System.StringComparison.OrdinalIgnoreCase) < 0
-                    && name != "Hidden/InternalErrorShader")
-                {
-                    return;
-                }
+                var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                if (lit != null) mat.shader = lit;
             }
 
-            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            if (lit != null) mat.shader = lit;
+            BindAlbedo(mat, albedo);
+            if (normal != null && mat.HasProperty("_BumpMap"))
+            {
+                mat.SetTexture("_BumpMap", normal);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+            if (metallicMap != null && mat.HasProperty("_MetallicGlossMap"))
+            {
+                mat.SetTexture("_MetallicGlossMap", metallicMap);
+            }
+            if (emissionMap != null && mat.HasProperty("_EmissionMap"))
+            {
+                mat.SetTexture("_EmissionMap", emissionMap);
+            }
+            WriteColor(mat, sourceColor);
+        }
+
+        private static void BindAlbedo(Material mat, Texture albedo)
+        {
+            if (mat == null || albedo == null) return;
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", albedo);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", albedo);
+            if (mat.HasProperty("baseColorTexture")) mat.SetTexture("baseColorTexture", albedo);
+            if (mat.HasProperty("_baseColorTexture")) mat.SetTexture("_baseColorTexture", albedo);
+        }
+
+        private static Texture ReadTexture(Material mat, string[] props)
+        {
+            if (mat == null || props == null) return null;
+            for (int i = 0; i < props.Length; i++)
+            {
+                if (!mat.HasProperty(props[i])) continue;
+                var tex = mat.GetTexture(props[i]);
+                if (tex != null) return tex;
+            }
+            try
+            {
+                if (mat.mainTexture != null) return mat.mainTexture;
+            }
+            catch (System.Exception)
+            {
+                // glTFast Shader Graph materials often have no _MainTex.
+            }
+            return null;
         }
 
         private static Material CreateFallbackLit()
@@ -200,16 +301,38 @@ namespace RiverLord.Art
 
         private static Color ReadColor(Material mat)
         {
-            if (mat.HasProperty("_BaseColor")) return mat.GetColor("_BaseColor");
-            if (mat.HasProperty("_Color")) return mat.GetColor("_Color");
-            return mat.color;
+            if (mat == null) return Color.white;
+            for (int i = 0; i < ColorProps.Length; i++)
+            {
+                if (!mat.HasProperty(ColorProps[i])) continue;
+                Color c = mat.GetColor(ColorProps[i]);
+                if (c.maxColorComponent > 0.001f || c.a > 0.001f) return c;
+            }
+            try
+            {
+                Color fallback = mat.color;
+                if (fallback.maxColorComponent > 0.001f) return fallback;
+            }
+            catch (System.Exception)
+            {
+            }
+            return Color.white;
         }
 
         private static void WriteColor(Material mat, Color color)
         {
-            mat.color = color;
+            if (mat == null) return;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+            if (mat.HasProperty("baseColorFactor")) mat.SetColor("baseColorFactor", color);
+            if (mat.HasProperty("_baseColorFactor")) mat.SetColor("_baseColorFactor", color);
+            try { mat.color = color; }
+            catch (System.Exception) { }
+        }
+
+        private static bool IsNearWhite(Color color)
+        {
+            return color.r > 0.92f && color.g > 0.92f && color.b > 0.92f;
         }
 
         private static bool LooksLike(string key, params string[] tokens)

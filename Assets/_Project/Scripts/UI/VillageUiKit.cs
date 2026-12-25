@@ -18,14 +18,27 @@ namespace RiverLord.UI
         public static readonly Color Parchment = new Color(0.93f, 0.87f, 0.72f, 1f);
         public static readonly Color Ink = new Color(0.94f, 0.91f, 0.83f, 1f);
         public static readonly Color Muted = new Color(0.72f, 0.70f, 0.64f, 1f);
-        public static readonly Color Green = new Color(0.24f, 0.54f, 0.30f, 0.98f);
-        public static readonly Color GreenBar = new Color(0.32f, 0.70f, 0.36f, 1f);
-        public static readonly Color Gold = new Color(0.74f, 0.56f, 0.22f, 0.98f);
+        public static readonly Color Green = new Color(0.365f, 0.761f, 0.243f, 0.98f);
+        public static readonly Color GreenBar = new Color(0.32f, 0.78f, 0.38f, 1f);
+        public static readonly Color Gold = new Color(0.957f, 0.663f, 0.145f, 0.98f);
         public static readonly Color Danger = new Color(0.66f, 0.20f, 0.18f, 0.98f);
-        public static readonly Color Blue = new Color(0.22f, 0.40f, 0.56f, 0.98f);
+        public static readonly Color Blue = new Color(0.231f, 0.576f, 0.910f, 0.98f);
         public static readonly Color Dot = new Color(0.84f, 0.20f, 0.18f, 1f);
         public static readonly Color BronzeBorder = new Color(0.68f, 0.53f, 0.28f, 0.95f);
-        public static readonly Color Backdrop = new Color(0.03f, 0.04f, 0.06f, 0.72f);
+        public static readonly Color Backdrop = new Color(0.08f, 0.12f, 0.18f, 0.55f);
+
+        public static readonly Color HudGlass = new Color(0.114f, 0.149f, 0.212f, 0.82f);
+        public static readonly Color HeaderSlate = new Color(0.220f, 0.290f, 0.388f, 1f);
+        public static readonly Color BodyIce = new Color(0.863f, 0.898f, 0.941f, 1f);
+        public static readonly Color CardIce = new Color(0.933f, 0.953f, 0.976f, 1f);
+        public static readonly Color CardBorder = new Color(0.722f, 0.780f, 0.851f, 1f);
+        public static readonly Color ModalInk = new Color(0.16f, 0.22f, 0.30f, 1f);
+        public static readonly Color ModalMuted = new Color(0.38f, 0.46f, 0.56f, 1f);
+        public static readonly Color SkyBlue = new Color(0.231f, 0.576f, 0.910f, 1f);
+        public static readonly Color SkyLip = new Color(0.133f, 0.408f, 0.702f, 1f);
+        public static readonly Color Amber = new Color(0.957f, 0.663f, 0.145f, 1f);
+        public static readonly Color Emerald = new Color(0.365f, 0.761f, 0.243f, 1f);
+        public static readonly Color QuestBlue = new Color(0.28f, 0.52f, 0.82f, 0.92f);
 
         private static readonly Dictionary<string, Sprite> SpriteCache = new Dictionary<string, Sprite>();
         private static readonly Dictionary<string, Sprite> IconCache = new Dictionary<string, Sprite>();
@@ -40,9 +53,7 @@ namespace RiverLord.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5625f;
-            // Portrait phones match width cleanly; wide editor windows blend width+height so HUD stays readable.
-            scaler.matchWidthOrHeight = aspect > 0.75f ? 0.65f : 0.35f;
+            scaler.matchWidthOrHeight = 0.5f;
         }
 
         public static Sprite GetUiSprite(string key)
@@ -50,19 +61,24 @@ namespace RiverLord.UI
             if (string.IsNullOrEmpty(key)) return null;
             if (SpriteCache.TryGetValue(key, out var cached) && cached != null) return cached;
 
-            string studioName = MapKitSpriteName(key);
-            Sprite studio = LoadSpriteResource("RiverLordUI/Kit/" + studioName);
-            if (studio != null)
+            bool forceProcedural = key == "modal_body" || key == "modal_header" || key == "modal_card"
+                || key == "hud_pill" || key == "hud_circle" || key == "quest_pill" || key == "btn_sky";
+            if (!forceProcedural)
             {
-                SpriteCache[key] = studio;
-                return studio;
-            }
+                string studioName = MapKitSpriteName(key);
+                Sprite studio = LoadSpriteResource("RiverLordUI/Kit/" + studioName);
+                if (studio != null)
+                {
+                    SpriteCache[key] = studio;
+                    return studio;
+                }
 
-            var external = LoadSpriteResource("UI/" + key) ?? LoadSpriteResource("UI/" + studioName);
-            if (external != null)
-            {
-                SpriteCache[key] = external;
-                return external;
+                var external = LoadSpriteResource("UI/" + key) ?? LoadSpriteResource("UI/" + studioName);
+                if (external != null)
+                {
+                    SpriteCache[key] = external;
+                    return external;
+                }
             }
 
             Sprite generated = BuildProceduralSprite(key);
@@ -162,13 +178,18 @@ namespace RiverLord.UI
         {
             switch (key)
             {
-                case "panel_stone": return "ui_panel_dark";
+                case "panel_stone":
+                case "panel_dark":
+                case "modal_body": return "ui_panel_dark";
                 case "panel_parchment": return "ui_panel_parchment";
-                case "card_slate": return "ui_card_slate";
+                case "card_slate":
+                case "modal_card": return "ui_card_slate";
                 case "panel_inset": return "ui_card_slate";
                 case "top_bar": return "ui_topbar_bg";
-                case "pill_bar": return "ui_resource_pill";
-                case "header_ribbon": return "ui_header_ribbon";
+                case "pill_bar":
+                case "hud_pill": return "ui_resource_pill";
+                case "header_ribbon":
+                case "modal_header": return "ui_header_ribbon";
                 case "bottom_bar": return "ui_bottom_dock";
                 case "progress_bg": return "ui_progress_bg";
                 case "progress_gold": return "ui_progress_fill_gold";
@@ -288,7 +309,7 @@ namespace RiverLord.UI
 
             if (!string.IsNullOrEmpty(label))
             {
-                Color textColor = style == "btn_gold" ? SlateDeep : Parchment;
+                Color textColor = style == "btn_gold" ? new Color(0.22f, 0.16f, 0.06f, 1f) : Color.white;
                 var txt = Label(go.transform, "Label", label, fontSize, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.94f), TextAnchor.MiddleCenter, textColor);
                 txt.fontStyle = FontStyle.Bold;
                 txt.raycastTarget = false;
@@ -382,6 +403,97 @@ namespace RiverLord.UI
             if (go != null && go.activeSelf != active) go.SetActive(active);
         }
 
+        public static Text ModalLabel(Transform parent, string name, string text, int size, Vector2 min, Vector2 max,
+            TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            return Label(parent, name, text, size, min, max, align, ModalInk);
+        }
+
+        public static GameObject LightSheet(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            return StyledPanel(parent, name, min, max, "modal_body");
+        }
+
+        public static GameObject ModalHeaderBar(Transform parent, string name, string title, UnityEngine.Events.UnityAction onClose, bool backArrow = false)
+        {
+            var header = StyledPanel(parent, name, new Vector2(0f, 0.90f), new Vector2(1f, 1f), "modal_header");
+            if (backArrow)
+            {
+                Button(header.transform, "Back", "←", new Vector2(0.02f, 0.12f), new Vector2(0.12f, 0.88f), onClose, SkyBlue, 20);
+            }
+            Label(header.transform, "Title", title, 22, new Vector2(backArrow ? 0.14f : 0.06f, 0.10f), new Vector2(0.78f, 0.90f), TextAnchor.MiddleLeft, Color.white);
+            CloseButton(header.transform, "Close", new Vector2(0.86f, 0.14f), new Vector2(0.98f, 0.86f), onClose);
+            return header;
+        }
+
+        public static RectTransform PinSquare(GameObject go, Vector2 anchor, Vector2 pivot, Vector2 anchored, float size)
+        {
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.anchoredPosition = anchored;
+            rect.sizeDelta = new Vector2(size, size);
+            var fitter = go.GetComponent<AspectRatioFitter>() ?? go.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.None;
+            fitter.aspectRatio = 1f;
+            return rect;
+        }
+
+        public static Button CircleAction(Transform parent, string name, string glyph, string caption, Vector2 anchor, Vector2 pivot,
+            Vector2 anchored, float size, UnityEngine.Events.UnityAction action, bool emphasize = false)
+        {
+            var go = StyledPanel(parent, name, Vector2.zero, Vector2.one, "hud_circle");
+            PinSquare(go, anchor, pivot, anchored, emphasize ? size * 1.18f : size);
+            var img = go.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = GetUiSprite("hud_circle");
+            img.type = UnityEngine.UI.Image.Type.Simple;
+            img.preserveAspect = true;
+            img.color = Color.white;
+            var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => RiverLord.Feel.GameFeelManager.Instance?.Tap());
+            if (action != null) btn.onClick.AddListener(action);
+            Label(go.transform, "Glyph", glyph, emphasize ? 22 : 18, new Vector2(0.12f, 0.34f), new Vector2(0.88f, 0.88f), TextAnchor.MiddleCenter, Color.white);
+            Label(go.transform, "Cap", caption, 12, new Vector2(-0.18f, -0.38f), new Vector2(1.18f, 0.08f), TextAnchor.MiddleCenter, Color.white);
+            return btn;
+        }
+
+        public static Button HudBadge(Transform parent, string name, string caption, Vector2 anchor, Vector2 pivot,
+            Vector2 anchored, float size, UnityEngine.Events.UnityAction action, string iconKey = null)
+        {
+            var go = StyledPanel(parent, name, Vector2.zero, Vector2.one, "hud_circle");
+            PinSquare(go, anchor, pivot, anchored, size);
+            var img = go.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = GetUiSprite("hud_circle");
+            img.type = UnityEngine.UI.Image.Type.Simple;
+            img.preserveAspect = true;
+            var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => RiverLord.Feel.GameFeelManager.Instance?.Tap());
+            if (action != null) btn.onClick.AddListener(action);
+            if (!string.IsNullOrEmpty(iconKey))
+            {
+                Icon(go.transform, "Icon", iconKey, new Vector2(0.18f, 0.22f), new Vector2(0.82f, 0.86f));
+            }
+            if (!string.IsNullOrEmpty(caption))
+            {
+                Label(parent, name + "Cap", caption, 12, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
+                var cap = parent.Find(name + "Cap") as RectTransform;
+                if (cap != null)
+                {
+                    cap.anchorMin = anchor;
+                    cap.anchorMax = anchor;
+                    cap.pivot = new Vector2(pivot.x, 1f);
+                    cap.anchoredPosition = anchored + new Vector2(0f, pivot.y > 0.5f ? -size - 2f : -size - 2f);
+                    cap.sizeDelta = new Vector2(size + 28f, 22f);
+                }
+            }
+            return btn;
+        }
+
         private static string ResolvePanelStyle(Color? color)
         {
             if (!color.HasValue) return "panel_stone";
@@ -403,7 +515,7 @@ namespace RiverLord.UI
             if (c.r > 0.55f && c.g > 0.42f && c.b < 0.35f) return "btn_gold";
             if (c.g > 0.40f && c.r < 0.42f) return "btn_emerald";
             if (c.r > 0.45f && c.g < 0.28f && c.b < 0.25f) return "btn_crimson";
-            if (c.b > 0.38f && c.r < 0.34f) return "btn_steel";
+            if (c.b > 0.38f && c.r < 0.34f) return "btn_sky";
             if (c.r < 0.24f && c.g < 0.24f && c.b < 0.26f) return "btn_slate";
             return "btn_bronze";
         }
@@ -427,6 +539,13 @@ namespace RiverLord.UI
                         new Color(0.72f, 0.56f, 0.30f, 1f),
                         new Color(0.36f, 0.27f, 0.14f, 1f),
                         true);
+                case "modal_body":
+                    return MakeBeveledFrame(128, 128, 18, 28,
+                        BodyIce,
+                        new Color(0.80f, 0.85f, 0.91f, 1f),
+                        CardBorder,
+                        new Color(0.62f, 0.70f, 0.80f, 1f),
+                        false);
                 case "panel_parchment":
                     return MakeBeveledFrame(128, 128, 12, 26,
                         new Color(0.34f, 0.27f, 0.18f, 0.96f),
@@ -441,11 +560,24 @@ namespace RiverLord.UI
                         new Color(0.58f, 0.50f, 0.34f, 0.92f),
                         new Color(0.28f, 0.24f, 0.16f, 1f),
                         false);
+                case "modal_card":
+                    return MakeBeveledFrame(96, 96, 14, 22,
+                        CardIce,
+                        new Color(0.90f, 0.93f, 0.96f, 1f),
+                        CardBorder,
+                        new Color(0.70f, 0.76f, 0.84f, 1f),
+                        false);
                 case "header_ribbon":
                     return MakeBarFrame(128, 48,
                         new Color(0.42f, 0.30f, 0.16f, 0.96f),
                         new Color(0.28f, 0.18f, 0.10f, 0.98f),
                         new Color(0.82f, 0.66f, 0.32f, 0.95f),
+                        true);
+                case "modal_header":
+                    return MakeBarFrame(128, 48,
+                        HeaderSlate,
+                        new Color(0.18f, 0.24f, 0.33f, 1f),
+                        new Color(0.42f, 0.54f, 0.68f, 0.95f),
                         true);
                 case "progress_bg":
                     return MakeRoundedPill(64, 32,
@@ -494,35 +626,46 @@ namespace RiverLord.UI
                         new Color(0.50f, 0.35f, 0.19f, 1f),
                         new Color(0.30f, 0.20f, 0.11f, 1f),
                         new Color(0.84f, 0.68f, 0.36f, 1f));
-                case "btn_gold":
-                    return MakeButtonFrame(128, 64, 12, 22,
-                        new Color(0.86f, 0.69f, 0.30f, 1f),
-                        new Color(0.60f, 0.44f, 0.16f, 1f),
-                        new Color(0.98f, 0.88f, 0.56f, 1f));
                 case "btn_emerald":
                     return MakeButtonFrame(128, 64, 12, 22,
-                        new Color(0.28f, 0.62f, 0.34f, 1f),
-                        new Color(0.16f, 0.38f, 0.20f, 1f),
-                        new Color(0.64f, 0.86f, 0.58f, 1f));
+                        Emerald,
+                        new Color(0.22f, 0.52f, 0.16f, 1f),
+                        new Color(0.72f, 0.92f, 0.58f, 1f));
                 case "btn_crimson":
                     return MakeButtonFrame(128, 64, 12, 22,
                         new Color(0.70f, 0.24f, 0.20f, 1f),
                         new Color(0.44f, 0.13f, 0.12f, 1f),
                         new Color(0.92f, 0.58f, 0.46f, 1f));
                 case "btn_steel":
+                case "btn_sky":
                     return MakeButtonFrame(128, 64, 12, 22,
-                        new Color(0.28f, 0.46f, 0.64f, 1f),
-                        new Color(0.16f, 0.28f, 0.42f, 1f),
-                        new Color(0.64f, 0.80f, 0.94f, 1f));
+                        SkyBlue,
+                        SkyLip,
+                        new Color(0.64f, 0.84f, 0.98f, 1f));
+                case "btn_gold":
+                    return MakeButtonFrame(128, 64, 12, 22,
+                        Amber,
+                        new Color(0.78f, 0.50f, 0.10f, 1f),
+                        new Color(0.99f, 0.88f, 0.52f, 1f));
                 case "btn_slate":
                     return MakeButtonFrame(128, 64, 10, 20,
                         new Color(0.22f, 0.25f, 0.30f, 0.96f),
                         new Color(0.13f, 0.15f, 0.19f, 0.98f),
                         new Color(0.64f, 0.52f, 0.30f, 0.92f));
                 case "pill_bar":
+                case "hud_pill":
                     return MakeRoundedPill(64, 32,
-                        new Color(0.10f, 0.12f, 0.14f, 0.92f),
-                        new Color(0.58f, 0.48f, 0.28f, 0.85f));
+                        HudGlass,
+                        new Color(0.28f, 0.36f, 0.48f, 0.90f));
+                case "hud_circle":
+                    return MakeCircleBadge(96,
+                        new Color(0.28f, 0.58f, 0.90f, 1f),
+                        SkyLip,
+                        new Color(0.78f, 0.90f, 1f, 1f));
+                case "quest_pill":
+                    return MakeRoundedPill(96, 40,
+                        QuestBlue,
+                        new Color(0.62f, 0.82f, 1f, 0.95f));
                 case "badge_circle":
                     return MakeCircleBadge(48,
                         new Color(0.86f, 0.20f, 0.18f, 1f),

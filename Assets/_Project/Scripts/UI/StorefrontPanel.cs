@@ -62,13 +62,10 @@ namespace RiverLord.UI
         private void BuildStore(Transform canvas)
         {
             _storeRoot = VillageUiKit.ModalBackdrop(canvas, "StorePanel", CloseAll);
-            var card = VillageUiKit.StyledPanel(_storeRoot.transform, "Card", new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.89f), "panel_stone");
-            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.985f));
-            VillageUiKit.Icon(card.transform, "ShopIcon", "shop", new Vector2(0.05f, 0.90f), new Vector2(0.12f, 0.975f));
-            VillageUiKit.Label(card.transform, "StoreTitle", "Mağaza", 22, new Vector2(0.13f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(card.transform, "StoreClose", new Vector2(0.84f, 0.89f), new Vector2(0.96f, 0.985f), CloseAll);
-            VillageUiKit.Button(card.transform, "StoreRestore", "Geri Yükle", new Vector2(0.05f, 0.82f), new Vector2(0.48f, 0.885f), () => StoreManager.Instance?.Restore(), VillageUiKit.Slate, 14);
-            VillageUiKit.Button(card.transform, "StoreMonthly", "Kart Ödülü", new Vector2(0.52f, 0.82f), new Vector2(0.95f, 0.885f), () => StoreManager.Instance?.TryClaimMonthlyCard(), VillageUiKit.Gold, 14);
+            var card = VillageUiKit.LightSheet(_storeRoot.transform, "Card", new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.89f));
+            VillageUiKit.ModalHeaderBar(card.transform, "Header", "Mağaza", CloseAll, true);
+            VillageUiKit.Button(card.transform, "StoreRestore", "Geri Yükle", new Vector2(0.05f, 0.82f), new Vector2(0.48f, 0.885f), () => StoreManager.Instance?.Restore(), VillageUiKit.SkyBlue, 14);
+            VillageUiKit.Button(card.transform, "StoreMonthly", "Kart Ödülü", new Vector2(0.52f, 0.82f), new Vector2(0.95f, 0.885f), () => StoreManager.Instance?.TryClaimMonthlyCard(), VillageUiKit.Amber, 14);
 
             var listPanel = VillageUiKit.StyledPanel(card.transform, "OfferList", new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.80f), "panel_inset");
             _list = listPanel.transform;
@@ -78,11 +75,9 @@ namespace RiverLord.UI
         private void BuildPass(Transform canvas)
         {
             _passRoot = VillageUiKit.ModalBackdrop(canvas, "RiverPassPanel", CloseAll);
-            var card = VillageUiKit.StyledPanel(_passRoot.transform, "Card", new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.85f), "panel_stone");
-            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.87f), new Vector2(0.78f, 0.98f));
-            VillageUiKit.Label(card.transform, "PassTitle", "Nehir Pass", 22, new Vector2(0.06f, 0.88f), new Vector2(0.70f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(card.transform, "PassClose", new Vector2(0.84f, 0.87f), new Vector2(0.96f, 0.98f), CloseAll);
-            _passBody = VillageUiKit.Label(card.transform, "PassBody", "", 16, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.85f), TextAnchor.UpperLeft, VillageUiKit.Ink);
+            var card = VillageUiKit.LightSheet(_passRoot.transform, "Card", new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.85f));
+            VillageUiKit.ModalHeaderBar(card.transform, "Header", "Nehir Pass", CloseAll, true);
+            _passBody = VillageUiKit.ModalLabel(card.transform, "PassBody", "", 16, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.85f), TextAnchor.UpperLeft);
             VillageUiKit.Button(card.transform, "PassClaimFree", "Ücretsiz Ödül", new Vector2(0.06f, 0.17f), new Vector2(0.48f, 0.27f), ClaimFree, VillageUiKit.Green, 15);
             VillageUiKit.Button(card.transform, "PassClaimPremium", "Premium Ödül", new Vector2(0.52f, 0.17f), new Vector2(0.94f, 0.27f), ClaimPremium, VillageUiKit.Gold, 15);
             VillageUiKit.Button(card.transform, "PassBuy", "Nehir Pass Al", new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.15f), () => StoreManager.Instance?.Purchase(IAPCatalog.RiverPass, (_, __) => RefreshPass()), VillageUiKit.Wood, 17);
@@ -102,9 +97,9 @@ namespace RiverLord.UI
                 float rowH = 1f / count;
                 float yMax = 1f - i * rowH;
                 float yMin = yMax - rowH + 0.012f;
-                var row = VillageUiKit.StyledPanel(_list, "Offer_" + product.sku, new Vector2(0.015f, yMin), new Vector2(0.985f, yMax - 0.008f), "panel_stone");
+                var row = VillageUiKit.StyledPanel(_list, "Offer_" + product.sku, new Vector2(0.015f, yMin), new Vector2(0.985f, yMax - 0.008f), "modal_card");
                 string extra = StoreManager.Instance != null && StoreManager.Instance.FirstDoubleAvailable(product.sku) ? "  · İlk alım 2x" : "";
-                VillageUiKit.Label(row.transform, "OfferText", $"{product.titleTr}{extra}\n{product.descriptionTr}", 14, new Vector2(0.03f, 0.08f), new Vector2(0.68f, 0.92f), TextAnchor.MiddleLeft, VillageUiKit.Ink);
+                VillageUiKit.ModalLabel(row.transform, "OfferText", $"{product.titleTr}{extra}\n{product.descriptionTr}", 14, new Vector2(0.03f, 0.08f), new Vector2(0.68f, 0.92f), TextAnchor.MiddleLeft);
                 string sku = product.sku;
                 string price = StoreManager.Instance != null ? StoreManager.Instance.PriceLabel(sku) : $"${product.usdPrice:0.00}";
                 VillageUiKit.Button(row.transform, "Buy", price, new Vector2(0.70f, 0.16f), new Vector2(0.97f, 0.84f), () =>

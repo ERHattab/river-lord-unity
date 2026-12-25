@@ -19,6 +19,7 @@ namespace RiverLord.Art
             instance.transform.localRotation = Quaternion.identity;
             instance.transform.localScale = Vector3.one * scale;
             StripColliders(instance);
+            BindImportedClips(instance, prefab);
             RiverLord.Presentation.GltfClipAnimator.EnsureOn(instance, bobIfNoClips: false);
             return instance;
         }
@@ -31,6 +32,7 @@ namespace RiverLord.Art
                 return;
             }
 
+            GltfImport import = null;
             try
             {
                 string fullPath = assetPath;
@@ -46,10 +48,11 @@ namespace RiverLord.Art
                     return;
                 }
 
-                var import = new GltfImport();
+                import = new GltfImport();
                 bool loaded = await import.Load("file://" + fullPath);
                 if (!loaded)
                 {
+                    import.Dispose();
                     onDone?.Invoke(null);
                     return;
                 }
@@ -60,16 +63,65 @@ namespace RiverLord.Art
                 root.transform.localScale = Vector3.one * scale;
                 await import.InstantiateMainSceneAsync(root.transform);
                 StripColliders(root);
+
+                var handle = root.GetComponent<GltfImportHandle>() ?? root.AddComponent<GltfImportHandle>();
+                handle.Import = import;
+                import = null;
+
                 MedievalPaletteNormalizer.Apply(root);
-                RiverLord.Presentation.GltfClipAnimator.EnsureOn(root, bobIfNoClips: false);
+                var clips = handle.Import != null ? handle.Import.GetAnimationClips() : null;
+                var animator = RiverLord.Presentation.GltfClipAnimator.EnsureOn(root, bobIfNoClips: true);
+                if (animator != null && clips != null && clips.Length > 0)
+                {
+                    animator.BindExternalClips(clips);
+                }
                 onDone?.Invoke(root);
             }
             catch (Exception ex)
             {
+                import?.Dispose();
                 Debug.LogWarning($"[River Lord] GLB yüklenemedi ({assetPath}): {ex.Message}");
                 onDone?.Invoke(null);
             }
         }
+
+        public static void BindImportedClips(GameObject instance, GameObject prefab)
+        {
+            if (instance == null) return;
+            var animator = instance.GetComponent<RiverLord.Presentation.GltfClipAnimator>()
+                           ?? instance.GetComponentInChildren<RiverLord.Presentation.GltfClipAnimator>(true);
+#if UNITY_EDITOR
+            var clips = LoadClipsFromAsset(prefab != null ? prefab : instance);
+            if (clips != null && clips.Length > 0)
+            {
+                if (animator == null)
+                {
+                    animator = RiverLord.Presentation.GltfClipAnimator.EnsureOn(instance, bobIfNoClips: false);
+                }
+                animator?.BindExternalClips(clips);
+            }
+#endif
+        }
+
+#if UNITY_EDITOR
+        private static AnimationClip[] LoadClipsFromAsset(GameObject source)
+        {
+            if (source == null) return null;
+            string path = UnityEditor.AssetDatabase.GetAssetPath(source);
+            if (string.IsNullOrEmpty(path)) return null;
+            var assets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path);
+            if (assets == null || assets.Length == 0) return null;
+            var list = new System.Collections.Generic.List<AnimationClip>();
+            for (int i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is AnimationClip clip && clip != null && !clip.name.StartsWith("__preview", StringComparison.Ordinal))
+                {
+                    list.Add(clip);
+                }
+            }
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+#endif
 
         public static void StripColliders(GameObject root)
         {

@@ -165,7 +165,7 @@ namespace RiverLord.Cutscenes
                 t += Time.deltaTime;
                 if (_lord != null)
                 {
-                    _lord.transform.position = Vector3.Lerp(start, end, t / 3.2f);
+                    _lord.transform.position = RiverLord.World.WalkableBounds.ClampToWalkable(Vector3.Lerp(start, end, t / 3.2f));
                     _lord.transform.rotation = Quaternion.LookRotation((end - start).normalized);
                     _lord.animator?.SetLocomotion(5f);
                     if (_lord.mount != null) _lord.mount.moving = true;

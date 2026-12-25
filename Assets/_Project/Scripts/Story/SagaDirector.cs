@@ -191,7 +191,7 @@ namespace RiverLord.Story
                 }
                 if (actor != null && beat.actorMove.sqrMagnitude > 0.01f)
                 {
-                    actor.position = Vector3.Lerp(actorStart, beat.actorMove, u);
+                    actor.position = WalkableBounds.ClampToWalkable(Vector3.Lerp(actorStart, beat.actorMove, u));
                 }
                 if (beat.lordCharge && _lord != null)
                 {

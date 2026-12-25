@@ -24,11 +24,11 @@ namespace RiverLord.UI
             }
             _built = true;
 
-            _root = VillageUiKit.StyledPanel(canvas, "QuestTracker", new Vector2(0.04f, 0.11f), new Vector2(0.72f, 0.17f), "panel_parchment");
+            _root = VillageUiKit.StyledPanel(canvas, "QuestTracker", new Vector2(0.04f, 0.11f), new Vector2(0.72f, 0.17f), "quest_pill");
             var btn = _root.GetComponent<Button>() ?? _root.AddComponent<Button>();
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() => QuestGuidanceManager.Instance?.TapCurrentObjective());
-            _label = VillageUiKit.Label(_root.transform, "QuestTrackerLabel", "", 15, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, VillageUiKit.Ink);
+            _label = VillageUiKit.Label(_root.transform, "QuestTrackerLabel", "", 15, new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, Color.white);
 
             if (QuestGuidanceManager.Instance != null)
             {
@@ -46,6 +46,11 @@ namespace RiverLord.UI
         }
 
         private void HandleQuest(GuidedQuest quest) => Refresh();
+
+        public void SetCombatHidden(bool hidden)
+        {
+            if (_root != null) _root.SetActive(!hidden);
+        }
 
         public void Refresh()
         {

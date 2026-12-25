@@ -81,7 +81,7 @@ namespace RiverLord.World
                 if (w?.rig == null || w.path == null || w.path.Length == 0) continue;
                 Vector3 target = w.path[w.index];
                 Vector3 pos = w.rig.transform.position;
-                Vector3 next = Vector3.MoveTowards(pos, target, w.speed * Time.deltaTime);
+                Vector3 next = WalkableBounds.ClampToWalkable(Vector3.MoveTowards(pos, target, w.speed * Time.deltaTime));
                 Vector3 delta = next - pos;
                 w.rig.transform.position = next;
                 if (delta.sqrMagnitude > 0.0001f)
