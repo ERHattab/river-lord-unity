@@ -76,10 +76,14 @@ namespace RiverLord.Core
     [Serializable]
     public sealed class RiverLordSaveData
     {
-        public int SchemaVersion = 1;
+        public int SchemaVersion = 2;
         public string PlayerId = "local-lord";
         public long LastSavedUtcTicks;
+        public long FirstSessionUtcTicks;
         public string LastDailyResetDate = "";
+        public string LastDecreeClaimDate = "";
+        public int StoryEra = 1;
+        public int GuidedQuestIndex;
 
         // Economy
         public long Gold = 350;
@@ -88,10 +92,15 @@ namespace RiverLord.Core
         public long Food = 200;
         public long Diamonds = 250;
         public long ForgeStones = 25;
-        public long HeroShards = 15;
+        public long HeroShards = 25;
 
         // Progression
         public bool SecondBuilderUnlocked;
+        public long BuilderLeaseUntilUtcTicks;
+        public long MonthlyCardUntilUtcTicks;
+        public string MonthlyCardLastClaimDate = "";
+        public List<string> PurchasedProductIds = new List<string>();
+        public List<string> FirstDoubleConsumedSkus = new List<string>();
         public int TerritoryStage;
         public int HighestExpeditionStage;
         public int DailyReplayRewardsUsed;
@@ -186,7 +195,7 @@ namespace RiverLord.Core
             try
             {
                 EnsureListsInitialized();
-                Data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
+                Data.LastSavedUtcTicks = UtcClock.UtcTicks;
                 string json = JsonUtility.ToJson(Data, true);
                 File.WriteAllText(SavePath, json);
 
@@ -210,12 +219,11 @@ namespace RiverLord.Core
             var report = new OfflineEarningsReport();
             if (Data.LastSavedUtcTicks <= 0)
             {
-                Data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
+                Data.LastSavedUtcTicks = UtcClock.UtcTicks;
                 return report;
             }
 
-            DateTime lastUtc = new DateTime(Data.LastSavedUtcTicks, DateTimeKind.Utc);
-            double elapsedSec = Math.Max(0.0, (DateTime.UtcNow - lastUtc).TotalSeconds);
+            double elapsedSec = UtcClock.SecondsSince(Data.LastSavedUtcTicks);
             if (elapsedSec < 60.0) return report;
 
             double maxSec = MaxOfflineHours * 3600.0;
@@ -238,7 +246,7 @@ namespace RiverLord.Core
                 GameEvents.RaiseOfflineEarningsGranted(report);
             }
 
-            Data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
+            Data.LastSavedUtcTicks = UtcClock.UtcTicks;
             return report;
         }
 
@@ -259,14 +267,19 @@ namespace RiverLord.Core
             Data.ClaimedPremiumPassTiers ??= new List<int>();
             Data.CompletedCutsceneIds ??= new List<string>();
             Data.CompletedDailyQuestIds ??= new List<string>();
+            Data.PurchasedProductIds ??= new List<string>();
+            Data.FirstDoubleConsumedSkus ??= new List<string>();
+            if (Data.FirstSessionUtcTicks <= 0) Data.FirstSessionUtcTicks = UtcClock.UtcTicks;
+            if (Data.SchemaVersion < 2) Data.SchemaVersion = 2;
         }
 
         private static RiverLordSaveData CreateStarterSave()
         {
             return new RiverLordSaveData
             {
-                LastSavedUtcTicks = DateTime.UtcNow.Ticks,
-                LastDailyResetDate = DateTime.Now.ToString("yyyy-MM-dd"),
+                LastSavedUtcTicks = UtcClock.UtcTicks,
+                FirstSessionUtcTicks = UtcClock.UtcTicks,
+                LastDailyResetDate = UtcClock.TodayKey,
                 SpeedUps = new List<SpeedUpSaveEntry>
                 {
                     new SpeedUpSaveEntry { Kind = SpeedUpKind.Min1, Count = 6 },

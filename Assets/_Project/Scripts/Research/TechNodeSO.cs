@@ -55,9 +55,8 @@ namespace RiverLord.Research
         /// </summary>
         public double GetDurationSeconds(int targetLevel, float researchSpeedMult = 1f)
         {
-            double t = Mathf.Clamp01((targetLevel - 1f) / Mathf.Max(1f, maxLevel - 1f));
-            double seconds = 8.0 * Math.Pow(21600.0, t);
-            return Math.Max(3.0, Math.Round(seconds / Mathf.Max(0.25f, researchSpeedMult)));
+            return RiverLord.Progression.YearEconomyConfig.LoadOrFallback()
+                .ResearchSeconds(targetLevel, maxLevel, researchSpeedMult);
         }
     }
 }

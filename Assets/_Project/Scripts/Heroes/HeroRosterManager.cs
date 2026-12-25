@@ -133,6 +133,7 @@ namespace RiverLord.Heroes
 
             GameManager.Instance.Audio?.PlaySfx("levelup");
             GameEvents.RaiseHeroUpdated(heroId, entry.Level, entry.Stars);
+            GameManager.Instance.Quests?.Refresh();
             return true;
         }
 
@@ -178,6 +179,7 @@ namespace RiverLord.Heroes
 
             GameManager.Instance.Audio?.PlaySfx("forge");
             GameEvents.RaiseHeroUpdated(heroId, entry.Level, entry.Stars);
+            GameManager.Instance.Quests?.Refresh();
             return true;
         }
 

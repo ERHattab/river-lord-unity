@@ -28,6 +28,25 @@ namespace RiverLord.Characters
 
             string resolvedId = ResolveCharacterArtId(characterId);
             GameObject visual = StudioArtSpawner.TrySpawnCharacter(resolvedId, root.transform, Vector3.zero);
+            if (visual != null && !CharacterMeshGuard.IsUsableHumanoid(visual, resolvedId))
+            {
+                UnityEngine.Object.Destroy(visual);
+                visual = null;
+                resolvedId = ResolveFallbackHumanoid(characterId);
+                if (!string.IsNullOrEmpty(resolvedId) && resolvedId != characterId)
+                {
+                    visual = StudioArtSpawner.TrySpawnCharacter(resolvedId, root.transform, Vector3.zero);
+                    if (visual != null && !CharacterMeshGuard.IsUsableHumanoid(visual, resolvedId))
+                    {
+                        UnityEngine.Object.Destroy(visual);
+                        visual = null;
+                    }
+                }
+            }
+            if (visual == null && resolvedId == "axe_raider")
+            {
+                resolvedId = ResolveFallbackHumanoid(characterId);
+            }
             bool waitingForGlb = visual == null && !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(resolvedId));
             if (waitingForGlb)
             {
@@ -42,6 +61,15 @@ namespace RiverLord.Characters
                     else if (go != null)
                     {
                         StudioArtSpawner.FinishImported(go, resolvedId, true);
+                        if (!CharacterMeshGuard.IsUsableHumanoid(go, resolvedId))
+                        {
+                            UnityEngine.Object.Destroy(go);
+                            if (root.transform.Find("BodyRoot") == null)
+                            {
+                                BuildProceduralBody(root.transform, characterId);
+                            }
+                            return;
+                        }
                         var body = root.transform.Find("BodyRoot");
                         if (body != null) UnityEngine.Object.Destroy(body.gameObject);
                         AttachWeaponsToImported(root.transform, characterId);
@@ -145,6 +173,21 @@ namespace RiverLord.Characters
             return characterId;
         }
 
+        private static string ResolveFallbackHumanoid(string characterId)
+        {
+            string[] fallbacks = CharacterFallbacks(characterId);
+            for (int i = 0; i < fallbacks.Length; i++)
+            {
+                if (fallbacks[i] == characterId) continue;
+                if (AssetOverrideRegistry.LoadCharacterModel(fallbacks[i]) != null
+                    || !string.IsNullOrEmpty(AssetOverrideRegistry.ResolveCharacterGlbPath(fallbacks[i])))
+                {
+                    return fallbacks[i];
+                }
+            }
+            return characterId;
+        }
+
         private static string[] CharacterFallbacks(string characterId)
         {
             switch (characterId)
@@ -157,6 +200,7 @@ namespace RiverLord.Characters
                 case "boss":
                 case "keeper": return new[] { "boss_wyvern", "keeper", "dam_guard" };
                 case "beast": return new[] { "enemy_dire_wolf", "beast" };
+                case "axe_raider": return new[] { "warrior_cc0", "dam_guard", "enemy_orc_warrior", "char_male_long" };
                 default: return new[] { characterId + "_cc0" };
             }
         }

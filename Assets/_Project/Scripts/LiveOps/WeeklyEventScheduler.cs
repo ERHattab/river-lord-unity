@@ -46,7 +46,7 @@ namespace RiverLord.LiveOps
             _save = save;
 
             // Weekly rotation based on ISO week number
-            int weekIndex = (DateTime.UtcNow.DayOfYear / 7) % 3;
+            int weekIndex = (UtcClock.Now.DayOfYear / 7) % 3;
             ActiveWeeklyEvent = (WeeklyEventType)weekIndex;
             ActiveEventTitleTr = ActiveWeeklyEvent switch
             {
@@ -58,7 +58,7 @@ namespace RiverLord.LiveOps
             GameEvents.RaiseWeeklyEventChanged(ActiveWeeklyEvent.ToString());
 
             // Local-date daily quest reset
-            string today = DateTime.Now.ToString("yyyy-MM-dd");
+            string today = UtcClock.TodayKey;
             if (_save.LastDailyResetDate != today)
             {
                 _save.LastDailyResetDate = today;

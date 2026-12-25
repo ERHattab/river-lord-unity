@@ -4,11 +4,15 @@ using UnityEngine.SceneManagement;
 using RiverLord.Audio;
 using RiverLord.Buildings;
 using RiverLord.Combat;
+using RiverLord.Core.AddressablesFlow;
 using RiverLord.Cutscenes;
 using RiverLord.Economy;
 using RiverLord.Heroes;
 using RiverLord.LiveOps;
+using RiverLord.Monetization;
+using RiverLord.Progression;
 using RiverLord.Research;
+using RiverLord.Story;
 using RiverLord.Territory;
 using RiverLord.World;
 
@@ -49,6 +53,12 @@ namespace RiverLord.Core
         [SerializeField] private NehirYoluPassManager passManager;
         [SerializeField] private WeeklyEventScheduler weeklyEventScheduler;
         [SerializeField] private AudioManager audioManager;
+        [SerializeField] private FeatureUnlockManager featureUnlockManager;
+        [SerializeField] private QuestGuidanceManager questGuidanceManager;
+        [SerializeField] private SagaDirector sagaDirector;
+        [SerializeField] private StoreManager storeManager;
+        [SerializeField] private AddressablesDownloadManager addressablesDownloadManager;
+        [SerializeField] private HospitalDirector hospitalDirector;
 
         public GameFlowState CurrentState { get; private set; } = GameFlowState.Boot;
 
@@ -65,6 +75,23 @@ namespace RiverLord.Core
         public NehirYoluPassManager Pass => passManager;
         public WeeklyEventScheduler WeeklyEvents => weeklyEventScheduler;
         public AudioManager Audio => audioManager;
+        public FeatureUnlockManager Features => featureUnlockManager;
+        public QuestGuidanceManager Quests => questGuidanceManager;
+        public SagaDirector Saga => sagaDirector;
+        public StoreManager Store => storeManager;
+        public AddressablesDownloadManager Addressables => addressablesDownloadManager;
+        public HospitalDirector Hospital => hospitalDirector;
+
+        public int LordshipDay
+        {
+            get
+            {
+                long start = saveManager?.Data?.FirstSessionUtcTicks ?? 0;
+                if (start <= 0) return 1;
+                double days = UtcClock.SecondsSince(start) / 86400.0;
+                return Math.Max(1, (int)Math.Floor(days) + 1);
+            }
+        }
 
         private void Awake()
         {
@@ -117,6 +144,12 @@ namespace RiverLord.Core
             passManager ??= GetComponentInChildren<NehirYoluPassManager>() ?? gameObject.AddComponent<NehirYoluPassManager>();
             weeklyEventScheduler ??= GetComponentInChildren<WeeklyEventScheduler>() ?? gameObject.AddComponent<WeeklyEventScheduler>();
             audioManager ??= GetComponentInChildren<AudioManager>() ?? gameObject.AddComponent<AudioManager>();
+            featureUnlockManager ??= GetComponentInChildren<FeatureUnlockManager>() ?? gameObject.AddComponent<FeatureUnlockManager>();
+            questGuidanceManager ??= GetComponentInChildren<QuestGuidanceManager>() ?? gameObject.AddComponent<QuestGuidanceManager>();
+            sagaDirector ??= GetComponentInChildren<SagaDirector>() ?? gameObject.AddComponent<SagaDirector>();
+            storeManager ??= GetComponentInChildren<StoreManager>() ?? gameObject.AddComponent<StoreManager>();
+            addressablesDownloadManager ??= GetComponentInChildren<AddressablesDownloadManager>() ?? gameObject.AddComponent<AddressablesDownloadManager>();
+            hospitalDirector ??= GetComponentInChildren<HospitalDirector>() ?? gameObject.AddComponent<HospitalDirector>();
         }
 
         public void InitializeSession()
@@ -132,6 +165,10 @@ namespace RiverLord.Core
             territoryManager.ApplyStage(saveManager.Data.TerritoryStage, instant: true);
             passManager.InitializeFromSave(saveManager.Data);
             weeklyEventScheduler.RefreshSchedule(saveManager.Data);
+            featureUnlockManager.InitializeFromSave(saveManager.Data);
+            hospitalDirector.InitializeFromSave(saveManager.Data);
+            storeManager.InitializeFromSave(saveManager.Data);
+            questGuidanceManager.InitializeFromSave(saveManager.Data);
 
             // Grant offline earnings capped at 8 hours
             var rates = buildingManager.GetTotalProductionPerMinute(researchManager.GetProductionMultiplier());

@@ -11,7 +11,13 @@ namespace RiverLord.Art
     {
         public static GameObject TrySpawnCharacter(string id, Transform parent, Vector3 localPos)
         {
-            return TrySpawnPrefab(AssetOverrideRegistry.LoadCharacterModel(id), id, parent, localPos, true);
+            var instance = TrySpawnPrefab(AssetOverrideRegistry.LoadCharacterModel(id), id, parent, localPos, true);
+            if (instance != null && !CharacterMeshGuard.IsUsableHumanoid(instance, id))
+            {
+                UnityEngine.Object.Destroy(instance);
+                return null;
+            }
+            return instance;
         }
 
         public static GameObject TrySpawnEnvironment(string id, Transform parent, Vector3 localPos)

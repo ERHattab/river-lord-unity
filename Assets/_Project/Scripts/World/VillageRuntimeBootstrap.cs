@@ -6,6 +6,7 @@ using RiverLord.Combat;
 using RiverLord.Core;
 using RiverLord.Cutscenes;
 using RiverLord.Presentation;
+using RiverLord.Story;
 using RiverLord.Territory;
 using RiverLord.UI;
 
@@ -59,12 +60,22 @@ namespace RiverLord.World
             EnsureHeroes(world);
             EnsureTerritoryMarkers();
             EnsureSystems(world);
+            if (GameManager.Instance != null && SaveManager.Instance?.Data != null)
+            {
+                GameManager.Instance.Features?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Hospital?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Store?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Quests?.InitializeFromSave(SaveManager.Instance.Data);
+            }
             PolishHud();
 
             var opening = GetComponent<OpeningCinematicDirector>() ?? gameObject.AddComponent<OpeningCinematicDirector>();
             var life = GetComponent<VillageLifeDirector>() ?? gameObject.AddComponent<VillageLifeDirector>();
+            var saga = GetComponent<SagaDirector>() ?? gameObject.AddComponent<SagaDirector>();
+            if (GetComponent<CinematicOverlayController>() == null) gameObject.AddComponent<CinematicOverlayController>();
             life.Populate(world);
             opening.Bind(world, life);
+            saga.Bind(world, life);
             opening.TryPlayOpening();
         }
 
@@ -227,6 +238,10 @@ namespace RiverLord.World
             CreateBeacon(2, "Doğu Taş Ocağı", new Vector3(12f, 0f, 5f));
             CreateBeacon(3, "Güney Gözcü Tepesi", new Vector3(0f, 0f, -16f));
             CreateBeacon(4, "Yukarı Baraj Kapısı", new Vector3(0f, 0f, 18f));
+            CreateBeacon(5, "Demir Geçit", new Vector3(16f, 0f, 10f));
+            CreateBeacon(6, "Gümüş Kanyon", new Vector3(-16f, 0f, 12f));
+            CreateBeacon(7, "Vasal Kıyı", new Vector3(14f, 0f, -14f));
+            CreateBeacon(8, "İmparatorluk Ucu", new Vector3(0f, 0f, 24f));
         }
 
         private static void CreateBeacon(int stage, string name, Vector3 pos)
@@ -274,6 +289,10 @@ namespace RiverLord.World
 
             var hud = canvas.GetComponent<UIPanelController>() ?? canvas.GetComponentInChildren<UIPanelController>();
             hud?.EnsureStudioChrome();
+            var tracker = canvas.GetComponent<QuestTrackerHud>() ?? canvas.gameObject.AddComponent<QuestTrackerHud>();
+            tracker.EnsureBuilt(canvas.transform);
+            var store = canvas.GetComponent<StorefrontPanel>() ?? canvas.gameObject.AddComponent<StorefrontPanel>();
+            store.EnsureBuilt(canvas.transform);
         }
     }
 }

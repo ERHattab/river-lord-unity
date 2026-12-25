@@ -55,12 +55,20 @@ namespace RiverLord.UI
             _activeTarget = target;
             if (breadcrumbLine != null) breadcrumbLine.enabled = true;
 
-            Camera cam = Camera.main;
-            if (cam != null)
+            var villageCam = RiverLord.Presentation.VillageCameraController.Instance;
+            if (villageCam != null)
             {
-                Vector3 camPos = cam.transform.position;
-                cam.transform.position = new Vector3(target.position.x, camPos.y, target.position.z - 12f);
-                cam.transform.LookAt(target.position);
+                villageCam.FocusOn(target.position);
+            }
+            else
+            {
+                Camera cam = Camera.main;
+                if (cam != null)
+                {
+                    Vector3 camPos = cam.transform.position;
+                    cam.transform.position = new Vector3(target.position.x, camPos.y, target.position.z - 12f);
+                    cam.transform.LookAt(target.position);
+                }
             }
 
             if (!string.IsNullOrEmpty(reasonLabelTr))

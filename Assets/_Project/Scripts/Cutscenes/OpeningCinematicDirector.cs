@@ -49,8 +49,27 @@ namespace RiverLord.Cutscenes
 
         public void TryPlayOpening()
         {
-            var save = SaveManager.Instance?.Data;
-            if (save != null && save.CompletedCutsceneIds != null && save.CompletedCutsceneIds.Contains(OpeningId))
+            var saga = RiverLord.Story.SagaDirector.Instance ?? GameManager.Instance?.Saga;
+            if (saga != null)
+            {
+                var save = SaveManager.Instance?.Data;
+                if (save != null && save.CompletedCutsceneIds != null && save.CompletedCutsceneIds.Contains(OpeningId))
+                {
+                    GameEvents.RaiseToast("Yol açık — görev şeridine dokun, hedefe yürü.");
+                    RiverLord.Story.QuestGuidanceManager.Instance?.Refresh();
+                    return;
+                }
+                saga.TryPlay(OpeningId, () =>
+                {
+                    GameEvents.RaiseToast("İlk emir: Beylik Konağı'nı yükselt.");
+                    Object.FindFirstObjectByType<UI.OneTapGuideRouter>()?.RouteToTarget("well", "Beylik Konağı");
+                    RiverLord.Story.QuestGuidanceManager.Instance?.Refresh();
+                });
+                return;
+            }
+
+            var fallbackSave = SaveManager.Instance?.Data;
+            if (fallbackSave != null && fallbackSave.CompletedCutsceneIds != null && fallbackSave.CompletedCutsceneIds.Contains(OpeningId))
             {
                 GameEvents.RaiseToast("Beylik Konağı'nı yükselt — ilk taş senin elinde.");
                 Object.FindFirstObjectByType<UI.UIPanelController>()?.OpenBuildingUpgradeCard("well");
@@ -61,6 +80,12 @@ namespace RiverLord.Cutscenes
 
         public void ReplayOpening()
         {
+            var saga = RiverLord.Story.SagaDirector.Instance ?? GameManager.Instance?.Saga;
+            if (saga != null)
+            {
+                saga.ReplayLatest();
+                return;
+            }
             if (_playing) return;
             StartCoroutine(RunOpening());
         }

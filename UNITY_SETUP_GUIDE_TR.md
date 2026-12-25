@@ -50,7 +50,16 @@ Ender için 2 adım:
 1. Terminalde: `git pull`
 2. Unity 6.7 LTS (`6000.7.1f1`) ile projeyi aç, derleme bitsin, **River Lord → Setup Project (One-Click)** çalıştır, sonra **▶ Play**.
 
-İlk açılışta canlı vadide akın sinematiği başlar. **Atla** ile geçebilir, HUD'daki **Sinematik** ile yeniden izleyebilirsin. Binalara, kahramanlara, görev şeridine ve **Güç** tuşuna dokun — boss aşamalarında çok evreli Kaynak Bekçisi savaşı açılır.
+İlk açılışta canlı vadide akın sinematiği başlar. **Atla** ile geçebilir, HUD'daki **Sinematik** ile yeniden izleyebilirsin. Görev şeridi 1. dakikadan itibaren yolu gösterir; şeride dokununca kamera hedefe gider. Binalara, kahramanlara ve **Güç** tuşuna dokun — boss aşamalarında çok evreli savaş açılır.
+
+### Yeni stüdyo sistemlerini Play Mode'da dene
+
+1. **Boot** sahnesinden Play: Addressables kataloğu yoksa yerel varlık fallback'i çalışır, MB çubuğu dolar, köye geçilir. **Duraklat / Sürdür / Yeniden Dene** ölü tuş değildir.
+2. Açılış yağmasından sonra görev şeridi **Beylik Konağı'nı yükselt** der. Erken inşaat 3–15 sn sürer.
+3. İskele, değirmen, demirci, kule yükseldikçe Çağ II sinematikleri ve Bram / Sera / Alparslan / Elara katılım görevleri açılır.
+4. **Mağaza** yerel deneme kasasıyla SKU'ları verir (`com.unity.purchasing` açılınca Google Play Billing'e geçer). **Nehir Pass** paneli ücretsiz/premium ödül alır.
+5. `axe_raider.glb` şu an çift başlı balta olduğu için akıncı olarak yüzen balta doğmaz; savaşçı/prosedürel insan yedeklenir.
+6. `Assets/_Project/Art/` klasörüne dokunulmadı. One-Click Setup hâlâ **River Lord → Setup Project (One-Click)**.
 
 ---
 

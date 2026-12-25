@@ -240,6 +240,8 @@ namespace RiverLord.Buildings
             GameManager.Instance.Audio?.PlaySfx("levelup");
             GameEvents.RaiseBuildingUpgraded(timer.TargetId, entry.Level, visualTier);
             GameManager.Instance.Pass?.AddPoints(15);
+            GameManager.Instance.Features?.Recalculate();
+            GameManager.Instance.Quests?.Refresh();
 
             if (BuildingDataSO.IsMilestoneLevel(entry.Level))
             {
@@ -268,8 +270,12 @@ namespace RiverLord.Buildings
             for (int i = 0; i < _save.Buildings.Count; i++) totalLevels += _save.Buildings[i].Level;
 
             int targetStage = 0;
-            if (totalLevels >= 40) targetStage = 4;
-            else if (totalLevels >= 22) targetStage = 3;
+            if (totalLevels >= 90) targetStage = 8;
+            else if (totalLevels >= 72) targetStage = 7;
+            else if (totalLevels >= 56) targetStage = 6;
+            else if (totalLevels >= 40) targetStage = 5;
+            else if (totalLevels >= 28) targetStage = 4;
+            else if (totalLevels >= 18) targetStage = 3;
             else if (totalLevels >= 10) targetStage = 2;
             else if (totalLevels >= 4) targetStage = 1;
 

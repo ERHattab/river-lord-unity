@@ -8,8 +8,11 @@ using RiverLord.Core;
 using RiverLord.Cutscenes;
 using RiverLord.Economy;
 using RiverLord.Heroes;
+using RiverLord.Monetization;
 using RiverLord.Presentation;
+using RiverLord.Progression;
 using RiverLord.Research;
+using RiverLord.Story;
 
 namespace RiverLord.UI
 {
@@ -194,7 +197,11 @@ namespace RiverLord.UI
             if (stoneText != null) stoneText.text = $"Taş: {ResourceManager.FormatCompact(res.Get(ResourceType.Stone))}";
             if (diamondText != null) diamondText.text = $"Elmas: {ResourceManager.FormatCompact(res.Get(ResourceType.Diamonds))}";
             if (squadPowerText != null) squadPowerText.text = $"Güç: {GameManager.Instance.Heroes.GetTotalSquadPower():N0}";
+            GameManager.Instance.Features?.Recalculate();
+            RefreshFeatureVisibility();
             RefreshQuestPill();
+            QuestGuidanceManager.Instance?.Refresh();
+            SagaDirector.Instance?.EvaluateStoryTriggers();
 
             RefreshBuilderQueuePill();
             if (upgradeCardRoot != null && upgradeCardRoot.activeSelf)
@@ -316,8 +323,19 @@ namespace RiverLord.UI
             var rBtn = researchBtn.GetComponent<Button>() ?? researchBtn.AddComponent<Button>();
             rBtn.onClick.AddListener(OpenResearchCard);
 
-            BindLooseIcon(canvas.transform, "VillageIcon", "village", new Vector2(0.30f, 0.845f), new Vector2(0.36f, 0.905f));
-            BindLooseIcon(canvas.transform, "EnergyIcon", "energy", new Vector2(0.36f, 0.845f), new Vector2(0.42f, 0.905f));
+            var storeBtn = CreateChromePanel(canvas.transform, "StorePill", new Vector2(0.70f, 0.78f), new Vector2(0.98f, 0.83f));
+            CreateChromeLabel(storeBtn.transform, "StorePillLabel", 14).text = "Mağaza";
+            var storeButton = storeBtn.GetComponent<Button>() ?? storeBtn.AddComponent<Button>();
+            storeButton.onClick.AddListener(OnClickStore);
+
+            EnsureSpeedUpButtons();
+            RefreshFeatureVisibility();
+
+            var tracker = canvas.GetComponent<QuestTrackerHud>() ?? canvas.gameObject.AddComponent<QuestTrackerHud>();
+            tracker.EnsureBuilt(canvas.transform);
+            var store = canvas.GetComponent<StorefrontPanel>() ?? canvas.gameObject.AddComponent<StorefrontPanel>();
+            store.EnsureBuilt(canvas.transform);
+
             BindLooseIcon(_heroCardRoot.transform, "HelmetIcon", "helmet", new Vector2(0.30f, 0.26f), new Vector2(0.38f, 0.40f));
             BindLooseIcon(_heroCardRoot.transform, "BootsIcon", "boots", new Vector2(0.39f, 0.26f), new Vector2(0.47f, 0.40f));
             BindLooseIcon(_heroCardRoot.transform, "ChestIcon", "chest", new Vector2(0.48f, 0.26f), new Vector2(0.56f, 0.40f));
@@ -361,9 +379,23 @@ namespace RiverLord.UI
             RefreshAllHud();
         }
 
+        private void OnClickStore()
+        {
+            GameManager.Instance?.Audio?.PlaySfx("click");
+            var panel = GetComponent<StorefrontPanel>() ?? gameObject.AddComponent<StorefrontPanel>();
+            panel.ToggleStore();
+        }
+
         private void OnClickSummon()
         {
             GameManager.Instance?.Audio?.PlaySfx("click");
+            var features = GameManager.Instance?.Features;
+            if (features != null && !features.IsUnlocked(FeatureId.HeroRecruitment))
+            {
+                GameEvents.RaiseToast(features.LockedReasonTr(FeatureId.HeroRecruitment));
+                Object.FindFirstObjectByType<OneTapGuideRouter>()?.RouteToTarget("well", "Kahraman Çağrısı");
+                return;
+            }
             string[] locked = { "bram", "sera", "alparslan", "elara" };
             for (int i = 0; i < locked.Length; i++)
             {
@@ -388,16 +420,15 @@ namespace RiverLord.UI
         private void OnClickPass()
         {
             GameManager.Instance?.Audio?.PlaySfx("click");
-            var pass = GameManager.Instance.Pass;
-            int tier = Mathf.Max(1, pass.CurrentTier);
-            if (pass.TryClaimTier(tier, false))
+            var features = GameManager.Instance?.Features;
+            if (features != null && !features.IsUnlocked(FeatureId.RiverPass))
             {
-                GameEvents.RaiseToast($"Nehir Yolu {tier}. kademe ödülü alındı!");
+                GameEvents.RaiseToast(features.LockedReasonTr(FeatureId.RiverPass));
+                Object.FindFirstObjectByType<OneTapGuideRouter>()?.RouteToTarget("well", "Nehir Pass");
+                return;
             }
-            else
-            {
-                GameEvents.RaiseToast($"Nehir Yolu: {pass.TotalPoints} puan · Kademe {pass.CurrentTier}/30");
-            }
+            var panel = GetComponent<StorefrontPanel>() ?? gameObject.AddComponent<StorefrontPanel>();
+            panel.TogglePass();
             RefreshAllHud();
         }
 
@@ -423,19 +454,13 @@ namespace RiverLord.UI
         private void OnClickQuestPill()
         {
             GameManager.Instance?.Audio?.PlaySfx("click");
-            var weekly = GameManager.Instance.WeeklyEvents;
-            if (weekly == null) return;
-            for (int i = 0; i < weekly.DailyQuests.Count; i++)
+            if (QuestGuidanceManager.Instance != null)
             {
-                var q = weekly.DailyQuests[i];
-                if (SaveManager.Instance.Data.CompletedDailyQuestIds.Contains(q.QuestId)) continue;
-                if (weekly.TryCompleteDailyQuest(q.QuestId))
-                {
-                    RefreshAllHud();
-                    return;
-                }
+                QuestGuidanceManager.Instance.TapCurrentObjective();
+                RefreshAllHud();
+                return;
             }
-            GameEvents.RaiseToast("Bugünün görevleri tamam. Yeni ufuklar yarın açılır.");
+            GameEvents.RaiseToast("Görev yolu hazırlanıyor.");
         }
 
         private void OnClickLevelHero()
@@ -484,6 +509,13 @@ namespace RiverLord.UI
         public void OpenResearchCard()
         {
             EnsureStudioChrome();
+            var features = GameManager.Instance?.Features;
+            if (features != null && !features.IsUnlocked(FeatureId.Research))
+            {
+                GameEvents.RaiseToast(features.LockedReasonTr(FeatureId.Research));
+                Object.FindFirstObjectByType<OneTapGuideRouter>()?.RouteToTarget("well", "Araştırma");
+                return;
+            }
             if (_researchRoot == null) return;
             _researchRoot.SetActive(true);
             if (_researchText != null)
@@ -536,7 +568,15 @@ namespace RiverLord.UI
 
         private void RefreshQuestPill()
         {
-            if (_questPillText == null || GameManager.Instance?.WeeklyEvents == null) return;
+            if (_questPillText == null) return;
+            if (QuestGuidanceManager.Instance != null)
+            {
+                _questPillText.text = QuestGuidanceManager.Instance.Current != null
+                    ? "Görev: " + QuestGuidanceManager.Instance.Current.titleTr
+                    : "Yol açık";
+                return;
+            }
+            if (GameManager.Instance?.WeeklyEvents == null) return;
             var weekly = GameManager.Instance.WeeklyEvents;
             var save = SaveManager.Instance?.Data;
             for (int i = 0; i < weekly.DailyQuests.Count; i++)
@@ -547,6 +587,66 @@ namespace RiverLord.UI
                 return;
             }
             _questPillText.text = weekly.ActiveEventTitleTr;
+        }
+
+        private void RefreshFeatureVisibility()
+        {
+            var features = GameManager.Instance?.Features;
+            SetHudActive("ResearchPill", features == null || features.IsUnlocked(FeatureId.Research));
+            SetHudActive("SummonButton", features == null || features.IsUnlocked(FeatureId.HeroRecruitment));
+            SetHudActive("NehirYoluButton", features == null || features.IsUnlocked(FeatureId.RiverPass));
+            SetHudActive("ForgeButton", features == null || features.IsUnlocked(FeatureId.Forge) || (GameManager.Instance?.Buildings?.GetLevel("forge") ?? 0) >= 1);
+            GetComponent<QuestTrackerHud>()?.Refresh();
+        }
+
+        private void SetHudActive(string objectName, bool active)
+        {
+            var canvas = GetComponent<Canvas>() ?? GetComponentInParent<Canvas>();
+            Transform found = canvas != null ? FindDeep(canvas.transform, objectName) : null;
+            if (found == null)
+            {
+                var go = GameObject.Find(objectName);
+                if (go != null) go.SetActive(active);
+                return;
+            }
+            found.gameObject.SetActive(active);
+        }
+
+        private static Transform FindDeep(Transform root, string name)
+        {
+            if (root == null) return null;
+            if (root.name == name) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindDeep(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void EnsureSpeedUpButtons()
+        {
+            if (speedUpDrawerRoot == null) return;
+            EnsureCardButton(speedUpDrawerRoot.transform, "UseMin1", "1 dk kullan", new Vector2(0.06f, 0.08f), new Vector2(0.36f, 0.28f), () => ApplySpeedUp(SpeedUpKind.Min1));
+            EnsureCardButton(speedUpDrawerRoot.transform, "UseMin5", "5 dk kullan", new Vector2(0.38f, 0.08f), new Vector2(0.64f, 0.28f), () => ApplySpeedUp(SpeedUpKind.Min5));
+            EnsureCardButton(speedUpDrawerRoot.transform, "CloseSpeed", "Kapat", new Vector2(0.66f, 0.08f), new Vector2(0.94f, 0.28f), () => speedUpDrawerRoot.SetActive(false));
+        }
+
+        private void ApplySpeedUp(SpeedUpKind kind)
+        {
+            var timers = GameManager.Instance?.Timers;
+            if (timers == null) return;
+            foreach (var t in timers.ActiveTimers)
+            {
+                if (timers.ApplySpeedUpCard(t.TimerId, kind))
+                {
+                    GameEvents.RaiseToast("Hızlandırma uygulandı.");
+                    ToggleSpeedUpDrawer();
+                    RefreshAllHud();
+                    return;
+                }
+            }
+            GameEvents.RaiseToast("Hızlandırılacak bir iş yok veya kartın kalmadı.");
         }
 
         private static GameObject CreateChromePanel(Transform parent, string name, Vector2 min, Vector2 max)
@@ -659,7 +759,12 @@ namespace RiverLord.UI
 
         private void HandleResourceChanged(ResourceType type, long oldVal, long newVal) => RefreshAllHud();
         private void HandleTimerChanged(ActiveTimer timer) => RefreshBuilderQueuePill();
-        private void HandleHeroUpdated(string id, int lvl, int stars) => RefreshAllHud();
+        private void HandleHeroUpdated(string id, int lvl, int stars)
+        {
+            GameManager.Instance?.Features?.Recalculate();
+            RefreshFeatureVisibility();
+            RefreshAllHud();
+        }
 
         private void HandleToast(string message)
         {
