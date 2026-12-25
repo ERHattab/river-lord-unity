@@ -1,9 +1,9 @@
 {
   "pack": "RiverLordArt",
   "target_unity_path": "Assets/_Project/Art",
-  "updated_utc": "2026-12-25T20:10:27Z",
+  "updated_utc": "2026-12-25T21:22:48Z",
   "total_files": 190,
-  "total_bytes": 99963012,
+  "total_bytes": 99674241,
   "categories": {
     "EXPANSION_MODELS_REPORT.json": {
       "count": 1,
@@ -63,11 +63,11 @@
     },
     "UI/Icons": {
       "count": 27,
-      "bytes": 2316118
+      "bytes": 2324057
     },
     "UI/Kit": {
       "count": 18,
-      "bytes": 376025
+      "bytes": 79315
     },
     "UI/Splash": {
       "count": 1,
@@ -797,8 +797,8 @@
     },
     {
       "path": "UI/Icons/icon_bag.png",
-      "bytes": 94519,
-      "sha256": "597d11ed89856dd9d428630c9e1d62ab128845ec99f59e5781ca20b81d6ca53f"
+      "bytes": 97228,
+      "sha256": "c042207f23c879a76b5dc397499275a48f6e1e43573c58fb61722c8d6a33af29"
     },
     {
       "path": "UI/Icons/icon_banner.png",
@@ -807,8 +807,8 @@
     },
     {
       "path": "UI/Icons/icon_battle.png",
-      "bytes": 69291,
-      "sha256": "d615167e828b8a8910875d86e85ab353f3b7414bd7daa70b881a7a0bde322ca1"
+      "bytes": 70732,
+      "sha256": "2d7fd29bf396f003a72060b9fea71d0db6f146c0e0b544011bbf0eceea2be109"
     },
     {
       "path": "UI/Icons/icon_boots.png",
@@ -832,8 +832,8 @@
     },
     {
       "path": "UI/Icons/icon_food.png",
-      "bytes": 94913,
-      "sha256": "c0f7239b82ccdb5f11264f4d8da4394110a6a1250e6b46b3bfeed284dcabcc47"
+      "bytes": 93361,
+      "sha256": "3a0cd6233bedb764ded95b91910613c145dc261f72b675d30e3213411f134f58"
     },
     {
       "path": "UI/Icons/icon_forge.png",
@@ -852,13 +852,13 @@
     },
     {
       "path": "UI/Icons/icon_heroes.png",
-      "bytes": 69072,
-      "sha256": "eaf75e28ae9abe87d0683006ac9ac2805377c4a6653a5ea8d1048ede7ff39525"
+      "bytes": 70597,
+      "sha256": "385519a13b27eeac69172fc09f390d2231ed28ba320960b4dcec5cb08ae7d129"
     },
     {
       "path": "UI/Icons/icon_map.png",
-      "bytes": 97992,
-      "sha256": "5e6c568565c27f4d0de80e359aa8bfa74a1970d6b6c24e994e7d39ce984630c9"
+      "bytes": 98395,
+      "sha256": "9201ec1dcaa3d84ee13804adb293782eaaae0eef0983e387fe76b9dc49661b12"
     },
     {
       "path": "UI/Icons/icon_power.png",
@@ -872,8 +872,8 @@
     },
     {
       "path": "UI/Icons/icon_quests.png",
-      "bytes": 90603,
-      "sha256": "3a8fd73500f7736b0bb981683b5374130349dff8f1515d37e504a2ef6caee4d3"
+      "bytes": 91319,
+      "sha256": "e239423a1d8ec313e00a654511381501e52f0f7bd22d0cd306175276b136f988"
     },
     {
       "path": "UI/Icons/icon_research.png",
@@ -892,8 +892,8 @@
     },
     {
       "path": "UI/Icons/icon_shop.png",
-      "bytes": 77440,
-      "sha256": "05703e73fecf66635564f7262e2c709aa537c9e270d4aeebeb504c76651c783d"
+      "bytes": 78950,
+      "sha256": "86e47cb1aa0c6920ab293a4d4e619269e999349925f182bcb426f0ae0edfab51"
     },
     {
       "path": "UI/Icons/icon_speedup.png",
@@ -907,8 +907,8 @@
     },
     {
       "path": "UI/Icons/icon_stone.png",
-      "bytes": 75573,
-      "sha256": "8e3108ff53fdad4b749a4119db89c0a8c4ac93c565706556196708042d30acb5"
+      "bytes": 76355,
+      "sha256": "650e573aafde97a6d010ac37836c10564a6a1816026aa70e4f4f0892776595ab"
     },
     {
       "path": "UI/Icons/icon_summon.png",
@@ -927,98 +927,98 @@
     },
     {
       "path": "UI/Icons/icon_wood.png",
-      "bytes": 76614,
-      "sha256": "16b427c83c12052c499d66140e6bf2102038d7cbb9b0644715deb801c2197a85"
+      "bytes": 77019,
+      "sha256": "9b7f6707d3998028de8b2098ccb40fb8319bebebdd155fbf5629ecb3ac860857"
     },
     {
       "path": "UI/Kit/ui_avatar_frame.png",
-      "bytes": 18262,
-      "sha256": "a22a32583c557a2396f437d7586d5cc8d2a6effc11e81e4860ed406bb6b36514"
+      "bytes": 8121,
+      "sha256": "b8626487f44d2bcf2e494f26f4e14c29cb1a18a52fb2290dc7e027704a8c14dc"
     },
     {
       "path": "UI/Kit/ui_badge_red.png",
-      "bytes": 5898,
-      "sha256": "d4511bde0cef369c44a410a2f28fa46ae230110933608cc5e734f3f4bbac45e8"
+      "bytes": 4332,
+      "sha256": "622cf3c75f4e3d7f46cad497b6fb5599f4890890a0bdd1f9963ba1bceaf9b0ec"
     },
     {
       "path": "UI/Kit/ui_bottom_dock.png",
-      "bytes": 19401,
-      "sha256": "5d2456a48a0cc3987539a1bc7c4dbf97cd7ebadebf59178611a102b902f0da04"
+      "bytes": 1826,
+      "sha256": "0f72192bf05fa000db85e6d73533ca23d7abea989a7cf333540fbbb4edb09860"
     },
     {
       "path": "UI/Kit/ui_btn_bronze.png",
-      "bytes": 25495,
-      "sha256": "9ff6a8bafbb74eab4b2754a0db60893e73201fc33c849a09a15057355246451b"
+      "bytes": 5632,
+      "sha256": "b406d142eaeebff0e211177b54832304ec8e1d202d08c0d5c74cf5c77a51d3c8"
     },
     {
       "path": "UI/Kit/ui_btn_close.png",
-      "bytes": 14439,
-      "sha256": "ce827d8acb110a96c40abf0c2524a35bbf4002970e1f34a23654b06eafa7e345"
+      "bytes": 6622,
+      "sha256": "75b4772e1cbf6c0709e65a121cbb817bbc743bd48d2b2294691d51c054546220"
     },
     {
       "path": "UI/Kit/ui_btn_crimson.png",
-      "bytes": 22316,
-      "sha256": "0a64a811a3caab2f9b21f8da1cad77993f9f300f448fbb5808910c551387b101"
+      "bytes": 5588,
+      "sha256": "573576bd4e0a53e2ccd54381fd7c9296d3d483ecd75a0227c0b5a6e8e6a73c7d"
     },
     {
       "path": "UI/Kit/ui_btn_emerald.png",
-      "bytes": 22517,
-      "sha256": "949e554528f427b84e24c6c85f80a50d82bdaf8811f1c5a203b0c40a49835435"
+      "bytes": 5654,
+      "sha256": "2c16aead091d4d5290850f34abd70116b7a5dcae6f1406bb90dffa2ec6ef5dcc"
     },
     {
       "path": "UI/Kit/ui_btn_slate.png",
-      "bytes": 20672,
-      "sha256": "4e7bca9843cdbe04608542fbc8088fa39e4a9f789f407023e7664840ddb2386f"
+      "bytes": 5637,
+      "sha256": "44311664b382444ad68eb9a6dc600422604b928abe247c7dc59adf88e18b6c6a"
     },
     {
       "path": "UI/Kit/ui_card_slate.png",
-      "bytes": 32997,
-      "sha256": "c16765b3c382a681a66b3d800cb41835ee53687cdac3e959dbf20d29f39e852e"
+      "bytes": 3786,
+      "sha256": "a7c4731ca90882308707f6377c47c1b6edd89bcaded21a20287c4af34e4a0652"
     },
     {
       "path": "UI/Kit/ui_header_ribbon.png",
-      "bytes": 23440,
-      "sha256": "52250ca5f050ed68cbcc1adf900517c71b82787d9a14187a6e0fbffe2b9ced39"
+      "bytes": 6597,
+      "sha256": "e79af93b05160b6c3c811c26024a468cf82cdf1e2e14d216117ebfadbffb955f"
     },
     {
       "path": "UI/Kit/ui_panel_dark.png",
-      "bytes": 57235,
-      "sha256": "3e5dca3cd4f835e593d8432f6ea955ad920d6fca531d30fcd23a7e4af0eeeca2"
+      "bytes": 6974,
+      "sha256": "9434740d1e961bd9193ed9485126edf903851a460a04c487c9ac16d779625cbf"
     },
     {
       "path": "UI/Kit/ui_panel_parchment.png",
-      "bytes": 78794,
-      "sha256": "a6c3d41ef358107ba7f09c0271b3b9dd75e11bbc8ef0e4e18856dea0d5101df9"
+      "bytes": 7431,
+      "sha256": "6b4422b2e83ceb23f8be6cf3a001fdf6dd1c9a42ffebeeb85010eb2d77a68eec"
     },
     {
       "path": "UI/Kit/ui_progress_bg.png",
-      "bytes": 6805,
-      "sha256": "f584fd2869f35d7682ca0e90c1205faa5b674e98f1976c3fbbc91acdeed57d5d"
+      "bytes": 1689,
+      "sha256": "b4b9bbb09d31c13f1dfa0eff0963e9f6a37b4ea8c3887c51038578234854054c"
     },
     {
       "path": "UI/Kit/ui_progress_fill_gold.png",
-      "bytes": 1170,
-      "sha256": "edbd7096b6b407c5321beb91058a4f735515c197d6f1f4e32528a506d6cd02f1"
+      "bytes": 1602,
+      "sha256": "0ad6c4e114ec5ada1c9b7d08026076df5fa8b50c17778e36390339f7089061b9"
     },
     {
       "path": "UI/Kit/ui_progress_fill_green.png",
-      "bytes": 1072,
-      "sha256": "7c3a9cba9d5b2bfcd72d155c21b74af8d675fa42d8327222d99bfe59888e2652"
+      "bytes": 1673,
+      "sha256": "2515b3e8b9314a380acb6bc78ca5c6682b7493a1e3decd97c16ccd20f1f7052d"
     },
     {
       "path": "UI/Kit/ui_progress_fill_red.png",
-      "bytes": 1077,
-      "sha256": "bbbaefa6def7c7f33eab6895e05f0ec1d5298d2a78cbc48b9581d16cb6119cd2"
+      "bytes": 1660,
+      "sha256": "f4329f6d2669c83930dae222e84352047654c2a93788c8c7d27847d3feac25d3"
     },
     {
       "path": "UI/Kit/ui_resource_pill.png",
-      "bytes": 8932,
-      "sha256": "947672615a1621d2a6f9f47ac8b3f932c6f18b74355adec730cfa0be972c4cb6"
+      "bytes": 3201,
+      "sha256": "da1ef1dae0c4c922a3f7b62c03ec9993021f29a69cc4d8d12f4471891575700c"
     },
     {
       "path": "UI/Kit/ui_topbar_bg.png",
-      "bytes": 15503,
-      "sha256": "44387ad9d83d487a22b39c5ca719425ae19f721f6b0fb85ca7142672c930ed79"
+      "bytes": 1290,
+      "sha256": "2b02b1912ea5fe479eb49e09392c0a0180b37a00523543ed09d430c3bbf8aaa0"
     },
     {
       "path": "UI/Splash/keyart_splash_9x16.jpg",
