@@ -6,8 +6,8 @@
   "license_policy": "Only CC0-1.0 sources used.",
   "summary": {
     "total_files": 53,
-    "total_bytes": 23463768,
-    "total_mb": 22.38,
+    "total_bytes": 32479416,
+    "total_mb": 30.97,
     "by_category": {
       "Models/Mounts": {
         "count": 4,
@@ -19,7 +19,7 @@
       },
       "Models/Enemies": {
         "count": 9,
-        "bytes": 12799236
+        "bytes": 21814884
       },
       "Models/Environment": {
         "count": 20,
@@ -2088,5 +2088,246 @@
       "color_source": "embedded texture",
       "valid_gltf2": true
     }
-  ]
+  ],
+  "v2_realistic_enemies_upgrade": {
+    "updated_utc": "2026-12-25T17:06:09Z",
+    "license_policy": "CC0-1.0 only (Grab3D CC0 High-Detail + warrior_cc0.glb)",
+    "color_palette_rule": "Strict muted weathered dark-fantasy medieval tones; zero neon/saturated/cartoon colors",
+    "qa_renders": [
+      "/workspace/river-lord-3d/qa/sahne-ref/unity-art/enemies_v2_lineup_check.png",
+      "/workspace/river-lord-3d/qa/sahne-ref/unity-art/enemies_v2_closeups.png"
+    ],
+    "upgraded_models": {
+      "Models/Characters/axe_raider.glb": {
+        "bytes": 2861712,
+        "sha256": "924775dff36680d6e3dc229d8ad5ab799c4c609583491e8cda9143057ac040e2",
+        "meshes": 18,
+        "vertices": 33333,
+        "triangles": 33660,
+        "joints": 65,
+        "animations": 7,
+        "animation_names": [
+          "Death01",
+          "Hit_Chest",
+          "Idle_Shield_Loop",
+          "Jog_Fwd_Loop",
+          "Sword_Attack",
+          "Sword_Block",
+          "Walk_Loop"
+        ],
+        "embedded_images": 13,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "warrior_cc0.glb (65-bone adult warrior) + wpn_double_battleaxe.glb + custom dark iron horned helm, spiked pauldrons, oxblood cloak"
+      },
+      "Models/Enemies/enemy_skeleton_knight.glb": {
+        "bytes": 2667456,
+        "sha256": "44f47ad6df0e906c613cce1909d5cb7696fe1c74c660f435d944bf3ca16aea94",
+        "meshes": 18,
+        "vertices": 30666,
+        "triangles": 31518,
+        "joints": 65,
+        "animations": 7,
+        "animation_names": [
+          "Death01",
+          "Hit_Chest",
+          "Idle_Shield_Loop",
+          "Jog_Fwd_Loop",
+          "Sword_Attack",
+          "Sword_Block",
+          "Walk_Loop"
+        ],
+        "embedded_images": 13,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "warrior_cc0.glb (65-bone adult warrior) + wpn_greatsword.glb + custom blackened steel greathelm, spiked pauldrons, charcoal cloak"
+      },
+      "Models/Enemies/enemy_skeleton_mage.glb": {
+        "bytes": 2217264,
+        "sha256": "248f14e405f18e03dd196d6ad9d9ad834937b72c16691b827c352469227cb9d4",
+        "meshes": 1,
+        "vertices": 28219,
+        "triangles": 26000,
+        "joints": 14,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "HitReact",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Lich (decimated ~26k tris, muted charcoal robes & tarnished bronze, 1024x1024 PBR + normal, custom 14-bone rig + 6 anims)"
+      },
+      "Models/Enemies/enemy_orc_warrior.glb": {
+        "bytes": 2390544,
+        "sha256": "5b7fdbf35b11a75fe9daf0952f2ce86298b30aa720457593a79029907952f449",
+        "meshes": 1,
+        "vertices": 30449,
+        "triangles": 26000,
+        "joints": 14,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "HitReact",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Ogre Marauder (decimated ~26k tris, muted ash-olive & dark leather, 1024x1024 PBR + normal, custom 14-bone rig + 6 anims)"
+      },
+      "Models/Enemies/enemy_dire_wolf.glb": {
+        "bytes": 2332256,
+        "sha256": "d615518e21cbedce57f10ba3e8c6e3d834e96e0ae4d31e2d488e60797a7bd952",
+        "meshes": 1,
+        "vertices": 29288,
+        "triangles": 26000,
+        "joints": 16,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "Gallop",
+          "HitReact",
+          "Idle",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Dire Wolf (decimated ~26k tris, dark charcoal/ash-slate fur, 1024x1024 PBR + normal, custom 16-bone quadruped rig + 6 anims)"
+      },
+      "Models/Enemies/boss_wyvern.glb": {
+        "bytes": 2350804,
+        "sha256": "bdcb79252145835efc9d3d9097ea586c5770f812ab36f5907432a3132774531b",
+        "meshes": 1,
+        "vertices": 29631,
+        "triangles": 27999,
+        "joints": 19,
+        "animations": 5,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "Flying",
+          "Flying_Idle",
+          "HitReact"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Dragon re-graded to dark weathered obsidian-charcoal & tarnished bronze scales (decimated ~28k tris, 1024x1024 PBR + normal, 19-bone dragon rig + 5 anims)"
+      },
+      "Models/Enemies/boss_dragon.glb": {
+        "bytes": 2505044,
+        "sha256": "48bee26346b9ce122172dcf04d47a6c3705b4f8728462018218bdfb9124615f9",
+        "meshes": 1,
+        "vertices": 32295,
+        "triangles": 28000,
+        "joints": 19,
+        "animations": 5,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "Flying",
+          "Flying_Idle",
+          "HitReact"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Bone Dragon re-graded with dark weathered charcoal-brown leather wings & ancient bone (decimated ~28k tris, 1024x1024 PBR + normal, 19-bone dragon rig + 5 anims)"
+      },
+      "Models/Enemies/boss_demon_lord.glb": {
+        "bytes": 2301500,
+        "sha256": "889160dad551a24070fb274a4427a27bde70165b4ef98a9563bbf04e43e99515",
+        "meshes": 1,
+        "vertices": 29001,
+        "triangles": 27999,
+        "joints": 18,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "HitReact",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Winged Stone Gargoyle darkened to weathered obsidian/basalt (decimated ~28k tris, 1024x1024 PBR + normal, 18-bone winged rig + 6 anims)"
+      },
+      "Models/Enemies/boss_demon_warlord.glb": {
+        "bytes": 2365896,
+        "sha256": "96ec6e8362c5a6e4729973a858486e0e00b0e40b02ada81e8c02b4eba3803dbc",
+        "meshes": 1,
+        "vertices": 30095,
+        "triangles": 26000,
+        "joints": 14,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "HitReact",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Armored Minotaur Warlord in desaturated aged iron-bronze (decimated ~26k tris, 1024x1024 PBR + normal, 14-bone rig + 6 anims)"
+      },
+      "Models/Enemies/boss_yeti.glb": {
+        "bytes": 2684120,
+        "sha256": "baeca1bc47fee2126b03fab300f4947f004f20be86223a30345fe86b7480dc90",
+        "meshes": 1,
+        "vertices": 35031,
+        "triangles": 25999,
+        "joints": 14,
+        "animations": 6,
+        "animation_names": [
+          "Attack",
+          "Death",
+          "HitReact",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "embedded_images": 3,
+        "image_mimes": [
+          "image/jpeg"
+        ],
+        "license": "CC0-1.0",
+        "source": "Grab3D CC0 High-Detail Frost Giant re-graded from bright cyan to muted weathered frost-slate & aged fur (decimated ~26k tris, 1024x1024 PBR + normal, 14-bone rig + 6 anims)"
+      }
+    }
+  }
 }
