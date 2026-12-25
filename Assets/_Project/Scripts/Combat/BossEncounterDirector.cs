@@ -92,6 +92,14 @@ namespace RiverLord.Combat
             StartCoroutine(RunEncounter());
         }
 
+        public void AbortEncounter()
+        {
+            if (!IsFighting) return;
+            StopAllCoroutines();
+            GameEvents.RaiseToast("Köye dönüldü.");
+            Cleanup();
+        }
+
         private IEnumerator RunEncounter()
         {
             IsFighting = true;
@@ -135,8 +143,8 @@ namespace RiverLord.Combat
             // Lead hero (index 0) is player-steered via virtual joystick; squadmates fight alongside.
             _heroes = new[]
             {
-                ProceduralCharacterFactory.Spawn(worldParent, "alparslan", new Vector3(0f, 0f, 15.6f), mounted: true),
-                ProceduralCharacterFactory.Spawn(worldParent, "lord", new Vector3(-2.6f, 0f, 15.8f), mounted: true),
+                ProceduralCharacterFactory.Spawn(worldParent, "lord", new Vector3(0f, 0f, 15.6f), mounted: true),
+                ProceduralCharacterFactory.Spawn(worldParent, "alparslan", new Vector3(-2.6f, 0f, 15.8f), mounted: true),
                 ProceduralCharacterFactory.Spawn(worldParent, "sera", new Vector3(-4.0f, 0f, 15.2f)),
                 ProceduralCharacterFactory.Spawn(worldParent, "bram", new Vector3(3.4f, 0f, 15.4f)),
             };
@@ -693,6 +701,7 @@ namespace RiverLord.Combat
                 _joystickHud.OnAttackPressed += PerformPlayerAttack;
                 _joystickHud.OnDodgePressed += PerformPlayerDodge;
                 _joystickHud.OnSkillPressed += PerformPlayerSkill;
+                _joystickHud.OnReturnPressed += AbortEncounter;
             }
         }
 

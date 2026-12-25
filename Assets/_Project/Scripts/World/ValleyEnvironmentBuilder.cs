@@ -33,13 +33,13 @@ namespace RiverLord.World
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.76f, 0.78f, 0.76f);
-            RenderSettings.fogStartDistance = 38f;
-            RenderSettings.fogEndDistance = 98f;
+            RenderSettings.fogColor = new Color(0.62f, 0.68f, 0.72f);
+            RenderSettings.fogStartDistance = 42f;
+            RenderSettings.fogEndDistance = 108f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.68f, 0.76f, 0.86f);
-            RenderSettings.ambientEquatorColor = new Color(0.66f, 0.60f, 0.50f);
-            RenderSettings.ambientGroundColor = new Color(0.34f, 0.30f, 0.24f);
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.62f, 0.76f);
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.56f, 0.48f);
+            RenderSettings.ambientGroundColor = new Color(0.28f, 0.30f, 0.24f);
 
             Light sun = null;
             var lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
@@ -53,26 +53,28 @@ namespace RiverLord.World
             }
             if (sun != null)
             {
-                sun.color = new Color(1f, 0.91f, 0.74f);
-                sun.intensity = 1.65f;
-                sun.transform.rotation = Quaternion.Euler(42f, -42f, 0f);
+                sun.color = new Color(1f, 0.93f, 0.80f);
+                sun.intensity = 1.28f;
+                sun.transform.rotation = Quaternion.Euler(48f, -38f, 0f);
                 sun.shadows = LightShadows.Soft;
-                sun.shadowStrength = 0.72f;
+                sun.shadowStrength = 0.58f;
             }
 
             var cam = Camera.main;
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.54f, 0.68f, 0.80f);
+                cam.backgroundColor = new Color(0.50f, 0.62f, 0.74f);
                 cam.farClipPlane = 135f;
+                cam.fieldOfView = 32f;
             }
         }
 
         private static void BuildTerrain(Transform root)
         {
-            var grass = StudioPrims.Prim(PrimitiveType.Plane, root, "ValleyGrass", Vector3.zero, new Vector3(9.5f, 1f, 9.5f), StudioMaterials.GroundGrass(), true);
+            var grass = StudioPrims.Prim(PrimitiveType.Plane, root, "ValleyGrass", Vector3.zero, new Vector3(9.5f, 1f, 9.5f), HandPaintedGround.CreateMaterial(), true);
             grass.layer = 0;
+            SpawnHallGlow(root, new Vector3(-3.6f, 0f, -1.2f));
 
             var earth = StudioMaterials.GroundDirt();
             var mud = StudioMaterials.GroundMud();
@@ -119,12 +121,7 @@ namespace RiverLord.World
 
         private static void BuildRoads(Transform root)
         {
-            var cobble = StudioMaterials.GroundCobble();
-            var dirt = StudioMaterials.GroundDirt();
-            StudioPrims.Box(root, "MainRoad", new Vector3(0f, 0.03f, -1f), new Vector3(3.2f, 0.04f, 22f), cobble);
-            StudioPrims.Box(root, "CrossRoad", new Vector3(0f, 0.03f, -2f), new Vector3(22f, 0.04f, 2.6f), cobble);
-            StudioPrims.Box(root, "Plaza", new Vector3(0f, 0.035f, -2.2f), new Vector3(8.4f, 0.04f, 6.2f), cobble);
-            StudioPrims.Box(root, "RiverPath", new Vector3(4f, 0.03f, 5.4f), new Vector3(14f, 0.04f, 1.6f), dirt);
+            // Paths are painted into the hand-painted ground texture so the village floor stays one continuous surface.
         }
 
         private static void BuildNature(Transform root)
@@ -162,11 +159,13 @@ namespace RiverLord.World
             var tree = StudioPrims.Empty(root, "Pine", pos);
             tree.transform.localScale = Vector3.one * scale;
             var bark = StudioMaterials.Lit("bark", new Color(0.32f, 0.20f, 0.10f), 0.02f, 0.16f);
-            var leaf = StudioMaterials.Lit("pine_leaf", new Color(0.22f, 0.42f, 0.22f), 0.02f, 0.16f);
+            var leafA = StudioMaterials.Lit("pine_leaf_a", new Color(0.231f, 0.349f, 0.294f), 0.02f, 0.14f);
+            var leafB = StudioMaterials.Lit("pine_leaf_b", new Color(0.180f, 0.278f, 0.239f), 0.02f, 0.12f);
             StudioPrims.Cyl(tree.transform, "Trunk", new Vector3(0f, 0.9f, 0f), new Vector3(0.22f, 0.9f, 0.22f), bark);
-            var crown = StudioPrims.Empty(tree.transform, "Crown", new Vector3(0f, 1.8f, 0f));
-            StudioPrims.Sphere(crown.transform, "C1", new Vector3(0f, 0.4f, 0f), new Vector3(1.5f, 1.3f, 1.5f), leaf);
-            StudioPrims.Sphere(crown.transform, "C2", new Vector3(0f, 1.2f, 0f), new Vector3(1.1f, 1.1f, 1.1f), leaf);
+            var crown = StudioPrims.Empty(tree.transform, "Crown", new Vector3(0f, 1.55f, 0f));
+            StudioPrims.Cyl(crown.transform, "C1", new Vector3(0f, 0.35f, 0f), new Vector3(1.55f, 0.55f, 1.55f), leafA);
+            StudioPrims.Cyl(crown.transform, "C2", new Vector3(0f, 1.05f, 0f), new Vector3(1.18f, 0.48f, 1.18f), leafB);
+            StudioPrims.Cyl(crown.transform, "C3", new Vector3(0f, 1.68f, 0f), new Vector3(0.78f, 0.42f, 0.78f), leafA);
             crown.AddComponent<WindSway>().amplitude = 4.5f;
         }
 
@@ -271,12 +270,78 @@ namespace RiverLord.World
 
         private static void BuildPalisade(Transform root)
         {
-            var wood = StudioMaterials.Lit("palisade", new Color(0.42f, 0.28f, 0.14f), 0.03f, 0.18f);
-            for (int i = 0; i < 16; i++)
+            var wood = StudioMaterials.Lit("log_fence", new Color(0.40f, 0.27f, 0.14f), 0.03f, 0.16f);
+            BuildLogFence(root, "FenceSouth", new Vector3(-16f, 0f, -19.2f), new Vector3(16f, 0f, -19.2f), wood);
+            BuildLogFence(root, "FenceWest", new Vector3(-17.4f, 0f, -18.4f), new Vector3(-17.4f, 0f, 5.2f), wood);
+            BuildLogFence(root, "FenceEast", new Vector3(17.4f, 0f, -18.4f), new Vector3(17.4f, 0f, 5.2f), wood);
+            BuildLogFence(root, "FenceRiverL", new Vector3(-16.8f, 0f, 5.4f), new Vector3(-2.2f, 0f, 5.4f), wood);
+            BuildLogFence(root, "FenceRiverR", new Vector3(2.2f, 0f, 5.4f), new Vector3(16.8f, 0f, 5.4f), wood);
+
+            StudioPrims.Cyl(root, "FallenLogA", new Vector3(-6.4f, 0.18f, -13.6f), new Vector3(0.28f, 1.4f, 0.28f), wood).transform.localRotation = Quaternion.Euler(0f, 28f, 90f);
+            StudioPrims.Cyl(root, "FallenLogB", new Vector3(7.8f, 0.16f, -14.2f), new Vector3(0.24f, 1.2f, 0.24f), wood).transform.localRotation = Quaternion.Euler(0f, -18f, 90f);
+            SpawnCampfire(root, new Vector3(-5.4f, 0f, -8.8f));
+        }
+
+        private static void BuildLogFence(Transform root, string name, Vector3 from, Vector3 to, Material wood)
+        {
+            var fence = StudioPrims.Empty(root, name, Vector3.zero);
+            Vector3 delta = to - from;
+            float length = delta.magnitude;
+            int posts = Mathf.Max(2, Mathf.RoundToInt(length / 1.35f) + 1);
+            for (int i = 0; i < posts; i++)
             {
-                float x = -10f + i * 1.3f;
-                StudioPrims.Cyl(root, "StakeS" + i, new Vector3(x, 0.85f, -20f), new Vector3(0.16f, 0.85f, 0.16f), wood);
+                float t = i / (float)(posts - 1);
+                Vector3 p = Vector3.Lerp(from, to, t);
+                StudioPrims.Cyl(fence.transform, "Post" + i, p + new Vector3(0f, 0.62f, 0f), new Vector3(0.12f, 0.62f, 0.12f), wood);
             }
+            Vector3 mid = (from + to) * 0.5f;
+            var rail = StudioPrims.Box(fence.transform, "Rail", mid + new Vector3(0f, 0.78f, 0f), new Vector3(Mathf.Abs(delta.x) + 0.12f, 0.08f, Mathf.Abs(delta.z) + 0.12f), wood);
+            if (Mathf.Abs(delta.x) < Mathf.Abs(delta.z))
+            {
+                rail.transform.localScale = new Vector3(0.08f, 0.08f, length);
+            }
+            else
+            {
+                rail.transform.localScale = new Vector3(length, 0.08f, 0.08f);
+            }
+        }
+
+        private static void SpawnCampfire(Transform root, Vector3 pos)
+        {
+            var stone = StudioMaterials.Lit("camp_stone", new Color(0.42f, 0.40f, 0.36f), 0.04f, 0.16f);
+            var fire = StudioPrims.Empty(root, "VillageCampfire", pos);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i / 6f * Mathf.PI * 2f;
+                StudioPrims.Sphere(fire.transform, "Stone" + i, new Vector3(Mathf.Cos(a) * 0.42f, 0.10f, Mathf.Sin(a) * 0.42f), Vector3.one * 0.18f, stone);
+            }
+            var flame = StudioPrims.Sphere(fire.transform, "Flame", new Vector3(0f, 0.38f, 0f), Vector3.one * 0.28f,
+                StudioMaterials.Emissive("camp_flame", new Color(0.92f, 0.48f, 0.12f), new Color(0.86f, 0.36f, 0.08f), 0.85f));
+            var lightGo = new GameObject("CampLight");
+            lightGo.transform.SetParent(fire.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.62f, 0.28f);
+            light.range = 7.4f;
+            light.intensity = 1.15f;
+            light.shadows = LightShadows.None;
+            var flicker = fire.AddComponent<TorchFlicker>();
+            flicker.pointLight = light;
+            flicker.flame = flame.transform;
+        }
+
+        private static void SpawnHallGlow(Transform root, Vector3 pos)
+        {
+            var glow = new GameObject("HallDoorGlow");
+            glow.transform.SetParent(root, false);
+            glow.transform.position = pos + new Vector3(0f, 1.35f, 1.15f);
+            var light = glow.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.78f, 0.48f);
+            light.range = 6.2f;
+            light.intensity = 0.95f;
+            light.shadows = LightShadows.None;
         }
 
         private static void BuildVillageDressing(Transform root)
@@ -350,7 +415,7 @@ namespace RiverLord.World
             var torch = StudioPrims.Empty(root, "Torch", pos);
             StudioPrims.Cyl(torch.transform, "Post", new Vector3(0f, 0.7f, 0f), new Vector3(0.08f, 0.7f, 0.08f), wood);
             var flame = StudioPrims.Sphere(torch.transform, "Flame", new Vector3(0f, 1.5f, 0f), Vector3.one * 0.16f,
-                StudioMaterials.Emissive("torch_flame", new Color(1f, 0.55f, 0.12f), new Color(1f, 0.42f, 0.08f), 3.6f));
+                StudioMaterials.Emissive("torch_flame", new Color(1f, 0.55f, 0.12f), new Color(1f, 0.42f, 0.08f), 0.85f));
             var lightGo = new GameObject("TorchLight");
             lightGo.transform.SetParent(torch.transform, false);
             lightGo.transform.localPosition = new Vector3(0f, 1.55f, 0f);

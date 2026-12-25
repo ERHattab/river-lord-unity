@@ -263,8 +263,8 @@ namespace RiverLord.World
         private static void ApplyMutedWaterColors(Material mat)
         {
             if (mat == null) return;
-            if (mat.HasProperty("_ShallowColor")) mat.SetColor("_ShallowColor", new Color(0.16f, 0.34f, 0.32f, 0.78f));
-            if (mat.HasProperty("_DeepColor")) mat.SetColor("_DeepColor", new Color(0.07f, 0.16f, 0.18f, 0.92f));
+            if (mat.HasProperty("_ShallowColor")) mat.SetColor("_ShallowColor", new Color(0.12f, 0.38f, 0.42f, 0.78f));
+            if (mat.HasProperty("_DeepColor")) mat.SetColor("_DeepColor", new Color(0.05f, 0.18f, 0.24f, 0.94f));
             if (mat.HasProperty("_FoamColor")) mat.SetColor("_FoamColor", new Color(0.78f, 0.76f, 0.68f, 1f));
             if (mat.HasProperty("_SpecularTint")) mat.SetColor("_SpecularTint", new Color(0.86f, 0.78f, 0.58f, 1f));
         }

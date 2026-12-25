@@ -15,6 +15,7 @@ namespace RiverLord.UI
         public event Action OnAttackPressed;
         public event Action OnDodgePressed;
         public event Action OnSkillPressed;
+        public event Action OnReturnPressed;
 
         public Vector2 MoveInput => ReadCombinedMoveInput();
         public bool AutoCombatEnabled { get; private set; }
@@ -187,6 +188,23 @@ namespace RiverLord.UI
 
             BuildActionButton("SkillBtn", "BECERİ", "btn_gold", new Vector2(-142f, 136f), new Vector2(100f, 100f),
                 15, () => OnSkillPressed?.Invoke(), out _skillCdOverlay);
+
+            var back = VillageUiKit.StyledPanel(transform, "ReturnVillageBtn", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), "btn_sky");
+            var backRect = back.GetComponent<RectTransform>();
+            backRect.anchorMin = new Vector2(0.5f, 1f);
+            backRect.anchorMax = new Vector2(0.5f, 1f);
+            backRect.pivot = new Vector2(0.5f, 1f);
+            backRect.anchoredPosition = new Vector2(0f, -18f);
+            backRect.sizeDelta = new Vector2(168f, 48f);
+            var backBtn = back.GetComponent<Button>() ?? back.AddComponent<Button>();
+            backBtn.targetGraphic = back.GetComponent<Image>();
+            backBtn.onClick.RemoveAllListeners();
+            backBtn.onClick.AddListener(() =>
+            {
+                RiverLord.Feel.GameFeelManager.Instance?.Tap();
+                OnReturnPressed?.Invoke();
+            });
+            VillageUiKit.Label(back.transform, "Label", "Köye Dön", 16, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, Color.white);
         }
 
         private void BuildActionButton(string name, string label, string style, Vector2 anchoredPos, Vector2 size,

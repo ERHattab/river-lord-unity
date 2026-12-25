@@ -17,8 +17,10 @@ namespace RiverLord.Presentation
         [SerializeField] private Vector2 bounds = new Vector2(22f, 26f);
 
         private Camera _cam;
-        private Vector3 _focus = new Vector3(0f, 0f, -2.5f);
-        private float _height = 16.2f;
+        private Vector3 _focus = new Vector3(0f, 0f, -2.2f);
+        private float _height = 17.4f;
+        private const float VillagePitch = 50f;
+        private const float VillageFov = 32f;
         private Vector2 _lastPointer;
         private bool _dragging;
         private float _shakeTimer;
@@ -39,6 +41,7 @@ namespace RiverLord.Presentation
         {
             Instance = this;
             _cam = GetComponent<Camera>() ?? Camera.main;
+            if (_cam != null) _cam.fieldOfView = VillageFov;
         }
 
         private void Start()
@@ -48,9 +51,9 @@ namespace RiverLord.Presentation
 
         private void SnapTransform()
         {
-            Vector3 pos = _focus + new Vector3(0f, _height, -_height * 1.05f);
+            Vector3 pos = VillageCameraPosition(_focus, _height);
             transform.position = pos;
-            transform.LookAt(_focus + Vector3.up * 1.2f);
+            transform.LookAt(_focus + Vector3.up * 1.15f);
         }
 
         public void FocusOn(Vector3 world, bool instant = false)
@@ -68,7 +71,8 @@ namespace RiverLord.Presentation
             }
             else
             {
-                _height = 16.2f;
+                _height = 17.4f;
+                if (_cam != null) _cam.fieldOfView = VillageFov;
             }
         }
 
@@ -90,6 +94,7 @@ namespace RiverLord.Presentation
         {
             if (_cam == null) _cam = Camera.main;
             if (_cam == null) return;
+            if (!_combatFraming) _cam.fieldOfView = VillageFov;
 
             if (!_cinematicLock && !_combatFraming) HandleInput();
 
@@ -243,12 +248,19 @@ namespace RiverLord.Presentation
             }
             else
             {
-                pos = _focus + new Vector3(0f, _height, -_height * 1.05f) + _shakeOffset;
-                look = _focus + Vector3.up * 1.2f;
+                pos = VillageCameraPosition(_focus, _height) + _shakeOffset;
+                look = _focus + Vector3.up * 1.15f;
             }
 
             transform.position = Vector3.Lerp(transform.position, pos, 1f - Mathf.Exp(-Time.deltaTime * 8f));
             transform.LookAt(look);
+        }
+
+        private static Vector3 VillageCameraPosition(Vector3 focus, float height)
+        {
+            float pitchRad = VillagePitch * Mathf.Deg2Rad;
+            float back = height / Mathf.Tan(pitchRad);
+            return focus + new Vector3(0f, height, -back);
         }
     }
 }

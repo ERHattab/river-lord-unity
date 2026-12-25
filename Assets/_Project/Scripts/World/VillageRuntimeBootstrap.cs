@@ -90,7 +90,8 @@ namespace RiverLord.World
             life.Populate(world);
             opening.Bind(world, life);
             saga.Bind(world, life);
-            opening.TryPlayOpening();
+            GameEvents.RaiseToast("Köy hazır — binalara dokun, kaynak topla, Sefer ile savaşa çık.");
+            RiverLord.Story.QuestGuidanceManager.Instance?.Refresh();
         }
 
         private static void HideGraybox()
@@ -189,8 +190,9 @@ namespace RiverLord.World
             if (cam == null) return;
             if (cam.GetComponent<VillageCameraController>() == null) cam.gameObject.AddComponent<VillageCameraController>();
             if (cam.GetComponent<VillageInteractionController>() == null) cam.gameObject.AddComponent<VillageInteractionController>();
-            cam.transform.position = new Vector3(0f, 18f, -20f);
-            cam.transform.LookAt(Vector3.zero);
+            cam.fieldOfView = 32f;
+            cam.transform.position = new Vector3(0f, 18.4f, -15.6f);
+            cam.transform.LookAt(new Vector3(0f, 1.1f, -1.4f));
         }
 
         private void EnsureBuildings()

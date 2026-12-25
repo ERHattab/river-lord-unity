@@ -39,16 +39,16 @@ namespace RiverLord.World
             tonemap.mode.Override(TonemappingMode.ACES);
 
             var color = profile.Add<ColorAdjustments>(true);
-            color.saturation.Override(8f);
-            color.contrast.Override(12f);
-            color.postExposure.Override(0.22f);
-            color.colorFilter.Override(new Color(1.0f, 0.97f, 0.92f, 1f));
+            color.saturation.Override(4f);
+            color.contrast.Override(8f);
+            color.postExposure.Override(0.08f);
+            color.colorFilter.Override(new Color(1.0f, 0.98f, 0.94f, 1f));
             color.hueShift.Override(0f);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.28f);
-            bloom.scatter.Override(0.55f);
+            bloom.threshold.Override(1.18f);
+            bloom.intensity.Override(0.12f);
+            bloom.scatter.Override(0.48f);
             bloom.tint.Override(new Color(1f, 0.94f, 0.82f, 1f));
             bloom.highQualityFiltering.Override(false);
 

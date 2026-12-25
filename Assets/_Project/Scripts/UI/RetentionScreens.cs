@@ -107,50 +107,43 @@ namespace RiverLord.UI
         private void BuildCatchUp()
         {
             _catchUp = VillageUiKit.ModalBackdrop(_root, "OfflineCatchUpModal", CloseAll);
-            var card = VillageUiKit.StyledPanel(_catchUp.transform, "Card", new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.82f), "panel_stone");
-            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.86f), new Vector2(0.78f, 0.98f));
-            VillageUiKit.Label(card.transform, "Title", "Yokluğunda Kazanılanlar", 22, new Vector2(0.06f, 0.87f), new Vector2(0.76f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.86f), new Vector2(0.96f, 0.98f), CloseAll);
-            _catchBody = VillageUiKit.Label(card.transform, "Body", "", 17, new Vector2(0.06f, 0.22f), new Vector2(0.94f, 0.84f), TextAnchor.UpperLeft, VillageUiKit.Ink);
-            VillageUiKit.Button(card.transform, "Collect", "Topla", new Vector2(0.14f, 0.06f), new Vector2(0.86f, 0.17f), CollectCatchUp, VillageUiKit.Green, 20);
+            var card = VillageUiKit.LightSheet(_catchUp.transform, "Card", new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.82f));
+            VillageUiKit.ModalHeaderBar(card.transform, "Header", "Yokluğunda Kazanılanlar", CloseAll, true);
+            _catchBody = VillageUiKit.ModalLabel(card.transform, "Body", "", 17, new Vector2(0.06f, 0.22f), new Vector2(0.94f, 0.84f), TextAnchor.UpperLeft);
+            VillageUiKit.Button(card.transform, "Collect", "Topla", new Vector2(0.14f, 0.06f), new Vector2(0.86f, 0.17f), CollectCatchUp, VillageUiKit.Emerald, 20);
             _catchUp.SetActive(false);
         }
 
         private void BuildDaily()
         {
             _daily = VillageUiKit.ModalBackdrop(_root, "DailyLoginModal", CloseAll);
-            var card = VillageUiKit.StyledPanel(_daily.transform, "Card", new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.86f), "panel_stone");
-            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.88f), new Vector2(0.78f, 0.985f));
-            VillageUiKit.Label(card.transform, "Title", "Günlük Giriş Ödülleri", 22, new Vector2(0.06f, 0.89f), new Vector2(0.76f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.88f), new Vector2(0.96f, 0.985f), CloseAll);
-            _dailyBody = VillageUiKit.Label(card.transform, "Body", "", 15, new Vector2(0.05f, 0.81f), new Vector2(0.95f, 0.88f), TextAnchor.MiddleLeft, VillageUiKit.Muted);
+            var card = VillageUiKit.LightSheet(_daily.transform, "Card", new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.86f));
+            VillageUiKit.ModalHeaderBar(card.transform, "Header", "Günlük Giriş Ödülleri", CloseAll, true);
+            _dailyBody = VillageUiKit.Label(card.transform, "Body", "", 15, new Vector2(0.05f, 0.81f), new Vector2(0.95f, 0.88f), TextAnchor.MiddleLeft, VillageUiKit.ModalMuted);
             var grid = VillageUiKit.StyledPanel(card.transform, "DayGrid", new Vector2(0.04f, 0.20f), new Vector2(0.96f, 0.80f), "panel_inset");
             _dailyGrid = grid.transform;
-            VillageUiKit.Button(card.transform, "Claim", "Ödülü Al", new Vector2(0.14f, 0.05f), new Vector2(0.86f, 0.16f), ClaimDaily, VillageUiKit.Green, 20);
+            VillageUiKit.Button(card.transform, "Claim", "Ödülü Al", new Vector2(0.14f, 0.05f), new Vector2(0.86f, 0.16f), ClaimDaily, VillageUiKit.Emerald, 20);
             _daily.SetActive(false);
         }
 
         private void BuildSettings()
         {
             _settings = VillageUiKit.ModalBackdrop(_root, "SettingsModal", CloseAll);
-            var card = VillageUiKit.StyledPanel(_settings.transform, "Card", new Vector2(0.05f, 0.11f), new Vector2(0.95f, 0.89f), "panel_stone");
-            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.985f));
-            VillageUiKit.Icon(card.transform, "SettingsIcon", "settings", new Vector2(0.05f, 0.90f), new Vector2(0.12f, 0.975f));
-            VillageUiKit.Label(card.transform, "Title", "Ayarlar", 22, new Vector2(0.13f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.89f), new Vector2(0.96f, 0.985f), CloseAll);
+            var card = VillageUiKit.LightSheet(_settings.transform, "Card", new Vector2(0.05f, 0.11f), new Vector2(0.95f, 0.89f));
+            VillageUiKit.ModalHeaderBar(card.transform, "Header", "Ayarlar", CloseAll, true);
 
             var portrait = VillageUiKit.Image(card.transform, "LordFace", new Vector2(0.07f, 0.75f), new Vector2(0.22f, 0.88f), Color.white);
-            portrait.sprite = AssetOverrideRegistry.LoadPortrait("rowan") ?? AssetOverrideRegistry.LoadPortrait("lord");
+            portrait.sprite = AssetOverrideRegistry.LoadPortrait("lord") ?? AssetOverrideRegistry.LoadPortrait("alparslan") ?? AssetOverrideRegistry.LoadPortrait("rowan");
             portrait.preserveAspect = true;
             portrait.color = portrait.sprite != null ? Color.white : VillageUiKit.Parchment;
             var frame = VillageUiKit.Image(card.transform, "LordFrame", new Vector2(0.05f, 0.74f), new Vector2(0.24f, 0.89f), Color.white);
             var frameSp = VillageUiKit.GetUiSprite("avatar_frame");
             if (frameSp != null) { frame.sprite = frameSp; frame.preserveAspect = true; }
 
-            _settingsBody = VillageUiKit.Label(card.transform, "LordMeta", "", 15, new Vector2(0.26f, 0.80f), new Vector2(0.95f, 0.89f), TextAnchor.UpperLeft, VillageUiKit.Ink);
+            _settingsBody = VillageUiKit.ModalLabel(card.transform, "LordMeta", "", 15, new Vector2(0.26f, 0.80f), new Vector2(0.95f, 0.89f), TextAnchor.UpperLeft);
             var expBack = VillageUiKit.StyledPanel(card.transform, "ExpBack", new Vector2(0.26f, 0.745f), new Vector2(0.95f, 0.79f), "progress_bg");
             _lordExpFill = VillageUiKit.ProgressFill(expBack.transform, "Fill", "progress_gold", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.GreenBar);
-            _lordExpLabel = VillageUiKit.Label(expBack.transform, "ExpTxt", "", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Ink);
+            _lordExpLabel = VillageUiKit.ModalLabel(expBack.transform, "ExpTxt", "", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
 
             _renameField = VillageUiKit.Input(card.transform, "RenameField", "Lord adı", new Vector2(0.05f, 0.66f), new Vector2(0.62f, 0.725f));
             VillageUiKit.Button(card.transform, "RenameBtn", "Adı Kaydet", new Vector2(0.64f, 0.66f), new Vector2(0.95f, 0.725f), SaveRename, VillageUiKit.Blue, 15);
@@ -159,7 +152,7 @@ namespace RiverLord.UI
             VillageUiKit.Button(card.transform, "SfxTog", "Efekt", new Vector2(0.355f, 0.56f), new Vector2(0.645f, 0.635f), ToggleSfx, VillageUiKit.Wood, 14);
             VillageUiKit.Button(card.transform, "HapTog", "Titreşim", new Vector2(0.66f, 0.56f), new Vector2(0.95f, 0.635f), ToggleHaptics, VillageUiKit.Wood, 14);
 
-            VillageUiKit.Label(card.transform, "QLbl", "Grafik Kalitesi", 15, new Vector2(0.05f, 0.495f), new Vector2(0.95f, 0.545f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.ModalLabel(card.transform, "QLbl", "Grafik Kalitesi", 15, new Vector2(0.05f, 0.495f), new Vector2(0.95f, 0.545f), TextAnchor.MiddleLeft);
             VillageUiKit.Button(card.transform, "QLow", "Düşük", new Vector2(0.05f, 0.42f), new Vector2(0.34f, 0.49f), () => SetQuality(0), VillageUiKit.Slate, 14);
             VillageUiKit.Button(card.transform, "QMed", "Orta", new Vector2(0.355f, 0.42f), new Vector2(0.645f, 0.49f), () => SetQuality(1), VillageUiKit.Slate, 14);
             VillageUiKit.Button(card.transform, "QHigh", "Yüksek", new Vector2(0.66f, 0.42f), new Vector2(0.95f, 0.49f), () => SetQuality(2), VillageUiKit.Slate, 14);
@@ -168,7 +161,7 @@ namespace RiverLord.UI
             VillageUiKit.Button(card.transform, "Replay", "Sinematikleri Tekrar İzle", new Vector2(0.05f, 0.23f), new Vector2(0.95f, 0.305f), ReplayCinematics, VillageUiKit.Blue, 15);
             VillageUiKit.Button(card.transform, "LordBtn", "Lord Profili", new Vector2(0.05f, 0.14f), new Vector2(0.49f, 0.215f), OpenLordProfile, VillageUiKit.Wood, 15);
             VillageUiKit.Button(card.transform, "SimAway", "+10 dk Yokluk Testi", new Vector2(0.51f, 0.14f), new Vector2(0.95f, 0.215f), DebugCatchUp, VillageUiKit.Slate, 14);
-            VillageUiKit.Label(card.transform, "Ver", "Nehir Beyi • Sürüm " + Application.version, 13, new Vector2(0.05f, 0.04f), new Vector2(0.95f, 0.11f), TextAnchor.MiddleCenter, VillageUiKit.Muted);
+            VillageUiKit.Label(card.transform, "Ver", "Nehir Beyi • Sürüm " + Application.version, 13, new Vector2(0.05f, 0.04f), new Vector2(0.95f, 0.11f), TextAnchor.MiddleCenter, VillageUiKit.ModalMuted);
             _settings.SetActive(false);
         }
 
@@ -228,8 +221,8 @@ namespace RiverLord.UI
                 string style = today ? "btn_gold" : past ? "btn_emerald" : "panel_stone";
 
                 var cell = VillageUiKit.StyledPanel(_dailyGrid, "Day" + day, new Vector2(x0, y0), new Vector2(x0 + w, y1), style);
-                Color titleCol = today ? VillageUiKit.SlateDeep : VillageUiKit.Parchment;
-                Color detailCol = today ? VillageUiKit.SlateDeep : VillageUiKit.Ink;
+                Color titleCol = today ? VillageUiKit.SlateDeep : VillageUiKit.ModalInk;
+                Color detailCol = today ? VillageUiKit.SlateDeep : VillageUiKit.ModalMuted;
                 VillageUiKit.Label(cell.transform, "D", day + ". Gün", 15, new Vector2(0.06f, 0.56f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, titleCol);
                 VillageUiKit.Label(cell.transform, "R", reward.DetailTr, 13, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.54f), TextAnchor.MiddleCenter, detailCol);
                 if (claimed)
@@ -247,8 +240,8 @@ namespace RiverLord.UI
                 float x0 = pad + i * (w + pad);
                 bool claimed = daily.MilestoneClaimed(miles[i]);
                 var cell = VillageUiKit.StyledPanel(_dailyGrid, "Mile" + miles[i], new Vector2(x0, 0.04f), new Vector2(x0 + w, 0.30f), claimed ? "btn_emerald" : "btn_bronze");
-                VillageUiKit.Label(cell.transform, "T", reward.TitleTr, 13, new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-                VillageUiKit.Label(cell.transform, "R", claimed ? "Alındı" : reward.DetailTr, 12, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.50f), TextAnchor.MiddleCenter, VillageUiKit.Ink);
+                VillageUiKit.Label(cell.transform, "T", reward.TitleTr, 13, new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, Color.white);
+                VillageUiKit.Label(cell.transform, "R", claimed ? "Alındı" : reward.DetailTr, 12, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.50f), TextAnchor.MiddleCenter, Color.white);
             }
         }
 
