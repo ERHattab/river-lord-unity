@@ -182,8 +182,18 @@ namespace RiverLord.Art
 
         private static Material CreateFallbackLit()
         {
-            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard") ?? Shader.Find("Unlit/Color");
-            var mat = new Material(lit != null ? lit : Shader.Find("Sprites/Default"));
+            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
+            if (lit == null)
+            {
+                var fallback = Resources.Load<Material>("RiverLord/FallbackLit");
+                if (fallback != null) return new Material(fallback);
+                lit = Shader.Find("Hidden/InternalErrorShader");
+            }
+            if (lit == null)
+            {
+                throw new System.InvalidOperationException("River Lord could not resolve a fallback lit shader.");
+            }
+            var mat = new Material(lit);
             WriteColor(mat, WarmEarth);
             return mat;
         }

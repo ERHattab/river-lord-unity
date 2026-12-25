@@ -27,4 +27,4 @@ MonoBehaviour:
   powerPerStar: 22
   baseUpgradeGold: 30
   villageBonusLabelTr: "T\xFCm Ordu Sald\u0131r\u0131s\u0131 +%28"
-  baseVillageBonusPct: 0.15
+  baseVillageBonusPct: 0.28

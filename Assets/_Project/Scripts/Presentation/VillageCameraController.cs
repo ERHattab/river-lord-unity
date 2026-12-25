@@ -1,5 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace RiverLord.Presentation
 {
@@ -65,19 +68,66 @@ namespace RiverLord.Presentation
             ApplyTransform();
         }
 
+        public static bool IsPointerOverUI()
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+
+            if (es.IsPointerOverGameObject()) return true;
+
+            bool anyTouchPressed = false;
+            if (Touchscreen.current != null)
+            {
+                var touches = Touchscreen.current.touches;
+                for (int i = 0; i < touches.Count; i++)
+                {
+                    TouchControl touch = touches[i];
+                    if (touch == null || !touch.press.isPressed) continue;
+                    anyTouchPressed = true;
+                    int fingerId = touch.touchId.ReadValue();
+                    if (es.IsPointerOverGameObject(fingerId)) return true;
+                    if (RaycastUi(es, touch.position.ReadValue())) return true;
+                }
+            }
+
+            if (anyTouchPressed) return false;
+
+            if (Pointer.current != null && RaycastUi(es, Pointer.current.position.ReadValue()))
+            {
+                return true;
+            }
+
+            if (Mouse.current != null && RaycastUi(es, Mouse.current.position.ReadValue()))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool RaycastUi(EventSystem es, Vector2 screenPos)
+        {
+            if (es == null) return false;
+            var data = new PointerEventData(es) { position = screenPos };
+            var hits = new List<RaycastResult>();
+            es.RaycastAll(data, hits);
+            return hits.Count > 0;
+        }
+
         private void HandleInput()
         {
             Vector2 pointer = Vector2.zero;
             bool pressed = false;
             bool held = false;
             float scroll = 0f;
+            bool overUi = IsPointerOverUI();
 
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
             {
                 pointer = Touchscreen.current.primaryTouch.position.ReadValue();
                 pressed = Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
                 held = true;
-                if (Touchscreen.current.touches.Count >= 2)
+                if (!overUi && Touchscreen.current.touches.Count >= 2)
                 {
                     var a = Touchscreen.current.touches[0];
                     var b = Touchscreen.current.touches[1];
@@ -94,17 +144,21 @@ namespace RiverLord.Presentation
                 scroll = Mouse.current.scroll.ReadValue().y;
             }
 
-            if (Mathf.Abs(scroll) > 0.01f)
+            if (!overUi && Mathf.Abs(scroll) > 0.01f)
             {
                 _height = Mathf.Clamp(_height - scroll * zoomSpeed * 0.02f, minHeight, maxHeight);
             }
 
             if (pressed)
             {
-                _dragging = true;
+                _dragging = !overUi;
                 _lastPointer = pointer;
             }
             if (!held) _dragging = false;
+            if (_dragging && overUi)
+            {
+                _dragging = false;
+            }
             if (_dragging)
             {
                 Vector2 delta = pointer - _lastPointer;

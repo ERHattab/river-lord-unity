@@ -188,10 +188,10 @@ namespace RiverLord.UI
         private void RefreshFirst()
         {
             var live = LiveOpsCampaignManager.Instance;
-            _firstHero.sprite = AssetOverrideRegistry.LoadPortrait("kagan") ?? AssetOverrideRegistry.LoadPortrait("alparslan");
+            _firstHero.sprite = AssetOverrideRegistry.LoadPortrait("alparslan");
             _firstHero.color = _firstHero.sprite != null ? Color.white : HeroFallback();
             string cry = "Nehir benimle yürür!";
-            string reward = _firstDay == 1 ? "UR Kağan + 100 Elmas" : _firstDay == 2 ? "10 Çağrı Bileti + Avatar Çerçevesi" : "100K EXP İksiri";
+            string reward = _firstDay == 1 ? "UR Alparslan + 100 Elmas" : _firstDay == 2 ? "10 Çağrı Bileti + Avatar Çerçevesi" : "100K EXP İksiri";
             if (_firstBody != null) _firstBody.text = $"\"{cry}\"\nGün {_firstDay}: {reward}";
             bool owned = live != null && live.FirstPurchaseOwned;
             if (_firstBuyLabel != null)
@@ -242,7 +242,7 @@ namespace RiverLord.UI
         {
             var live = LiveOpsCampaignManager.Instance;
             string sku = LiveOpsCampaignManager.ValuableSkus[_valuableIndex];
-            _valuableHero.sprite = AssetOverrideRegistry.LoadPortrait("kagan") ?? AssetOverrideRegistry.LoadPortrait("elara");
+            _valuableHero.sprite = AssetOverrideRegistry.LoadPortrait("alparslan") ?? AssetOverrideRegistry.LoadPortrait("elara");
             _valuableHero.color = _valuableHero.sprite != null ? Color.white : HeroFallback();
             if (_valuableBody != null)
             {

@@ -19,6 +19,7 @@ namespace RiverLord.Art
             instance.transform.localRotation = Quaternion.identity;
             instance.transform.localScale = Vector3.one * scale;
             StripColliders(instance);
+            RiverLord.Presentation.GltfClipAnimator.EnsureOn(instance, bobIfNoClips: false);
             return instance;
         }
 
@@ -60,6 +61,7 @@ namespace RiverLord.Art
                 await import.InstantiateMainSceneAsync(root.transform);
                 StripColliders(root);
                 MedievalPaletteNormalizer.Apply(root);
+                RiverLord.Presentation.GltfClipAnimator.EnsureOn(root, bobIfNoClips: false);
                 onDone?.Invoke(root);
             }
             catch (Exception ex)

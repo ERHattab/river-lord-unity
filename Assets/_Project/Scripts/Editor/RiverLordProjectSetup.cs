@@ -78,8 +78,11 @@ namespace RiverLord.EditorTools
             ConfigureWorldTextures(TeammateArtRoot + "/Textures");
             ConfigureWorldTextures(StudioArtRoot + "/Textures");
             ApplyDefaultAppIcon();
+            ApplyAndroidPlayerSettings();
             EnsureUrpPipelineAsset();
             ApplyLowRamMobileQuality();
+            EnsureAlwaysIncludedShaders();
+            EnsureFallbackShaderMaterials();
             EnsureWaterAssets();
             PopulateArtCatalog();
 
@@ -87,6 +90,7 @@ namespace RiverLord.EditorTools
             var heroes = CreateHeroAssets();
             var techs = CreateResearchAssets();
             var cutscenes = CreateCutsceneAssets();
+            RepairBrokenSpriteGuids();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -146,6 +150,7 @@ namespace RiverLord.EditorTools
                 so.baseWoodCost = d.w;
                 so.baseStoneCost = d.s;
                 so.requiredTerritoryStage = d.stage;
+                so.icon = LoadBuildingIcon(d.id) ?? so.icon;
                 EditorUtility.SetDirty(so);
                 list.Add(so);
             }
@@ -177,6 +182,7 @@ namespace RiverLord.EditorTools
                 so.unlockedByDefault = d.free;
                 so.basePower = d.pwr;
                 so.villageBonusLabelTr = d.bonus;
+                so.baseVillageBonusPct = BonusPctFromLabel(d.bonus);
                 so.rarityAuraColor = d.aura;
                 so.cardArt = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtHeroesRoot}/{d.id}.jpg");
                 so.portrait = LoadSprite($"{ArtPortraitsRoot}/{d.id}.jpg")
@@ -682,9 +688,6 @@ namespace RiverLord.EditorTools
                 forgeBtn, speedBtn, summonBtn, passBtn,
                 bannerIcon, bossPortrait);
 
-            var speedButton = speedBtn.transform.parent.GetComponent<Button>();
-            if (speedButton != null) speedButton.onClick.AddListener(hudCtrl.ToggleSpeedUpDrawer);
-
             string villagePath = $"{ScenesRoot}/Village.unity";
             EditorSceneManager.SaveScene(scene, villagePath);
             return villagePath;
@@ -1100,22 +1103,211 @@ namespace RiverLord.EditorTools
             QualitySettings.shadows = UnityEngine.ShadowQuality.HardOnly;
             QualitySettings.shadowResolution = UnityEngine.ShadowResolution.Low;
             QualitySettings.shadowDistance = 28f;
-            QualitySettings.globalTextureMipmapLimit = 1;
-            QualitySettings.lodBias = 0.7f;
+            QualitySettings.globalTextureMipmapLimit = 0;
+            QualitySettings.lodBias = 1f;
             QualitySettings.realtimeReflectionProbes = false;
             QualitySettings.skinWeights = SkinWeights.TwoBones;
             QualitySettings.particleRaycastBudget = 64;
 
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
-                urp.renderScale = 0.75f;
+                urp.renderScale = 1f;
                 urp.msaaSampleCount = 1;
                 urp.shadowDistance = 28f;
                 urp.supportsHDR = false;
                 EditorUtility.SetDirty(urp);
             }
 
-            Debug.Log("[River Lord] Low-RAM mobile quality applied for M1 8 GB: render scale 0.75, MSAA off, half-res textures, short shadows.");
+            var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/_Project/Settings/RiverLord_URP.asset");
+            if (urpAsset != null)
+            {
+                urpAsset.renderScale = 1f;
+                urpAsset.shadowDistance = 28f;
+                EditorUtility.SetDirty(urpAsset);
+            }
+
+            Debug.Log("[River Lord] Mobile quality applied: full-res textures, render scale 1.0, MSAA off, shadow distance 28.");
+        }
+
+        private static void ApplyAndroidPlayerSettings()
+        {
+            PlayerSettings.companyName = "Novera Studio";
+            PlayerSettings.productName = "River Lord";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.ender.riverlord3d");
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = true;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        }
+
+        private static void EnsureAlwaysIncludedShaders()
+        {
+            string[] shaderNames =
+            {
+                "Universal Render Pipeline/Lit",
+                "Universal Render Pipeline/Unlit",
+                "Universal Render Pipeline/Particles/Unlit",
+                "RiverLord/Water"
+            };
+
+            var graphics = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (graphics == null || graphics.Length == 0) return;
+            var so = new SerializedObject(graphics[0]);
+            var array = so.FindProperty("m_AlwaysIncludedShaders");
+            if (array == null || !array.isArray) return;
+
+            for (int s = 0; s < shaderNames.Length; s++)
+            {
+                var shader = Shader.Find(shaderNames[s]);
+                if (shader == null) continue;
+                bool present = false;
+                for (int i = 0; i < array.arraySize; i++)
+                {
+                    if (array.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                    {
+                        present = true;
+                        break;
+                    }
+                }
+                if (present) continue;
+                array.InsertArrayElementAtIndex(array.arraySize);
+                array.GetArrayElementAtIndex(array.arraySize - 1).objectReferenceValue = shader;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void EnsureFallbackShaderMaterials()
+        {
+            EnsureFolder("Assets/_Project/Resources/RiverLord");
+            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackLit.mat", "Universal Render Pipeline/Lit");
+            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackUnlit.mat", "Universal Render Pipeline/Unlit");
+            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackParticles.mat", "Universal Render Pipeline/Particles/Unlit");
+        }
+
+        private static void CreateFallbackMaterial(string path, string shaderName)
+        {
+            var shader = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Sprites/Default");
+            if (shader == null) return;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else
+            {
+                mat.shader = shader;
+                EditorUtility.SetDirty(mat);
+            }
+        }
+
+        private static void RepairBrokenSpriteGuids()
+        {
+            string[] heroGuids = AssetDatabase.FindAssets("t:HeroDataSO", new[] { DataRoot + "/Heroes" });
+            for (int i = 0; i < heroGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(heroGuids[i]);
+                var hero = AssetDatabase.LoadAssetAtPath<HeroDataSO>(path);
+                if (hero == null || string.IsNullOrEmpty(hero.heroId)) continue;
+                var portrait = LoadSpriteReadOnly($"{ArtPortraitsRoot}/{hero.heroId}.jpg")
+                    ?? LoadSpriteReadOnly($"{ArtHeroesRoot}/{hero.heroId}.jpg")
+                    ?? LoadSpriteReadOnly($"{TeammateArtRoot}/Portraits/{hero.heroId}.jpg")
+                    ?? LoadSpriteReadOnly($"{TeammateArtRoot}/Portraits/{hero.heroId}.png");
+                var card = LoadSpriteReadOnly($"{ArtHeroesRoot}/{hero.heroId}.jpg")
+                    ?? LoadSpriteReadOnly($"{ArtHeroesRoot}/{hero.heroId}.png")
+                    ?? portrait;
+                if (portrait != null) hero.portrait = portrait;
+                if (card != null) hero.cardArt = card;
+                EditorUtility.SetDirty(hero);
+            }
+
+            string[] buildingGuids = AssetDatabase.FindAssets("t:BuildingDataSO", new[] { DataRoot + "/Buildings" });
+            for (int i = 0; i < buildingGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(buildingGuids[i]);
+                var building = AssetDatabase.LoadAssetAtPath<BuildingDataSO>(path);
+                if (building == null) continue;
+                var icon = LoadBuildingIcon(building.buildingId);
+                if (icon != null) building.icon = icon;
+                EditorUtility.SetDirty(building);
+            }
+
+            string[] cutsceneGuids = AssetDatabase.FindAssets("t:CutsceneSequenceSO", new[] { DataRoot + "/Cutscenes" });
+            for (int i = 0; i < cutsceneGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(cutsceneGuids[i]);
+                var cutscene = AssetDatabase.LoadAssetAtPath<CutsceneSequenceSO>(path);
+                if (cutscene == null || cutscene.beats == null) continue;
+                for (int b = 0; b < cutscene.beats.Count; b++)
+                {
+                    var beat = cutscene.beats[b];
+                    if (beat == null) continue;
+                    var sprite = LoadPortraitSpriteReadOnly(beat.speakerId);
+                    if (sprite != null) beat.speakerPortrait = sprite;
+                }
+                EditorUtility.SetDirty(cutscene);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static Sprite LoadBuildingIcon(string buildingId)
+        {
+            if (string.IsNullOrEmpty(buildingId)) return null;
+            return LoadSpriteReadOnly($"{HudIconRoot}/icon_{buildingId}.png")
+                ?? LoadSpriteReadOnly($"{HudIconRoot}/{buildingId}.png")
+                ?? LoadSpriteReadOnly($"{TeammateArtRoot}/UI/Icons/icon_{buildingId}.png")
+                ?? LoadSpriteReadOnly($"{StudioArtRoot}/UI/Icons/icon_{buildingId}.png")
+                ?? (buildingId == "well" ? LoadSpriteReadOnly($"{HudIconRoot}/icon_water.png") : null)
+                ?? (buildingId == "forge" ? LoadSpriteReadOnly($"{HudIconRoot}/icon_forge.png") : null)
+                ?? (buildingId == "camp" ? LoadSpriteReadOnly($"{HudIconRoot}/icon_village.png") : null)
+                ?? LoadSpriteReadOnly($"{HudIconRoot}/icon_village.png");
+        }
+
+        private static Sprite LoadPortraitSpriteReadOnly(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (id == "keeper" || id == "boss")
+            {
+                return LoadSpriteReadOnly(BossPortraitPath)
+                    ?? LoadSpriteReadOnly($"{ArtPortraitsRoot}/keeper.jpg")
+                    ?? LoadSpriteReadOnly($"{ArtPortraitsRoot}/boss.jpg");
+            }
+            return LoadSpriteReadOnly($"{ArtPortraitsRoot}/{id}.jpg")
+                ?? LoadSpriteReadOnly($"{ArtHeroesRoot}/{id}.jpg")
+                ?? LoadSpriteReadOnly($"{TeammateArtRoot}/Portraits/{id}.jpg")
+                ?? LoadSpriteReadOnly($"{TeammateArtRoot}/Portraits/{id}.png");
+        }
+
+        private static Sprite LoadSpriteReadOnly(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath)) return null;
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            if (sprite != null) return sprite;
+            var assets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
+            if (assets == null) return null;
+            for (int i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is Sprite found) return found;
+            }
+            return null;
+        }
+
+        private static float BonusPctFromLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return 0.15f;
+            int pct = label.LastIndexOf('%');
+            if (pct < 0) return 0.15f;
+            int start = pct - 1;
+            while (start >= 0 && char.IsDigit(label[start])) start--;
+            string digits = label.Substring(start + 1, pct - start - 1);
+            if (int.TryParse(digits, out int value)) return value / 100f;
+            return 0.15f;
         }
 
         private static void ImportSpritesAs2D(string folderPath)

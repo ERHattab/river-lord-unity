@@ -57,17 +57,30 @@ namespace RiverLord.Combat
 
         public static int GetRecommendedPower(int stageNumber)
         {
-            if (stageNumber <= 1) return 35;
+            long power = GetRecommendedPowerLong(stageNumber);
+            if (power > int.MaxValue) return int.MaxValue;
+            if (power < 1) return 1;
+            return (int)power;
+        }
+
+        public static long GetRecommendedPowerLong(int stageNumber)
+        {
+            if (stageNumber <= 1) return 35L;
             double basePower = 35.0 * Math.Pow(1.115, stageNumber - 1);
             if (IsGiantBossStage(stageNumber)) basePower *= 1.25;
-            return (int)Math.Round(basePower);
+            if (double.IsNaN(basePower) || double.IsInfinity(basePower) || basePower >= long.MaxValue)
+            {
+                return long.MaxValue;
+            }
+            long rounded = (long)Math.Round(basePower);
+            return rounded < 1L ? 1L : rounded;
         }
 
         public void RunExpeditionOrEncounter(int stageNumber)
         {
             if (IsGiantBossStage(stageNumber))
             {
-                var director = BossEncounterDirector.Instance ?? Object.FindFirstObjectByType<BossEncounterDirector>();
+                var director = BossEncounterDirector.Instance ?? UnityEngine.Object.FindFirstObjectByType<BossEncounterDirector>();
                 if (director != null)
                 {
                     director.StartEncounter(stageNumber);
@@ -84,9 +97,11 @@ namespace RiverLord.Combat
         {
             var save = SaveManager.Instance.Data;
             int playerPower = GameManager.Instance.Heroes.GetTotalSquadPower();
+            long enemyPowerLong = GetRecommendedPowerLong(stageNumber);
             int enemyPower = GetRecommendedPower(stageNumber);
             bool bossStage = IsGiantBossStage(stageNumber);
-            bool victory = playerPower >= Mathf.RoundToInt(enemyPower * 0.88f);
+            long victoryThreshold = (long)Math.Round(enemyPowerLong * 0.88);
+            bool victory = playerPower >= victoryThreshold;
 
             var result = new ExpeditionResult
             {
