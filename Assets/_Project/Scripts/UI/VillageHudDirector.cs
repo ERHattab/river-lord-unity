@@ -35,6 +35,7 @@ namespace RiverLord.UI
         private Text _foodText;
         private Text _woodText;
         private Text _stoneText;
+        private Text _goldText;
         private Text _gemText;
         private GameObject _gemNew;
         private Text _vipText;
@@ -156,6 +157,7 @@ namespace RiverLord.UI
             if (_foodText != null) _foodText.text = ResourceManager.FormatCompact(res.Get(ResourceType.Food));
             if (_woodText != null) _woodText.text = ResourceManager.FormatCompact(res.Get(ResourceType.Wood));
             if (_stoneText != null) _stoneText.text = ResourceManager.FormatCompact(res.Get(ResourceType.Stone));
+            if (_goldText != null) _goldText.text = ResourceManager.FormatCompact(res.Get(ResourceType.Gold));
             if (_gemText != null) _gemText.text = ResourceManager.FormatCompact(res.Get(ResourceType.Diamonds));
             VillageUiKit.SetActive(_gemNew, SaveManager.Instance?.Data != null && !SaveManager.Instance.Data.StoreOpenedOnce);
 
@@ -308,67 +310,55 @@ namespace RiverLord.UI
             var bar = VillageUiKit.StyledPanel(_root, "PortraitTopBar", new Vector2(0.00f, 0.922f), new Vector2(1.00f, 0.996f), "top_bar");
 
             // Lord Avatar + Energy Pill (left)
-            var avatar = VillageUiKit.Button(bar.transform, "LordAvatar", "", new Vector2(0.015f, 0.28f), new Vector2(0.115f, 0.94f), OpenLordProfile, VillageUiKit.Wood);
-            var portrait = VillageUiKit.Image(avatar.transform, "Portrait", new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f), Color.white);
+            var avatar = VillageUiKit.Button(bar.transform, "LordAvatar", "", new Vector2(0.012f, 0.28f), new Vector2(0.102f, 0.94f), OpenLordProfile, VillageUiKit.Wood);
+            var portrait = VillageUiKit.Image(avatar.transform, "Portrait", new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.86f), Color.white);
             portrait.sprite = AssetOverrideRegistry.LoadPortrait("rowan") ?? AssetOverrideRegistry.LoadPortrait("lord");
             portrait.preserveAspect = true;
             portrait.color = portrait.sprite != null ? Color.white : VillageUiKit.Parchment;
+            var frame = VillageUiKit.Image(avatar.transform, "AvatarFrame", Vector2.zero, Vector2.one, Color.white);
+            var frameSp = VillageUiKit.GetUiSprite("avatar_frame");
+            if (frameSp != null)
+            {
+                frame.sprite = frameSp;
+                frame.preserveAspect = true;
+                frame.color = Color.white;
+            }
+            VillageUiKit.Icon(avatar.transform, "SettingsIcon", "settings", new Vector2(0.62f, 0.02f), new Vector2(0.98f, 0.34f));
 
-            var energy = VillageUiKit.Button(bar.transform, "EnergyBar", "", new Vector2(0.015f, 0.06f), new Vector2(0.275f, 0.25f), OpenBagPotions, VillageUiKit.SlateDeep);
+            var energy = VillageUiKit.Button(bar.transform, "EnergyBar", "", new Vector2(0.012f, 0.06f), new Vector2(0.248f, 0.25f), OpenBagPotions, VillageUiKit.SlateDeep);
             var energyImg = energy.GetComponent<Image>();
-            var pillSp = VillageUiKit.GetUiSprite("pill_bar");
-            if (pillSp != null) { energyImg.sprite = pillSp; energyImg.type = Image.Type.Sliced; }
-            _energyFill = VillageUiKit.Image(energy.transform, "Fill", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.GreenBar);
-            _energyFill.type = Image.Type.Filled;
-            _energyFill.fillMethod = Image.FillMethod.Horizontal;
+            var progressBg = VillageUiKit.GetUiSprite("progress_bg") ?? VillageUiKit.GetUiSprite("pill_bar");
+            if (progressBg != null) { energyImg.sprite = progressBg; energyImg.type = Image.Type.Sliced; energyImg.color = Color.white; }
+            _energyFill = VillageUiKit.ProgressFill(energy.transform, "Fill", "progress_green", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.GreenBar);
             _energyText = VillageUiKit.Label(energy.transform, "EnergyTxt", "120", 12, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
 
             // Power Crest
-            var power = VillageUiKit.Button(bar.transform, "PowerBadge", "", new Vector2(0.125f, 0.30f), new Vector2(0.275f, 0.92f), OpenStars, VillageUiKit.Wood);
-            var pIconSp = VillageUiKit.LoadIcon("power");
-            if (pIconSp != null)
-            {
-                var pIcon = VillageUiKit.Image(power.transform, "PIcon", new Vector2(0.06f, 0.16f), new Vector2(0.32f, 0.84f), Color.white);
-                pIcon.sprite = pIconSp;
-                pIcon.preserveAspect = true;
-                _powerText = VillageUiKit.Label(power.transform, "PowerTxt", "0", 14, new Vector2(0.34f, 0.10f), new Vector2(0.95f, 0.90f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            }
-            else
-            {
-                _powerText = VillageUiKit.Label(power.transform, "PowerTxt", "0", 14, new Vector2(0.06f, 0.10f), new Vector2(0.94f, 0.90f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            }
+            var power = VillageUiKit.Button(bar.transform, "PowerBadge", "", new Vector2(0.108f, 0.30f), new Vector2(0.248f, 0.92f), OpenStars, VillageUiKit.Wood);
+            VillageUiKit.Icon(power.transform, "PIcon", "power", new Vector2(0.04f, 0.16f), new Vector2(0.34f, 0.84f));
+            _powerText = VillageUiKit.Label(power.transform, "PowerTxt", "0", 14, new Vector2(0.34f, 0.10f), new Vector2(0.96f, 0.90f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
 
             // Compact Resource Chips
-            ResourceChip(bar.transform, "FoodChip", "Tahıl", new Vector2(0.288f, 0.14f), new Vector2(0.452f, 0.90f), out _foodText, OpenBag);
-            ResourceChip(bar.transform, "WoodChip", "Kereste", new Vector2(0.460f, 0.14f), new Vector2(0.624f, 0.90f), out _woodText, OpenBag);
-            ResourceChip(bar.transform, "StoneChip", "Taş", new Vector2(0.632f, 0.14f), new Vector2(0.778f, 0.90f), out _stoneText, OpenBag);
+            ResourceChip(bar.transform, "FoodChip", "icon_food", new Vector2(0.254f, 0.14f), new Vector2(0.392f, 0.90f), out _foodText, OpenBag);
+            ResourceChip(bar.transform, "WoodChip", "icon_wood", new Vector2(0.396f, 0.14f), new Vector2(0.534f, 0.90f), out _woodText, OpenBag);
+            ResourceChip(bar.transform, "StoneChip", "icon_stone", new Vector2(0.538f, 0.14f), new Vector2(0.676f, 0.90f), out _stoneText, OpenBag);
+            ResourceChip(bar.transform, "GoldChip", "icon_gold", new Vector2(0.680f, 0.14f), new Vector2(0.818f, 0.90f), out _goldText, OpenBag);
 
             // Integrated Gem & Store Button (right side of TopBar — zero floating overlap!)
-            var gem = VillageUiKit.Button(bar.transform, "GemStoreBtn", "", new Vector2(0.788f, 0.14f), new Vector2(0.985f, 0.90f), OpenStore, VillageUiKit.Gold);
-            var gemSp = VillageUiKit.LoadIcon("diamond");
-            if (gemSp != null)
-            {
-                var gIcon = VillageUiKit.Image(gem.transform, "GIcon", new Vector2(0.05f, 0.16f), new Vector2(0.28f, 0.84f), Color.white);
-                gIcon.sprite = gemSp;
-                gIcon.preserveAspect = true;
-                _gemText = VillageUiKit.Label(gem.transform, "GemTxt", "250", 14, new Vector2(0.30f, 0.42f), new Vector2(0.95f, 0.94f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
-                VillageUiKit.Label(gem.transform, "StoreLbl", "Mağaza", 11, new Vector2(0.30f, 0.06f), new Vector2(0.95f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
-            }
-            else
-            {
-                _gemText = VillageUiKit.Label(gem.transform, "GemTxt", "250", 14, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.94f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
-                VillageUiKit.Label(gem.transform, "StoreLbl", "Mağaza", 11, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
-            }
+            var gem = VillageUiKit.Button(bar.transform, "GemStoreBtn", "", new Vector2(0.822f, 0.14f), new Vector2(0.988f, 0.90f), OpenStore, VillageUiKit.Gold);
+            VillageUiKit.Icon(gem.transform, "GIcon", "diamond", new Vector2(0.04f, 0.42f), new Vector2(0.32f, 0.90f));
+            VillageUiKit.Icon(gem.transform, "ShopIcon", "shop", new Vector2(0.04f, 0.08f), new Vector2(0.32f, 0.46f));
+            _gemText = VillageUiKit.Label(gem.transform, "GemTxt", "250", 14, new Vector2(0.32f, 0.42f), new Vector2(0.96f, 0.94f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
+            VillageUiKit.Label(gem.transform, "StoreLbl", "Mağaza", 11, new Vector2(0.32f, 0.06f), new Vector2(0.96f, 0.46f), TextAnchor.MiddleCenter, VillageUiKit.SlateDeep);
 
             _gemNew = VillageUiKit.DotBadge(gem.transform, "Yeni", new Vector2(0.82f, 0.68f), new Vector2(0.99f, 0.99f));
             VillageUiKit.Label(_gemNew.transform, "YeniTxt", "!", 11, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
         }
 
-        private void ResourceChip(Transform parent, string name, string caption, Vector2 min, Vector2 max, out Text value, UnityEngine.Events.UnityAction tap)
+        private void ResourceChip(Transform parent, string name, string iconKey, Vector2 min, Vector2 max, out Text value, UnityEngine.Events.UnityAction tap)
         {
             var chip = VillageUiKit.Button(parent, name, "", min, max, tap, VillageUiKit.Slate);
-            VillageUiKit.Label(chip.transform, "Cap", caption, 11, new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.94f), TextAnchor.MiddleCenter, VillageUiKit.Muted);
-            value = VillageUiKit.Label(chip.transform, "Val", "0", 14, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.56f), TextAnchor.MiddleCenter, VillageUiKit.Ink);
+            VillageUiKit.Icon(chip.transform, "Icon", iconKey, new Vector2(0.04f, 0.18f), new Vector2(0.38f, 0.86f));
+            value = VillageUiKit.Label(chip.transform, "Val", "0", 14, new Vector2(0.36f, 0.08f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleCenter, VillageUiKit.Ink);
         }
 
         private void BuildLeftRail()
@@ -378,15 +368,17 @@ namespace RiverLord.UI
             _vipDot = VillageUiKit.DotBadge(vip.transform, "VipDot", new Vector2(0.80f, 0.64f), new Vector2(0.99f, 0.99f));
 
             var builder = VillageUiKit.Button(_root, "BuilderQueueBtn", "", new Vector2(0.015f, 0.795f), new Vector2(0.155f, 0.848f), OnBuilderTap, VillageUiKit.Wood);
-            VillageUiKit.Label(builder.transform, "Ham", "İnşa", 12, new Vector2(0.06f, 0.48f), new Vector2(0.94f, 0.92f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            _builderText = VillageUiKit.Label(builder.transform, "BQ", "0/1", 13, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.50f), TextAnchor.MiddleCenter, VillageUiKit.Ink);
+            VillageUiKit.Icon(builder.transform, "ForgeIcon", "forge", new Vector2(0.04f, 0.18f), new Vector2(0.36f, 0.86f));
+            VillageUiKit.Label(builder.transform, "Ham", "İnşa", 12, new Vector2(0.34f, 0.48f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            _builderText = VillageUiKit.Label(builder.transform, "BQ", "0/1", 13, new Vector2(0.34f, 0.06f), new Vector2(0.96f, 0.50f), TextAnchor.MiddleCenter, VillageUiKit.Ink);
             _builderDot = VillageUiKit.DotBadge(builder.transform, "BDot", new Vector2(0.80f, 0.64f), new Vector2(0.99f, 0.99f));
 
             _raidRoot = VillageUiKit.StyledPanel(_root, "RaidBanner", new Vector2(0.015f, 0.690f), new Vector2(0.265f, 0.785f), "btn_crimson");
             var raidBtn = _raidRoot.GetComponent<Button>() ?? _raidRoot.AddComponent<Button>();
             raidBtn.onClick.RemoveAllListeners();
             raidBtn.onClick.AddListener(() => { RiverLord.Feel.GameFeelManager.Instance?.Tap(); VillageRaidDirector.Instance?.HandleBannerTap(); });
-            _raidPortrait = VillageUiKit.Image(_raidRoot.transform, "RaidFace", new Vector2(0.04f, 0.14f), new Vector2(0.32f, 0.86f), VillageUiKit.Parchment);
+            VillageUiKit.Icon(_raidRoot.transform, "BattleIcon", "battle", new Vector2(0.04f, 0.14f), new Vector2(0.28f, 0.86f));
+            _raidPortrait = VillageUiKit.Image(_raidRoot.transform, "RaidFace", new Vector2(0.06f, 0.18f), new Vector2(0.30f, 0.82f), VillageUiKit.Parchment);
             _raidText = VillageUiKit.Label(_raidRoot.transform, "RaidTxt", "Baskın!", 13, new Vector2(0.35f, 0.48f), new Vector2(0.96f, 0.92f), TextAnchor.MiddleLeft, Color.white);
             _raidTimer = VillageUiKit.Label(_raidRoot.transform, "RaidTime", "00:45", 12, new Vector2(0.35f, 0.08f), new Vector2(0.96f, 0.48f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
             _raidRoot.SetActive(false);
@@ -417,10 +409,11 @@ namespace RiverLord.UI
             qBtn.onClick.RemoveAllListeners();
             qBtn.onClick.AddListener(() => { RiverLord.Feel.GameFeelManager.Instance?.Tap(); OnQuestTap(); });
 
-            VillageUiKit.Label(_questRoot.transform, "Quill", "GÖREV", 12, new Vector2(0.02f, 0.12f), new Vector2(0.18f, 0.88f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            _questBadgeRoot = VillageUiKit.DotBadge(_questRoot.transform, "QBadge", new Vector2(0.14f, 0.56f), new Vector2(0.20f, 0.94f));
+            VillageUiKit.Icon(_questRoot.transform, "QuestIcon", "quests", new Vector2(0.02f, 0.14f), new Vector2(0.12f, 0.86f));
+            VillageUiKit.Label(_questRoot.transform, "Quill", "GÖREV", 12, new Vector2(0.12f, 0.12f), new Vector2(0.22f, 0.88f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            _questBadgeRoot = VillageUiKit.DotBadge(_questRoot.transform, "QBadge", new Vector2(0.20f, 0.56f), new Vector2(0.26f, 0.94f));
             _questBadge = VillageUiKit.Label(_questBadgeRoot.transform, "Qn", "0", 11, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
-            _questText = VillageUiKit.Label(_questRoot.transform, "QTxt", "", 14, new Vector2(0.20f, 0.08f), new Vector2(0.87f, 0.92f), TextAnchor.MiddleLeft, VillageUiKit.Ink);
+            _questText = VillageUiKit.Label(_questRoot.transform, "QTxt", "", 14, new Vector2(0.26f, 0.08f), new Vector2(0.87f, 0.92f), TextAnchor.MiddleLeft, VillageUiKit.Ink);
             _questCheck = VillageUiKit.StyledPanel(_questRoot.transform, "QCheck", new Vector2(0.88f, 0.16f), new Vector2(0.98f, 0.84f), "btn_emerald");
             VillageUiKit.Label(_questCheck.transform, "Ok", "✓", 16, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
         }
@@ -430,28 +423,30 @@ namespace RiverLord.UI
             var dock = VillageUiKit.StyledPanel(_root, "BottomNavDock", new Vector2(0.00f, 0.004f), new Vector2(1.00f, 0.096f), "bottom_bar");
 
             // 6 evenly spaced medieval dock buttons — zero overlap on any aspect ratio
-            var hero = DockButton(dock.transform, "DockHero", "Kahraman", 0, 6, OpenHeroRoster, VillageUiKit.Wood, out _heroDot, out _heroBadge);
+            var hero = DockButton(dock.transform, "DockHero", "Kahraman", "heroes", 0, 6, OpenHeroRoster, VillageUiKit.Wood, out _heroDot, out _heroBadge);
             if (_heroBadge != null) _heroBadge.text = "!";
 
-            var build = DockButton(dock.transform, "DockBuild", "İnşa", 1, 6, OpenBuildDrawer, VillageUiKit.Green, out _buildBadgeRoot, out _buildBadge);
+            var build = DockButton(dock.transform, "DockBuild", "İnşa", "village", 1, 6, OpenBuildDrawer, VillageUiKit.Green, out _buildBadgeRoot, out _buildBadge);
             BuildButtonRect = build.GetComponent<RectTransform>();
 
-            DockButton(dock.transform, "DockWorld", "Dünya", 2, 6, OpenWorldMap, VillageUiKit.Blue, out _worldBadgeRoot, out _worldBadge);
+            DockButton(dock.transform, "DockWorld", "Dünya", "map", 2, 6, OpenWorldMap, VillageUiKit.Blue, out _worldBadgeRoot, out _worldBadge);
             if (_worldBadgeRoot != null) _worldBadgeRoot.SetActive(false);
 
-            DockButton(dock.transform, "DockStars", "Yıldızlar", 3, 6, OpenStars, VillageUiKit.Slate, out _starBadgeRoot, out _starBadge);
-            DockButton(dock.transform, "DockMail", "Posta", 4, 6, OpenMail, VillageUiKit.Slate, out _mailBadgeRoot, out _mailBadge);
-            DockButton(dock.transform, "DockBag", "Çanta", 5, 6, OpenBag, VillageUiKit.Slate, out var bagBadgeRoot, out _);
+            DockButton(dock.transform, "DockStars", "Yıldızlar", "quests", 3, 6, OpenStars, VillageUiKit.Slate, out _starBadgeRoot, out _starBadge);
+            DockButton(dock.transform, "DockMail", "Posta", "battle", 4, 6, OpenMail, VillageUiKit.Slate, out _mailBadgeRoot, out _mailBadge);
+            DockButton(dock.transform, "DockBag", "Çanta", "bag", 5, 6, OpenBag, VillageUiKit.Slate, out var bagBadgeRoot, out _);
             if (bagBadgeRoot != null) bagBadgeRoot.SetActive(false);
         }
 
-        private static Button DockButton(Transform parent, string name, string label, int index, int total,
+        private static Button DockButton(Transform parent, string name, string label, string iconKey, int index, int total,
             UnityEngine.Events.UnityAction action, Color color, out GameObject badgeRoot, out Text badgeText)
         {
             float pad = 0.012f;
             float slot = (1f - pad * (total + 1)) / total;
             float x0 = pad + index * (slot + pad);
-            var btn = VillageUiKit.Button(parent, name, label, new Vector2(x0, 0.12f), new Vector2(x0 + slot, 0.88f), action, color, 14);
+            var btn = VillageUiKit.Button(parent, name, "", new Vector2(x0, 0.12f), new Vector2(x0 + slot, 0.88f), action, color, 14);
+            VillageUiKit.Icon(btn.transform, "Icon", iconKey, new Vector2(0.18f, 0.38f), new Vector2(0.82f, 0.92f));
+            VillageUiKit.Label(btn.transform, "Label", label, 12, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.38f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
             badgeRoot = VillageUiKit.DotBadge(btn.transform, "Badge", new Vector2(0.74f, 0.62f), new Vector2(0.98f, 0.98f));
             badgeText = VillageUiKit.Label(badgeRoot.transform, "N", "0", 11, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
             return btn;

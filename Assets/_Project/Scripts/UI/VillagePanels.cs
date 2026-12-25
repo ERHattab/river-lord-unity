@@ -75,6 +75,8 @@ namespace RiverLord.UI
             BuildWorkerSlots(_details.transform);
             VillageUiKit.Button(_details.transform, "QuickSend", "Hızlı Gönderim", new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f), QuickSend, VillageUiKit.Blue);
             _upgrade = Sheet("BuildingUpgradeModal", "Yükselt", out _upgradeBody);
+            var upBar = VillageUiKit.StyledPanel(_upgrade.transform, "UpgradeProgress", new Vector2(0.08f, 0.20f), new Vector2(0.92f, 0.26f), "progress_bg");
+            VillageUiKit.ProgressFill(upBar.transform, "Fill", "progress_gold", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.Gold).fillAmount = 0.62f;
             VillageUiKit.Button(_upgrade.transform, "DoUpgrade", "Yükselt", new Vector2(0.08f, 0.06f), new Vector2(0.48f, 0.16f), ConfirmUpgrade, VillageUiKit.Green);
             VillageUiKit.Button(_upgrade.transform, "PlaceInstead", "Yerleştir", new Vector2(0.52f, 0.06f), new Vector2(0.92f, 0.16f), PlaceCurrent, VillageUiKit.Blue);
             _workers = Sheet("WorkerPanel", "Köylüler", out _workersBody);
@@ -193,8 +195,10 @@ namespace RiverLord.UI
         private void BuildDrawer()
         {
             _drawer = VillageUiKit.Panel(_root, "BuildDrawer", new Vector2(0.0f, 0.0f), new Vector2(1f, 0.46f), VillageUiKit.SlateDeep);
-            VillageUiKit.Label(_drawer.transform, "Title", "İnşa", 20, new Vector2(0.28f, 0.88f), new Vector2(0.72f, 0.98f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
-            VillageUiKit.Button(_drawer.transform, "CloseDrawer", "Kapat", new Vector2(0.78f, 0.88f), new Vector2(0.98f, 0.98f), CloseAll, VillageUiKit.Wood, 14);
+            VillageUiKit.HeaderRibbon(_drawer.transform, "Header", new Vector2(0.22f, 0.88f), new Vector2(0.78f, 0.99f));
+            VillageUiKit.Icon(_drawer.transform, "BuildIcon", "village", new Vector2(0.24f, 0.89f), new Vector2(0.32f, 0.98f));
+            VillageUiKit.Label(_drawer.transform, "Title", "İnşa", 20, new Vector2(0.32f, 0.88f), new Vector2(0.72f, 0.98f), TextAnchor.MiddleCenter, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(_drawer.transform, "CloseDrawer", new Vector2(0.86f, 0.88f), new Vector2(0.98f, 0.99f), CloseAll);
             VillageUiKit.Button(_drawer.transform, "TabEco", "Ekonomi", new Vector2(0.02f, 0.62f), new Vector2(0.24f, 0.84f), () => { _drawerTab = "Ekonomi"; RebuildDrawer(); }, VillageUiKit.Wood, 14);
             VillageUiKit.Button(_drawer.transform, "TabMil", "Askeriye", new Vector2(0.02f, 0.36f), new Vector2(0.24f, 0.58f), () => { _drawerTab = "Askeriye"; RebuildDrawer(); }, VillageUiKit.Wood, 14);
             VillageUiKit.Scroll(_drawer.transform, "DrawerScroll", new Vector2(0.26f, 0.04f), new Vector2(0.98f, 0.86f), out var content);
@@ -240,9 +244,10 @@ namespace RiverLord.UI
 
         private GameObject Sheet(string name, string title, out Text body)
         {
-            var go = VillageUiKit.Panel(_root, name, new Vector2(0.06f, 0.14f), new Vector2(0.94f, 0.86f), VillageUiKit.SlateDeep);
-            VillageUiKit.Label(go.transform, "Title", title, 22, new Vector2(0.06f, 0.90f), new Vector2(0.70f, 0.98f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(go.transform, "Close", "Kapat", new Vector2(0.74f, 0.90f), new Vector2(0.96f, 0.98f), CloseAll, VillageUiKit.Wood, 14);
+            var go = VillageUiKit.StyledPanel(_root, name, new Vector2(0.06f, 0.14f), new Vector2(0.94f, 0.86f), "panel_stone");
+            VillageUiKit.HeaderRibbon(go.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.99f));
+            VillageUiKit.Label(go.transform, "Title", title, 22, new Vector2(0.06f, 0.90f), new Vector2(0.74f, 0.98f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(go.transform, "Close", new Vector2(0.84f, 0.89f), new Vector2(0.97f, 0.99f), CloseAll);
             body = VillageUiKit.Label(go.transform, "Body", "", 16, new Vector2(0.08f, 0.40f), new Vector2(0.92f, 0.88f), TextAnchor.UpperLeft);
             go.SetActive(false);
             return go;

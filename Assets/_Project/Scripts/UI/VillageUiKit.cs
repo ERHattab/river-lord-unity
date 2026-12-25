@@ -50,7 +50,15 @@ namespace RiverLord.UI
             if (string.IsNullOrEmpty(key)) return null;
             if (SpriteCache.TryGetValue(key, out var cached) && cached != null) return cached;
 
-            var external = Resources.Load<Sprite>("UI/" + key);
+            string studioName = MapKitSpriteName(key);
+            Sprite studio = LoadSpriteResource("RiverLordUI/Kit/" + studioName);
+            if (studio != null)
+            {
+                SpriteCache[key] = studio;
+                return studio;
+            }
+
+            var external = LoadSpriteResource("UI/" + key) ?? LoadSpriteResource("UI/" + studioName);
             if (external != null)
             {
                 SpriteCache[key] = external;
@@ -67,25 +75,117 @@ namespace RiverLord.UI
             if (string.IsNullOrEmpty(key)) return null;
             if (IconCache.TryGetValue(key, out var cached) && cached != null) return cached;
 
-            Sprite sp = Resources.Load<Sprite>("UI/" + key)
-                ?? Resources.Load<Sprite>("UI/icon_" + key)
-                ?? Resources.Load<Sprite>("RiverLordArt/" + key)
-                ?? Resources.Load<Sprite>("RiverLordArt/icon_" + key);
-
-            if (sp == null)
-            {
-                Texture2D tex = Resources.Load<Texture2D>("UI/" + key)
-                    ?? Resources.Load<Texture2D>("UI/icon_" + key)
-                    ?? Resources.Load<Texture2D>("RiverLordArt/" + key)
-                    ?? Resources.Load<Texture2D>("RiverLordArt/icon_" + key);
-                if (tex != null)
-                {
-                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
-                }
-            }
+            string iconName = key.StartsWith("icon_") ? key : "icon_" + key;
+            Sprite sp = LoadSpriteResource("RiverLordUI/Icons/" + iconName)
+                ?? LoadSpriteResource("RiverLordUI/Icons/" + key)
+                ?? LoadSpriteResource("UI/" + iconName)
+                ?? LoadSpriteResource("UI/" + key)
+                ?? LoadSpriteResource("RiverLordArt/" + iconName)
+                ?? LoadSpriteResource("RiverLordArt/" + key);
 
             if (sp != null) IconCache[key] = sp;
             return sp;
+        }
+
+        public static Image Icon(Transform parent, string name, string iconKey, Vector2 min, Vector2 max)
+        {
+            var img = Image(parent, name, min, max, Color.white);
+            var sprite = LoadIcon(iconKey);
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.preserveAspect = true;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = new Color(1f, 1f, 1f, 0f);
+            }
+            return img;
+        }
+
+        public static Button CloseButton(Transform parent, string name, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
+        {
+            var go = StyledPanel(parent, name, min, max, "btn_close");
+            var img = go.GetComponent<Image>();
+            if (img != null)
+            {
+                img.type = Image.Type.Simple;
+                img.preserveAspect = true;
+                img.color = Color.white;
+            }
+            var btn = go.GetComponent<Button>() ?? go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.transition = Selectable.Transition.ColorTint;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => RiverLord.Feel.GameFeelManager.Instance?.Tap());
+            if (action != null) btn.onClick.AddListener(action);
+            var existingLabel = go.transform.Find("Label");
+            if (existingLabel != null) existingLabel.gameObject.SetActive(false);
+            return btn;
+        }
+
+        public static GameObject HeaderRibbon(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            return StyledPanel(parent, name, min, max, "header_ribbon");
+        }
+
+        public static Image ProgressFill(Transform parent, string name, string fillKey, Vector2 min, Vector2 max, Color fallback)
+        {
+            var img = Image(parent, name, min, max, fallback);
+            var sprite = GetUiSprite(fillKey);
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.type = Image.Type.Filled;
+                img.fillMethod = Image.FillMethod.Horizontal;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.type = Image.Type.Filled;
+                img.fillMethod = Image.FillMethod.Horizontal;
+            }
+            return img;
+        }
+
+        private static Sprite LoadSpriteResource(string path)
+        {
+            var sprite = Resources.Load<Sprite>(path);
+            if (sprite != null) return sprite;
+            var tex = Resources.Load<Texture2D>(path);
+            if (tex == null) return null;
+            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static string MapKitSpriteName(string key)
+        {
+            switch (key)
+            {
+                case "panel_stone": return "ui_panel_dark";
+                case "panel_parchment": return "ui_panel_parchment";
+                case "card_slate": return "ui_card_slate";
+                case "panel_inset": return "ui_card_slate";
+                case "top_bar": return "ui_topbar_bg";
+                case "pill_bar": return "ui_resource_pill";
+                case "header_ribbon": return "ui_header_ribbon";
+                case "bottom_bar": return "ui_bottom_dock";
+                case "progress_bg": return "ui_progress_bg";
+                case "progress_gold": return "ui_progress_fill_gold";
+                case "progress_green": return "ui_progress_fill_green";
+                case "progress_red": return "ui_progress_fill_red";
+                case "btn_bronze": return "ui_btn_bronze";
+                case "btn_emerald": return "ui_btn_emerald";
+                case "btn_crimson": return "ui_btn_crimson";
+                case "btn_steel": return "ui_btn_slate";
+                case "btn_slate": return "ui_btn_slate";
+                case "btn_gold": return "ui_btn_bronze";
+                case "btn_close": return "ui_btn_close";
+                case "avatar_frame": return "ui_avatar_frame";
+                case "badge_red":
+                case "badge_circle": return "ui_badge_red";
+                default: return key;
+            }
         }
 
         public static GameObject Panel(Transform parent, string name, Vector2 min, Vector2 max, Color? color = null)
@@ -210,7 +310,7 @@ namespace RiverLord.UI
 
         public static GameObject DotBadge(Transform parent, string name, Vector2 min, Vector2 max)
         {
-            var go = StyledPanel(parent, name, min, max, "badge_circle", Dot);
+            var go = StyledPanel(parent, name, min, max, "badge_red", Dot);
             go.GetComponent<Image>().raycastTarget = false;
             return go;
         }
@@ -312,7 +412,7 @@ namespace RiverLord.UI
         {
             if (!requested.HasValue) return Color.white;
             float a = Mathf.Clamp01(requested.Value.a);
-            if (spriteKey == "badge_circle") return new Color(1f, 1f, 1f, a);
+            if (spriteKey == "badge_circle" || spriteKey == "badge_red") return new Color(1f, 1f, 1f, a);
             return new Color(1f, 1f, 1f, a < 0.05f ? a : Mathf.Max(0.92f, a));
         }
 
@@ -334,6 +434,42 @@ namespace RiverLord.UI
                         new Color(0.80f, 0.64f, 0.34f, 1f),
                         new Color(0.42f, 0.30f, 0.14f, 1f),
                         true);
+                case "card_slate":
+                    return MakeBeveledFrame(96, 96, 12, 22,
+                        new Color(0.16f, 0.18f, 0.22f, 0.94f),
+                        new Color(0.10f, 0.12f, 0.16f, 0.96f),
+                        new Color(0.58f, 0.50f, 0.34f, 0.92f),
+                        new Color(0.28f, 0.24f, 0.16f, 1f),
+                        false);
+                case "header_ribbon":
+                    return MakeBarFrame(128, 48,
+                        new Color(0.42f, 0.30f, 0.16f, 0.96f),
+                        new Color(0.28f, 0.18f, 0.10f, 0.98f),
+                        new Color(0.82f, 0.66f, 0.32f, 0.95f),
+                        true);
+                case "progress_bg":
+                    return MakeRoundedPill(64, 32,
+                        new Color(0.10f, 0.12f, 0.14f, 0.92f),
+                        new Color(0.58f, 0.48f, 0.28f, 0.85f));
+                case "progress_gold":
+                    return MakeRoundedPill(64, 32,
+                        new Color(0.86f, 0.69f, 0.30f, 1f),
+                        new Color(0.98f, 0.88f, 0.56f, 1f));
+                case "progress_green":
+                    return MakeRoundedPill(64, 32,
+                        new Color(0.28f, 0.62f, 0.34f, 1f),
+                        new Color(0.64f, 0.86f, 0.58f, 1f));
+                case "progress_red":
+                    return MakeRoundedPill(64, 32,
+                        new Color(0.70f, 0.24f, 0.20f, 1f),
+                        new Color(0.92f, 0.58f, 0.46f, 1f));
+                case "btn_close":
+                case "avatar_frame":
+                case "badge_red":
+                    return MakeCircleBadge(64,
+                        new Color(0.86f, 0.20f, 0.18f, 1f),
+                        new Color(0.56f, 0.10f, 0.10f, 1f),
+                        new Color(0.98f, 0.88f, 0.68f, 1f));
                 case "panel_inset":
                     return MakeBeveledFrame(96, 96, 10, 20,
                         new Color(0.08f, 0.09f, 0.12f, 0.84f),

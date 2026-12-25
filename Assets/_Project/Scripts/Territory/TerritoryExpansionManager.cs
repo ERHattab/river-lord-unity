@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using RiverLord.Core;
+using RiverLord.World;
 
 namespace RiverLord.Territory
 {
@@ -44,6 +45,7 @@ namespace RiverLord.Territory
             for (int i = 0; i < zones.Count; i++)
             {
                 var zone = zones[i];
+                if (zone.mistCloudRoot != null) StudioMaterials.ApplyTerritoryMist(zone.mistCloudRoot.gameObject);
                 bool unlocked = CurrentStage >= zone.unlockStage;
                 if (instant)
                 {

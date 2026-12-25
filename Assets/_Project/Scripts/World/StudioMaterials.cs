@@ -99,6 +99,44 @@ namespace RiverLord.World
             if (caustics != null && mat.HasProperty("_CausticsMap")) mat.SetTexture("_CausticsMap", caustics);
         }
 
+        public static readonly Color TerritoryMistTint = new Color(0.851f, 0.886f, 0.925f, 0.22f);
+
+        public static Material TerritoryMist()
+        {
+            const string key = "territory_mist";
+            if (Cache.TryGetValue(key, out var existing) && existing != null) return existing;
+            var mat = CreateSafeMaterial(LitShader ?? UnlitShader, "RiverLord/FallbackUnlit");
+            ApplyTransparentSurface(mat, TerritoryMistTint);
+            Cache[key] = mat;
+            return mat;
+        }
+
+        public static void ApplyTerritoryMist(GameObject go)
+        {
+            if (go == null) return;
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer == null) return;
+            renderer.sharedMaterial = TerritoryMist();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        public static void ApplyTransparentSurface(Material mat, Color color)
+        {
+            if (mat == null) return;
+            ApplyColor(mat, color);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetInt("_ZWrite", 0);
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+
         public static Material Particle(Color color)
         {
             Color muted = MedievalPaletteNormalizer.WeatherColor(color, "particle");

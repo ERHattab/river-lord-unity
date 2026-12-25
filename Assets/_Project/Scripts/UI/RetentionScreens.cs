@@ -108,8 +108,9 @@ namespace RiverLord.UI
         {
             _catchUp = VillageUiKit.ModalBackdrop(_root, "OfflineCatchUpModal", CloseAll);
             var card = VillageUiKit.StyledPanel(_catchUp.transform, "Card", new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.82f), "panel_stone");
-            VillageUiKit.Label(card.transform, "Title", "Yokluğunda Kazanılanlar", 22, new Vector2(0.05f, 0.87f), new Vector2(0.74f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(card.transform, "Close", "Kapat", new Vector2(0.76f, 0.88f), new Vector2(0.95f, 0.95f), CloseAll, VillageUiKit.Wood, 15);
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.86f), new Vector2(0.78f, 0.98f));
+            VillageUiKit.Label(card.transform, "Title", "Yokluğunda Kazanılanlar", 22, new Vector2(0.06f, 0.87f), new Vector2(0.76f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.86f), new Vector2(0.96f, 0.98f), CloseAll);
             _catchBody = VillageUiKit.Label(card.transform, "Body", "", 17, new Vector2(0.06f, 0.22f), new Vector2(0.94f, 0.84f), TextAnchor.UpperLeft, VillageUiKit.Ink);
             VillageUiKit.Button(card.transform, "Collect", "Topla", new Vector2(0.14f, 0.06f), new Vector2(0.86f, 0.17f), CollectCatchUp, VillageUiKit.Green, 20);
             _catchUp.SetActive(false);
@@ -119,8 +120,9 @@ namespace RiverLord.UI
         {
             _daily = VillageUiKit.ModalBackdrop(_root, "DailyLoginModal", CloseAll);
             var card = VillageUiKit.StyledPanel(_daily.transform, "Card", new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.86f), "panel_stone");
-            VillageUiKit.Label(card.transform, "Title", "Günlük Giriş Ödülleri", 22, new Vector2(0.05f, 0.89f), new Vector2(0.73f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(card.transform, "Close", "Kapat", new Vector2(0.75f, 0.89f), new Vector2(0.95f, 0.96f), CloseAll, VillageUiKit.Wood, 15);
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.88f), new Vector2(0.78f, 0.985f));
+            VillageUiKit.Label(card.transform, "Title", "Günlük Giriş Ödülleri", 22, new Vector2(0.06f, 0.89f), new Vector2(0.76f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.88f), new Vector2(0.96f, 0.985f), CloseAll);
             _dailyBody = VillageUiKit.Label(card.transform, "Body", "", 15, new Vector2(0.05f, 0.81f), new Vector2(0.95f, 0.88f), TextAnchor.MiddleLeft, VillageUiKit.Muted);
             var grid = VillageUiKit.StyledPanel(card.transform, "DayGrid", new Vector2(0.04f, 0.20f), new Vector2(0.96f, 0.80f), "panel_inset");
             _dailyGrid = grid.transform;
@@ -132,19 +134,22 @@ namespace RiverLord.UI
         {
             _settings = VillageUiKit.ModalBackdrop(_root, "SettingsModal", CloseAll);
             var card = VillageUiKit.StyledPanel(_settings.transform, "Card", new Vector2(0.05f, 0.11f), new Vector2(0.95f, 0.89f), "panel_stone");
-            VillageUiKit.Label(card.transform, "Title", "Ayarlar", 22, new Vector2(0.05f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(card.transform, "Close", "Kapat", new Vector2(0.75f, 0.90f), new Vector2(0.95f, 0.97f), CloseAll, VillageUiKit.Wood, 15);
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.985f));
+            VillageUiKit.Icon(card.transform, "SettingsIcon", "settings", new Vector2(0.05f, 0.90f), new Vector2(0.12f, 0.975f));
+            VillageUiKit.Label(card.transform, "Title", "Ayarlar", 22, new Vector2(0.13f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "Close", new Vector2(0.82f, 0.89f), new Vector2(0.96f, 0.985f), CloseAll);
 
-            var portrait = VillageUiKit.Image(card.transform, "LordFace", new Vector2(0.05f, 0.75f), new Vector2(0.24f, 0.88f), Color.white);
+            var portrait = VillageUiKit.Image(card.transform, "LordFace", new Vector2(0.07f, 0.75f), new Vector2(0.22f, 0.88f), Color.white);
             portrait.sprite = AssetOverrideRegistry.LoadPortrait("rowan") ?? AssetOverrideRegistry.LoadPortrait("lord");
             portrait.preserveAspect = true;
             portrait.color = portrait.sprite != null ? Color.white : VillageUiKit.Parchment;
+            var frame = VillageUiKit.Image(card.transform, "LordFrame", new Vector2(0.05f, 0.74f), new Vector2(0.24f, 0.89f), Color.white);
+            var frameSp = VillageUiKit.GetUiSprite("avatar_frame");
+            if (frameSp != null) { frame.sprite = frameSp; frame.preserveAspect = true; }
 
             _settingsBody = VillageUiKit.Label(card.transform, "LordMeta", "", 15, new Vector2(0.26f, 0.80f), new Vector2(0.95f, 0.89f), TextAnchor.UpperLeft, VillageUiKit.Ink);
-            var expBack = VillageUiKit.StyledPanel(card.transform, "ExpBack", new Vector2(0.26f, 0.745f), new Vector2(0.95f, 0.79f), "pill_bar");
-            _lordExpFill = VillageUiKit.Image(expBack.transform, "Fill", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.GreenBar);
-            _lordExpFill.type = Image.Type.Filled;
-            _lordExpFill.fillMethod = Image.FillMethod.Horizontal;
+            var expBack = VillageUiKit.StyledPanel(card.transform, "ExpBack", new Vector2(0.26f, 0.745f), new Vector2(0.95f, 0.79f), "progress_bg");
+            _lordExpFill = VillageUiKit.ProgressFill(expBack.transform, "Fill", "progress_gold", new Vector2(0.02f, 0.16f), new Vector2(0.98f, 0.84f), VillageUiKit.GreenBar);
             _lordExpLabel = VillageUiKit.Label(expBack.transform, "ExpTxt", "", 13, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, VillageUiKit.Ink);
 
             _renameField = VillageUiKit.Input(card.transform, "RenameField", "Lord adı", new Vector2(0.05f, 0.66f), new Vector2(0.62f, 0.725f));
@@ -171,20 +176,22 @@ namespace RiverLord.UI
         {
             var mgr = OfflineCatchUpManager.Instance;
             if (_catchBody == null || mgr == null) return;
-            var s = mgr.CurrentSummary;
+            var s = mgr.Pending;
             if (s == null)
             {
                 _catchBody.text = "Şu an toplanacak yokluk kazancı yok.";
                 return;
             }
 
+            int awayMinutes = Mathf.Max(1, Mathf.RoundToInt((float)(s.ElapsedSeconds / 60.0)));
+            int completed = s.CompletedNotes != null ? s.CompletedNotes.Count : 0;
             _catchBody.text =
-                $"Yokluk Süresi: {s.AwayMinutes} dakika\n\n" +
+                $"Yokluk Süresi: {awayMinutes} dakika\n\n" +
                 $"• Tahıl: +{s.Food}\n" +
                 $"• Kereste: +{s.Wood}\n" +
                 $"• Taş: +{s.Stone}\n" +
                 $"• Altın: +{s.Gold}\n" +
-                $"• Tamamlanan İşler: {s.CompletedTimers}";
+                $"• Tamamlanan İşler: {completed}";
         }
 
         private void RefreshDaily()

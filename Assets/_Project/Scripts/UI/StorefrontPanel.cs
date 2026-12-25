@@ -63,8 +63,10 @@ namespace RiverLord.UI
         {
             _storeRoot = VillageUiKit.ModalBackdrop(canvas, "StorePanel", CloseAll);
             var card = VillageUiKit.StyledPanel(_storeRoot.transform, "Card", new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.89f), "panel_stone");
-            VillageUiKit.Label(card.transform, "StoreTitle", "Mağaza", 22, new Vector2(0.05f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(card.transform, "StoreClose", "Kapat", new Vector2(0.74f, 0.90f), new Vector2(0.95f, 0.97f), CloseAll, VillageUiKit.Wood, 15);
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.985f));
+            VillageUiKit.Icon(card.transform, "ShopIcon", "shop", new Vector2(0.05f, 0.90f), new Vector2(0.12f, 0.975f));
+            VillageUiKit.Label(card.transform, "StoreTitle", "Mağaza", 22, new Vector2(0.13f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "StoreClose", new Vector2(0.84f, 0.89f), new Vector2(0.96f, 0.985f), CloseAll);
             VillageUiKit.Button(card.transform, "StoreRestore", "Geri Yükle", new Vector2(0.05f, 0.82f), new Vector2(0.48f, 0.885f), () => StoreManager.Instance?.Restore(), VillageUiKit.Slate, 14);
             VillageUiKit.Button(card.transform, "StoreMonthly", "Kart Ödülü", new Vector2(0.52f, 0.82f), new Vector2(0.95f, 0.885f), () => StoreManager.Instance?.TryClaimMonthlyCard(), VillageUiKit.Gold, 14);
 
@@ -77,8 +79,9 @@ namespace RiverLord.UI
         {
             _passRoot = VillageUiKit.ModalBackdrop(canvas, "RiverPassPanel", CloseAll);
             var card = VillageUiKit.StyledPanel(_passRoot.transform, "Card", new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.85f), "panel_stone");
-            VillageUiKit.Label(card.transform, "PassTitle", "Nehir Pass", 22, new Vector2(0.05f, 0.88f), new Vector2(0.70f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
-            VillageUiKit.Button(card.transform, "PassClose", "Kapat", new Vector2(0.74f, 0.88f), new Vector2(0.95f, 0.96f), CloseAll, VillageUiKit.Wood, 15);
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.87f), new Vector2(0.78f, 0.98f));
+            VillageUiKit.Label(card.transform, "PassTitle", "Nehir Pass", 22, new Vector2(0.06f, 0.88f), new Vector2(0.70f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "PassClose", new Vector2(0.84f, 0.87f), new Vector2(0.96f, 0.98f), CloseAll);
             _passBody = VillageUiKit.Label(card.transform, "PassBody", "", 16, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.85f), TextAnchor.UpperLeft, VillageUiKit.Ink);
             VillageUiKit.Button(card.transform, "PassClaimFree", "Ücretsiz Ödül", new Vector2(0.06f, 0.17f), new Vector2(0.48f, 0.27f), ClaimFree, VillageUiKit.Green, 15);
             VillageUiKit.Button(card.transform, "PassClaimPremium", "Premium Ödül", new Vector2(0.52f, 0.17f), new Vector2(0.94f, 0.27f), ClaimPremium, VillageUiKit.Gold, 15);
