@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using RiverLord.Art;
+using RiverLord.UI;
 
 namespace RiverLord.Cutscenes
 {
@@ -66,14 +67,7 @@ namespace RiverLord.Cutscenes
             CreateBar(_overlay.transform, "LetterTop", new Vector2(0f, 0.90f), new Vector2(1f, 1f));
             CreateBar(_overlay.transform, "LetterBot", new Vector2(0f, 0f), new Vector2(1f, 0.11f));
 
-            var card = new GameObject("DialogueCard", typeof(RectTransform), typeof(Image));
-            card.transform.SetParent(_overlay.transform, false);
-            var cardRect = card.GetComponent<RectTransform>();
-            cardRect.anchorMin = new Vector2(0.06f, 0.13f);
-            cardRect.anchorMax = new Vector2(0.94f, 0.36f);
-            cardRect.offsetMin = Vector2.zero;
-            cardRect.offsetMax = Vector2.zero;
-            card.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.06f, 0.90f);
+            var card = VillageUiKit.StyledPanel(_overlay.transform, "DialogueCard", new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.36f), "panel_stone");
 
             var portraitGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
             portraitGo.transform.SetParent(card.transform, false);
@@ -90,18 +84,7 @@ namespace RiverLord.Cutscenes
             _speaker = CreateText(card.transform, "Speaker", 20, new Color(0.78f, 0.66f, 0.38f), new Vector2(0.27f, 0.56f), new Vector2(0.96f, 0.80f));
             _dialogue = CreateText(card.transform, "Line", 18, Color.white, new Vector2(0.27f, 0.08f), new Vector2(0.96f, 0.56f));
 
-            var skipGo = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            skipGo.transform.SetParent(_overlay.transform, false);
-            var sRect = skipGo.GetComponent<RectTransform>();
-            sRect.anchorMin = new Vector2(0.76f, 0.91f);
-            sRect.anchorMax = new Vector2(0.97f, 0.985f);
-            sRect.offsetMin = Vector2.zero;
-            sRect.offsetMax = Vector2.zero;
-            skipGo.GetComponent<Image>().color = new Color(0.16f, 0.12f, 0.08f, 0.94f);
-            skipGo.GetComponent<Button>().onClick.AddListener(RequestSkip);
-            var skipLabel = CreateText(skipGo.transform, "SkipLabel", 18, new Color(0.80f, 0.72f, 0.50f), Vector2.zero, Vector2.one);
-            skipLabel.alignment = TextAnchor.MiddleCenter;
-            skipLabel.text = "Atla";
+            VillageUiKit.Button(_overlay.transform, "SkipButton", "Atla", new Vector2(0.76f, 0.91f), new Vector2(0.97f, 0.985f), RequestSkip, VillageUiKit.Wood, 17);
 
             _overlay.SetActive(false);
         }

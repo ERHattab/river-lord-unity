@@ -20,6 +20,7 @@ using RiverLord.Heroes;
 using RiverLord.Research;
 using RiverLord.Territory;
 using RiverLord.UI;
+using RiverLord.World;
 using UnityEngine.InputSystem.UI;
 
 namespace RiverLord.EditorTools
@@ -75,6 +76,7 @@ namespace RiverLord.EditorTools
             ImportSpritesAs2D(StudioArtRoot + "/UI/Splash");
             ImportSpritesAs2D(StudioArtRoot + "/Store");
             ImportSpritesAs2D(RuntimeArtRoot);
+            MirrorStudioUiKitToResources();
             ConfigureWorldTextures(TeammateArtRoot + "/Textures");
             ConfigureWorldTextures(StudioArtRoot + "/Textures");
             ApplyDefaultAppIcon();
@@ -587,9 +589,9 @@ namespace RiverLord.EditorTools
             {
                 var mist = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 mist.name = $"TerritoryMist_Stage{zd.stage}";
-                mist.transform.position = zd.pos;
-                mist.transform.localScale = new Vector3(10f, 3.2f, 8f);
-                TintObject(mist, new Color(0.98f, 0.93f, 0.82f, 0.88f));
+                mist.transform.position = new Vector3(zd.pos.x, 0.22f, zd.pos.z);
+                mist.transform.localScale = new Vector3(10f, 0.42f, 8f);
+                StudioMaterials.ApplyTerritoryMist(mist);
 
                 var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 post.name = $"BorderPost_Stage{zd.stage}";
@@ -1150,7 +1152,7 @@ namespace RiverLord.EditorTools
             {
                 "Universal Render Pipeline/Lit",
                 "Universal Render Pipeline/Unlit",
-                "Universal Render Pipeline/Particles/Unlit",
+                "Sprites/Default",
                 "RiverLord/Water"
             };
 
@@ -1159,6 +1161,15 @@ namespace RiverLord.EditorTools
             var so = new SerializedObject(graphics[0]);
             var array = so.FindProperty("m_AlwaysIncludedShaders");
             if (array == null || !array.isArray) return;
+
+            for (int i = array.arraySize - 1; i >= 0; i--)
+            {
+                var existingShader = array.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                if (existingShader != null && existingShader.name == "Universal Render Pipeline/Particles/Unlit")
+                {
+                    array.DeleteArrayElementAtIndex(i);
+                }
+            }
 
             for (int s = 0; s < shaderNames.Length; s++)
             {
@@ -1186,7 +1197,7 @@ namespace RiverLord.EditorTools
             EnsureFolder("Assets/_Project/Resources/RiverLord");
             CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackLit.mat", "Universal Render Pipeline/Lit");
             CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackUnlit.mat", "Universal Render Pipeline/Unlit");
-            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackParticles.mat", "Universal Render Pipeline/Particles/Unlit");
+            CreateFallbackMaterial("Assets/_Project/Resources/RiverLord/FallbackParticles.mat", "Universal Render Pipeline/Unlit");
         }
 
         private static void CreateFallbackMaterial(string path, string shaderName)
@@ -1308,6 +1319,93 @@ namespace RiverLord.EditorTools
             string digits = label.Substring(start + 1, pct - start - 1);
             if (int.TryParse(digits, out int value)) return value / 100f;
             return 0.15f;
+        }
+
+        private static void MirrorStudioUiKitToResources()
+        {
+            const string kitSrc = TeammateArtRoot + "/UI/Kit";
+            const string iconSrc = TeammateArtRoot + "/UI/Icons";
+            const string kitDst = "Assets/_Project/Resources/RiverLordUI/Kit";
+            const string iconDst = "Assets/_Project/Resources/RiverLordUI/Icons";
+            if (!Directory.Exists(kitSrc) || !Directory.Exists(iconSrc)) return;
+
+            EnsureFolder("Assets/_Project/Resources");
+            EnsureFolder("Assets/_Project/Resources/RiverLordUI");
+            EnsureFolder(kitDst);
+            EnsureFolder(iconDst);
+            CopyPngFolder(kitSrc, kitDst);
+            CopyPngFolder(iconSrc, iconDst);
+            AssetDatabase.Refresh();
+            ConfigureStudioUiSprites(kitDst, true);
+            ConfigureStudioUiSprites(iconDst, false);
+        }
+
+        private static void CopyPngFolder(string srcFolder, string dstFolder)
+        {
+            string[] files = Directory.GetFiles(srcFolder, "*.png");
+            for (int i = 0; i < files.Length; i++)
+            {
+                string fileName = Path.GetFileName(files[i]);
+                string dst = (dstFolder + "/" + fileName).Replace("\\", "/");
+                File.Copy(files[i], dst, true);
+            }
+        }
+
+        private static void ConfigureStudioUiSprites(string folderPath, bool applyKitBorders)
+        {
+            if (!Directory.Exists(folderPath)) return;
+            string[] files = Directory.GetFiles(folderPath, "*.png");
+            for (int i = 0; i < files.Length; i++)
+            {
+                string assetPath = files[i].Replace("\\", "/");
+                var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                if (importer == null)
+                {
+                    AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                    importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                }
+                if (importer == null) continue;
+
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                if (applyKitBorders)
+                {
+                    importer.spriteBorder = KitSpriteBorder(Path.GetFileNameWithoutExtension(assetPath));
+                }
+                else
+                {
+                    importer.spriteBorder = Vector4.zero;
+                }
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static Vector4 KitSpriteBorder(string spriteName)
+        {
+            switch (spriteName)
+            {
+                case "ui_panel_dark": return new Vector4(40f, 40f, 40f, 40f);
+                case "ui_panel_parchment": return new Vector4(40f, 40f, 40f, 40f);
+                case "ui_card_slate": return new Vector4(28f, 28f, 28f, 28f);
+                case "ui_topbar_bg": return new Vector4(32f, 20f, 32f, 16f);
+                case "ui_resource_pill": return new Vector4(24f, 14f, 24f, 14f);
+                case "ui_header_ribbon": return new Vector4(72f, 20f, 72f, 20f);
+                case "ui_bottom_dock": return new Vector4(32f, 16f, 32f, 24f);
+                case "ui_progress_bg": return new Vector4(16f, 10f, 16f, 10f);
+                case "ui_progress_fill_gold": return new Vector4(16f, 10f, 16f, 10f);
+                case "ui_progress_fill_green": return new Vector4(16f, 10f, 16f, 10f);
+                case "ui_progress_fill_red": return new Vector4(16f, 10f, 16f, 10f);
+                case "ui_btn_bronze": return new Vector4(32f, 20f, 32f, 20f);
+                case "ui_btn_emerald": return new Vector4(32f, 20f, 32f, 20f);
+                case "ui_btn_crimson": return new Vector4(32f, 20f, 32f, 20f);
+                case "ui_btn_slate": return new Vector4(32f, 20f, 32f, 20f);
+                case "ui_btn_close": return Vector4.zero;
+                case "ui_avatar_frame": return Vector4.zero;
+                case "ui_badge_red": return Vector4.zero;
+                default: return Vector4.zero;
+            }
         }
 
         private static void ImportSpritesAs2D(string folderPath)

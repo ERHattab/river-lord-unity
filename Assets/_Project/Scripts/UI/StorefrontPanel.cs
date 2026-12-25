@@ -7,7 +7,7 @@ using RiverLord.Monetization;
 namespace RiverLord.UI
 {
     /// <summary>
-    /// Spacious Turkish Mağaza + Nehir Pass panel. Every button performs a real action.
+    /// Studio-framed Turkish Mağaza + Nehir Pass modal using 9-slice medieval stone/bronze UI.
     /// </summary>
     public sealed class StorefrontPanel : MonoBehaviour
     {
@@ -32,7 +32,11 @@ namespace RiverLord.UI
             bool next = !_storeRoot.activeSelf;
             CloseAll();
             _storeRoot.SetActive(next);
-            if (next) RebuildOffers();
+            if (next)
+            {
+                _storeRoot.transform.SetAsLastSibling();
+                RebuildOffers();
+            }
         }
 
         public void TogglePass()
@@ -42,7 +46,11 @@ namespace RiverLord.UI
             bool next = !_passRoot.activeSelf;
             CloseAll();
             _passRoot.SetActive(next);
-            if (next) RefreshPass();
+            if (next)
+            {
+                _passRoot.transform.SetAsLastSibling();
+                RefreshPass();
+            }
         }
 
         public void CloseAll()
@@ -53,56 +61,56 @@ namespace RiverLord.UI
 
         private void BuildStore(Transform canvas)
         {
-            _storeRoot = MakePanel(canvas, "StorePanel", new Vector2(0.05f, 0.14f), new Vector2(0.95f, 0.86f));
-            MakeLabel(_storeRoot.transform, "StoreTitle", "Mağaza", 24, new Vector2(0.06f, 0.90f), new Vector2(0.70f, 0.98f));
-            MakeButton(_storeRoot.transform, "StoreClose", "Kapat", new Vector2(0.74f, 0.90f), new Vector2(0.96f, 0.98f), CloseAll);
-            MakeButton(_storeRoot.transform, "StoreRestore", "Geri Yükle", new Vector2(0.06f, 0.82f), new Vector2(0.48f, 0.89f), () => StoreManager.Instance?.Restore());
-            MakeButton(_storeRoot.transform, "StoreMonthly", "Kart Ödülü", new Vector2(0.52f, 0.82f), new Vector2(0.94f, 0.89f), () => StoreManager.Instance?.TryClaimMonthlyCard());
+            _storeRoot = VillageUiKit.ModalBackdrop(canvas, "StorePanel", CloseAll);
+            var card = VillageUiKit.StyledPanel(_storeRoot.transform, "Card", new Vector2(0.04f, 0.11f), new Vector2(0.96f, 0.89f), "panel_stone");
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.89f), new Vector2(0.78f, 0.985f));
+            VillageUiKit.Icon(card.transform, "ShopIcon", "shop", new Vector2(0.05f, 0.90f), new Vector2(0.12f, 0.975f));
+            VillageUiKit.Label(card.transform, "StoreTitle", "Mağaza", 22, new Vector2(0.13f, 0.90f), new Vector2(0.70f, 0.97f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "StoreClose", new Vector2(0.84f, 0.89f), new Vector2(0.96f, 0.985f), CloseAll);
+            VillageUiKit.Button(card.transform, "StoreRestore", "Geri Yükle", new Vector2(0.05f, 0.82f), new Vector2(0.48f, 0.885f), () => StoreManager.Instance?.Restore(), VillageUiKit.Slate, 14);
+            VillageUiKit.Button(card.transform, "StoreMonthly", "Kart Ödülü", new Vector2(0.52f, 0.82f), new Vector2(0.95f, 0.885f), () => StoreManager.Instance?.TryClaimMonthlyCard(), VillageUiKit.Gold, 14);
 
-            var listGo = new GameObject("OfferList", typeof(RectTransform));
-            listGo.transform.SetParent(_storeRoot.transform, false);
-            var lRect = listGo.GetComponent<RectTransform>();
-            lRect.anchorMin = new Vector2(0.05f, 0.04f);
-            lRect.anchorMax = new Vector2(0.95f, 0.80f);
-            lRect.offsetMin = Vector2.zero;
-            lRect.offsetMax = Vector2.zero;
-            _list = listGo.transform;
+            var listPanel = VillageUiKit.StyledPanel(card.transform, "OfferList", new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.80f), "panel_inset");
+            _list = listPanel.transform;
             _storeRoot.SetActive(false);
         }
 
         private void BuildPass(Transform canvas)
         {
-            _passRoot = MakePanel(canvas, "RiverPassPanel", new Vector2(0.06f, 0.16f), new Vector2(0.94f, 0.84f));
-            MakeLabel(_passRoot.transform, "PassTitle", "Nehir Pass", 24, new Vector2(0.06f, 0.88f), new Vector2(0.70f, 0.97f));
-            MakeButton(_passRoot.transform, "PassClose", "Kapat", new Vector2(0.74f, 0.88f), new Vector2(0.96f, 0.97f), CloseAll);
-            _passBody = MakeLabel(_passRoot.transform, "PassBody", "", 16, new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.86f));
-            MakeButton(_passRoot.transform, "PassClaimFree", "Ücretsiz Ödül", new Vector2(0.08f, 0.16f), new Vector2(0.48f, 0.26f), ClaimFree);
-            MakeButton(_passRoot.transform, "PassClaimPremium", "Premium Ödül", new Vector2(0.52f, 0.16f), new Vector2(0.92f, 0.26f), ClaimPremium);
-            MakeButton(_passRoot.transform, "PassBuy", "Nehir Pass Al", new Vector2(0.08f, 0.05f), new Vector2(0.92f, 0.14f), () => StoreManager.Instance?.Purchase(IAPCatalog.RiverPass, (_, __) => RefreshPass()));
+            _passRoot = VillageUiKit.ModalBackdrop(canvas, "RiverPassPanel", CloseAll);
+            var card = VillageUiKit.StyledPanel(_passRoot.transform, "Card", new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.85f), "panel_stone");
+            VillageUiKit.HeaderRibbon(card.transform, "Header", new Vector2(0.04f, 0.87f), new Vector2(0.78f, 0.98f));
+            VillageUiKit.Label(card.transform, "PassTitle", "Nehir Pass", 22, new Vector2(0.06f, 0.88f), new Vector2(0.70f, 0.96f), TextAnchor.MiddleLeft, VillageUiKit.Parchment);
+            VillageUiKit.CloseButton(card.transform, "PassClose", new Vector2(0.84f, 0.87f), new Vector2(0.96f, 0.98f), CloseAll);
+            _passBody = VillageUiKit.Label(card.transform, "PassBody", "", 16, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.85f), TextAnchor.UpperLeft, VillageUiKit.Ink);
+            VillageUiKit.Button(card.transform, "PassClaimFree", "Ücretsiz Ödül", new Vector2(0.06f, 0.17f), new Vector2(0.48f, 0.27f), ClaimFree, VillageUiKit.Green, 15);
+            VillageUiKit.Button(card.transform, "PassClaimPremium", "Premium Ödül", new Vector2(0.52f, 0.17f), new Vector2(0.94f, 0.27f), ClaimPremium, VillageUiKit.Gold, 15);
+            VillageUiKit.Button(card.transform, "PassBuy", "Nehir Pass Al", new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.15f), () => StoreManager.Instance?.Purchase(IAPCatalog.RiverPass, (_, __) => RefreshPass()), VillageUiKit.Wood, 17);
             _passRoot.SetActive(false);
         }
 
         private void RebuildOffers()
         {
             if (_list == null) return;
-            for (int i = _list.childCount - 1; i >= 0; i--) Destroy(_list.GetChild(i).gameObject);
+            VillageUiKit.ClearChildren(_list);
 
             int count = IAPCatalog.Products.Length;
+            if (count == 0) return;
             for (int i = 0; i < count; i++)
             {
                 var product = IAPCatalog.Products[i];
                 float rowH = 1f / count;
                 float yMax = 1f - i * rowH;
-                float yMin = yMax - rowH + 0.008f;
-                var row = MakePanel(_list, "Offer_" + product.sku, new Vector2(0f, yMin), new Vector2(1f, yMax - 0.006f));
+                float yMin = yMax - rowH + 0.012f;
+                var row = VillageUiKit.StyledPanel(_list, "Offer_" + product.sku, new Vector2(0.015f, yMin), new Vector2(0.985f, yMax - 0.008f), "panel_stone");
                 string extra = StoreManager.Instance != null && StoreManager.Instance.FirstDoubleAvailable(product.sku) ? "  · İlk alım 2x" : "";
-                MakeLabel(row.transform, "OfferText", $"{product.titleTr}{extra}\n{product.descriptionTr}", 13, new Vector2(0.03f, 0.08f), new Vector2(0.68f, 0.92f));
+                VillageUiKit.Label(row.transform, "OfferText", $"{product.titleTr}{extra}\n{product.descriptionTr}", 14, new Vector2(0.03f, 0.08f), new Vector2(0.68f, 0.92f), TextAnchor.MiddleLeft, VillageUiKit.Ink);
                 string sku = product.sku;
                 string price = StoreManager.Instance != null ? StoreManager.Instance.PriceLabel(sku) : $"${product.usdPrice:0.00}";
-                MakeButton(row.transform, "Buy", price, new Vector2(0.70f, 0.18f), new Vector2(0.97f, 0.82f), () =>
+                VillageUiKit.Button(row.transform, "Buy", price, new Vector2(0.70f, 0.16f), new Vector2(0.97f, 0.84f), () =>
                 {
                     StoreManager.Instance?.Purchase(sku, (_, __) => RebuildOffers());
-                });
+                }, VillageUiKit.Green, 15);
             }
         }
 
@@ -140,54 +148,6 @@ namespace RiverLord.UI
             if (pass.TryClaimTier(tier, true)) GameEvents.RaiseToast($"Nehir Pass {tier}. premium ödül alındı.");
             else GameEvents.RaiseToast("Premium ödül henüz hazır değil veya alındı.");
             RefreshPass();
-        }
-
-        private static GameObject MakePanel(Transform parent, string name, Vector2 min, Vector2 max)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.09f, 0.08f, 0.06f, 0.96f);
-            return go;
-        }
-
-        private static Text MakeLabel(Transform parent, string name, string text, int size, Vector2 min, Vector2 max)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            var txt = go.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = size;
-            txt.color = new Color(0.86f, 0.78f, 0.56f);
-            txt.alignment = TextAnchor.UpperLeft;
-            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            txt.text = text;
-            txt.raycastTarget = false;
-            return txt;
-        }
-
-        private static void MakeButton(Transform parent, string name, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = new Color(0.40f, 0.27f, 0.10f, 0.96f);
-            go.GetComponent<Button>().onClick.AddListener(action);
-            var txt = MakeLabel(go.transform, "Label", label, 15, Vector2.zero, Vector2.one);
-            txt.alignment = TextAnchor.MiddleCenter;
         }
     }
 }

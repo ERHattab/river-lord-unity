@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using RiverLord.Art;
+using RiverLord.UI;
 using RiverLord.Characters;
 using RiverLord.Combat;
 using RiverLord.Core;
@@ -267,14 +268,7 @@ namespace RiverLord.Cutscenes
             CreateBar(_overlay.transform, "LetterTop", new Vector2(0f, 0.90f), new Vector2(1f, 1f));
             CreateBar(_overlay.transform, "LetterBot", new Vector2(0f, 0f), new Vector2(1f, 0.12f));
 
-            var card = new GameObject("DialogueCard", typeof(RectTransform), typeof(Image));
-            card.transform.SetParent(_overlay.transform, false);
-            var cardRect = card.GetComponent<RectTransform>();
-            cardRect.anchorMin = new Vector2(0.06f, 0.13f);
-            cardRect.anchorMax = new Vector2(0.94f, 0.34f);
-            cardRect.offsetMin = Vector2.zero;
-            cardRect.offsetMax = Vector2.zero;
-            card.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
+            var card = VillageUiKit.StyledPanel(_overlay.transform, "DialogueCard", new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.35f), "panel_stone");
 
             var portraitGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
             portraitGo.transform.SetParent(card.transform, false);

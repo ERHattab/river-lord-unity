@@ -20,10 +20,9 @@ namespace RiverLord.World
         public static Shader UnlitShader => _unlit != null ? _unlit : (_unlit = ResolveShader(
             "Universal Render Pipeline/Unlit", "Unlit/Color", "Sprites/Default", "Universal Render Pipeline/Lit"));
         public static Shader ParticleShader => _particles != null ? _particles : (_particles = ResolveShader(
-            "Universal Render Pipeline/Particles/Unlit",
-            "Particles/Standard Unlit",
+            "Sprites/Default",
             "Universal Render Pipeline/Unlit",
-            "Sprites/Default"));
+            "Unlit/Color"));
 
         public static Material Lit(string key, Color color, float metallic = 0f, float smoothness = 0.28f, Texture2D albedo = null)
         {
@@ -98,6 +97,44 @@ namespace RiverLord.World
             if (normal != null && mat.HasProperty("_NormalMap")) mat.SetTexture("_NormalMap", normal);
             if (foam != null && mat.HasProperty("_FoamMap")) mat.SetTexture("_FoamMap", foam);
             if (caustics != null && mat.HasProperty("_CausticsMap")) mat.SetTexture("_CausticsMap", caustics);
+        }
+
+        public static readonly Color TerritoryMistTint = new Color(0.851f, 0.886f, 0.925f, 0.22f);
+
+        public static Material TerritoryMist()
+        {
+            const string key = "territory_mist";
+            if (Cache.TryGetValue(key, out var existing) && existing != null) return existing;
+            var mat = CreateSafeMaterial(LitShader ?? UnlitShader, "RiverLord/FallbackUnlit");
+            ApplyTransparentSurface(mat, TerritoryMistTint);
+            Cache[key] = mat;
+            return mat;
+        }
+
+        public static void ApplyTerritoryMist(GameObject go)
+        {
+            if (go == null) return;
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer == null) return;
+            renderer.sharedMaterial = TerritoryMist();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        public static void ApplyTransparentSurface(Material mat, Color color)
+        {
+            if (mat == null) return;
+            ApplyColor(mat, color);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetInt("_ZWrite", 0);
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         }
 
         public static Material Particle(Color color)

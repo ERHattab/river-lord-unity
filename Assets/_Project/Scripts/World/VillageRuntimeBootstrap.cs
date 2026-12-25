@@ -247,7 +247,8 @@ namespace RiverLord.World
 
         private void EnsureTerritoryMarkers()
         {
-            // Existing mist spheres remain; add clickable expansion beacons.
+            RestyleTerritoryMist();
+            // Existing mist volumes remain; add clickable expansion beacons.
             CreateBeacon(1, "Kuzey Değirmen Kıyısı", new Vector3(-12f, 0f, 5f));
             CreateBeacon(2, "Doğu Taş Ocağı", new Vector3(12f, 0f, 5f));
             CreateBeacon(3, "Güney Gözcü Tepesi", new Vector3(0f, 0f, -16f));
@@ -256,6 +257,21 @@ namespace RiverLord.World
             CreateBeacon(6, "Gümüş Kanyon", new Vector3(-16f, 0f, 12f));
             CreateBeacon(7, "Vasal Kıyı", new Vector3(14f, 0f, -14f));
             CreateBeacon(8, "İmparatorluk Ucu", new Vector3(0f, 0f, 24f));
+        }
+
+        private static void RestyleTerritoryMist()
+        {
+            var roots = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var t = roots[i];
+                if (t == null || string.IsNullOrEmpty(t.name) || !t.name.StartsWith("TerritoryMist_Stage")) continue;
+                Vector3 pos = t.position;
+                t.position = new Vector3(pos.x, 0.22f, pos.z);
+                Vector3 scale = t.localScale;
+                t.localScale = new Vector3(Mathf.Max(scale.x, 8f), 0.42f, Mathf.Max(scale.z, 6f));
+                StudioMaterials.ApplyTerritoryMist(t.gameObject);
+            }
         }
 
         private static void CreateBeacon(int stage, string name, Vector3 pos)
