@@ -1,0 +1,939 @@
+{
+  "pack": "RiverLordArt",
+  "target_unity_path": "Assets/_Project/Art",
+  "updated_utc": "2026-12-25T16:11:16Z",
+  "total_files": 172,
+  "total_bytes": 79887495,
+  "categories": {
+    "Audio/BGM": {
+      "count": 3,
+      "bytes": 1113051
+    },
+    "Audio/SFX": {
+      "count": 9,
+      "bytes": 75938
+    },
+    "Models/Characters": {
+      "count": 42,
+      "bytes": 26414788
+    },
+    "Models/Enemies": {
+      "count": 9,
+      "bytes": 12799236
+    },
+    "Models/Environment": {
+      "count": 26,
+      "bytes": 19563292
+    },
+    "Models/Mounts": {
+      "count": 4,
+      "bytes": 2693256
+    },
+    "Models/Weapons": {
+      "count": 20,
+      "bytes": 1233180
+    },
+    "Portraits/Heroes": {
+      "count": 6,
+      "bytes": 795578
+    },
+    "Portraits/NPCs": {
+      "count": 10,
+      "bytes": 1079525
+    },
+    "Portraits/boss_kaynak_bekcisi.jpg": {
+      "count": 1,
+      "bytes": 194105
+    },
+    "Store/app_icon_1024.png": {
+      "count": 1,
+      "bytes": 1948046
+    },
+    "Store/app_icon_512.png": {
+      "count": 1,
+      "bytes": 566451
+    },
+    "Textures/Environment": {
+      "count": 15,
+      "bytes": 4280086
+    },
+    "Textures/Water": {
+      "count": 3,
+      "bytes": 3725463
+    },
+    "UI/Frames": {
+      "count": 3,
+      "bytes": 975754
+    },
+    "UI/Icons": {
+      "count": 18,
+      "bytes": 1570101
+    },
+    "UI/Splash": {
+      "count": 1,
+      "bytes": 859645
+    }
+  },
+  "files": [
+    {
+      "path": "Audio/BGM/bgm_battle.mp3",
+      "bytes": 335769,
+      "sha256": "546ee666de5c6acabb227301f5a5997bcf684d531cdbd0eefa0bd4726be1d063"
+    },
+    {
+      "path": "Audio/BGM/bgm_hearth.mp3",
+      "bytes": 441513,
+      "sha256": "368a4df7f72524e10d88022e7dc8c12efab9b7c6db157cd5134688b6dc4da2e5"
+    },
+    {
+      "path": "Audio/BGM/bgm_village.mp3",
+      "bytes": 335769,
+      "sha256": "6e7766681b4efc1cde2e3fdb3271bad09508e4397a703fab3922ac4667ede871"
+    },
+    {
+      "path": "Audio/SFX/sfx_build.mp3",
+      "bytes": 7880,
+      "sha256": "c117b315a0b2cf6bef3bdbfea6633523b2b20253d3667f8523f9fd88a03274e6"
+    },
+    {
+      "path": "Audio/SFX/sfx_click.mp3",
+      "bytes": 2865,
+      "sha256": "d1dec7c8334c515d53d04d0c23e15732a5cc091d40523b26de314e84187531a5"
+    },
+    {
+      "path": "Audio/SFX/sfx_coin.mp3",
+      "bytes": 6313,
+      "sha256": "9fb556b53655caae3f33d3b6260407b901cb018ff04cfd0677a4f33913bbe041"
+    },
+    {
+      "path": "Audio/SFX/sfx_forge.mp3",
+      "bytes": 8507,
+      "sha256": "c1c343de1410783b4cf6797eb65a278c0db306ce869baf3c7409a14ff37cd2c8"
+    },
+    {
+      "path": "Audio/SFX/sfx_hit.mp3",
+      "bytes": 5373,
+      "sha256": "60d82d7d5dea6672072280cf45ca4777a1883946b2cf87cf12ef9b5efdb76dd1"
+    },
+    {
+      "path": "Audio/SFX/sfx_levelup.mp3",
+      "bytes": 11955,
+      "sha256": "e5c360ed71f135a36eecb4448670530d901bb46f9ebe920118ef697d8fabf8d4"
+    },
+    {
+      "path": "Audio/SFX/sfx_slash.mp3",
+      "bytes": 5059,
+      "sha256": "841de6cf03cd08082f4c81d921acc89367e509b0985b788fc0aefdd11f4d27cc"
+    },
+    {
+      "path": "Audio/SFX/sfx_victory.mp3",
+      "bytes": 20419,
+      "sha256": "9a712c469ae2f02e5db7a76b92d5dfc119dbd160fa5909d3fa4855ac47ec65c9"
+    },
+    {
+      "path": "Audio/SFX/sfx_water.mp3",
+      "bytes": 7567,
+      "sha256": "371f1e506227cd31ac2c13cee4f95e758d602831d8f9f5a7938441b3a1f783b6"
+    },
+    {
+      "path": "Models/Characters/axe_raider.glb",
+      "bytes": 87424,
+      "sha256": "c5b75daa25f6d092239330b5de69604c829f9340f8a73eeea980477bc510faf8"
+    },
+    {
+      "path": "Models/Characters/beast.glb",
+      "bytes": 622936,
+      "sha256": "430c1cd90e07f51ea3875d7b90af125ee43dfdb810abf9d385efa4282717a591"
+    },
+    {
+      "path": "Models/Characters/boat.glb",
+      "bytes": 10504,
+      "sha256": "59ba73e0fcd45ebd7181700bcbfb6ff0715e86a663c80a49e07161feecf9c87d"
+    },
+    {
+      "path": "Models/Characters/bram.glb",
+      "bytes": 1498596,
+      "sha256": "4ed9af8aec31f02a75ea8169f3cd37d8c5bd9c62ec6d8d44cdf7e2b429781160"
+    },
+    {
+      "path": "Models/Characters/cart.glb",
+      "bytes": 62312,
+      "sha256": "83fd27bf8cc8b5b15368835714bc8b17f8b3f3e66c97589a031d66bc298f21cb"
+    },
+    {
+      "path": "Models/Characters/char_female_casual.glb",
+      "bytes": 1050268,
+      "sha256": "f662a7b932cf6faafbe0de0f7e76b473490a613922e773c92b86643a08e8efa9"
+    },
+    {
+      "path": "Models/Characters/char_female_dress.glb",
+      "bytes": 1080276,
+      "sha256": "a614bf13fd47f75085814142942ebd6fa20ad2c51cb221e29cfac125975e7bb3"
+    },
+    {
+      "path": "Models/Characters/char_male_long.glb",
+      "bytes": 1149176,
+      "sha256": "8d00b6426f1c458d98e27fcc650e23f97dc932372eaa3d85019e06cc67419a42"
+    },
+    {
+      "path": "Models/Characters/char_male_shirt.glb",
+      "bytes": 1111112,
+      "sha256": "d28b449422f0cba7554ffaa3493fa09ed56e6fe7ba5f4f899d48dfeab6614498"
+    },
+    {
+      "path": "Models/Characters/crate.glb",
+      "bytes": 21440,
+      "sha256": "9aacd5a350f45bece1038c29154403cf5a816e640f8268198d8212aa41dc8607"
+    },
+    {
+      "path": "Models/Characters/dam_guard.glb",
+      "bytes": 1042824,
+      "sha256": "cf6e44ebfd4fb7e482aebdc6ab2efa832383bea30ac07d54c214562f0ff9004c"
+    },
+    {
+      "path": "Models/Characters/fence.glb",
+      "bytes": 10200,
+      "sha256": "f9ee55a1dd7ca39ad3d68e84ae749dc9e611663a06f10918ec8edffb521fb85e"
+    },
+    {
+      "path": "Models/Characters/gazebo.glb",
+      "bytes": 37652,
+      "sha256": "a195fd89f9dcb6c22ff3be858b27861d008c396861bf77b006e98b7ed4832759"
+    },
+    {
+      "path": "Models/Characters/hay.glb",
+      "bytes": 26852,
+      "sha256": "d2a18eba3f702790a93d0061f65e0b01b696d0b79c367bd34f8072c144b0a3b9"
+    },
+    {
+      "path": "Models/Characters/helmet_2.glb",
+      "bytes": 43632,
+      "sha256": "395150f246fcd6e6b46c269792eabe205681caf7aa9cb42b4c5479c6edaf26bc"
+    },
+    {
+      "path": "Models/Characters/house_a.glb",
+      "bytes": 255640,
+      "sha256": "ba3d7a6d8449a8db3ee16e711cdc231c3f26b88180b7503d10c78ba127b1db34"
+    },
+    {
+      "path": "Models/Characters/house_b.glb",
+      "bytes": 266112,
+      "sha256": "6189b1cf307f7dcb1c850e01d40878d9a3af9999c36d0b1a587c6183fa8e3116"
+    },
+    {
+      "path": "Models/Characters/keeper.glb",
+      "bytes": 1617684,
+      "sha256": "640571a54d5c0b9754ff905f20e93ea104decad4c657b8a605bd36018769e8af"
+    },
+    {
+      "path": "Models/Characters/lina.glb",
+      "bytes": 1992272,
+      "sha256": "d6d910ed2d507d8814d095e675499a61f201a1f018d58cd57e59fc29e06df4cf"
+    },
+    {
+      "path": "Models/Characters/lord.glb",
+      "bytes": 2719020,
+      "sha256": "009611e436c8c5518e18b3e56e86501f1d789a106b725306ee3fc769c83a03bc"
+    },
+    {
+      "path": "Models/Characters/mira.glb",
+      "bytes": 1355328,
+      "sha256": "9daa225cfd36fb5c0f2014ad302052f248a5524151816099c61a9fb77caf57ae"
+    },
+    {
+      "path": "Models/Characters/pauldrons.glb",
+      "bytes": 6360,
+      "sha256": "e1cdfa0f57f431d77bf94bf9cf6d1957fa31e8378e8b171c6284fe53c5edf50b"
+    },
+    {
+      "path": "Models/Characters/rl_boat.glb",
+      "bytes": 69680,
+      "sha256": "d85f7c28cceb9150eeda6767a5be325d19ffdfcefde688642ae5612315022b68"
+    },
+    {
+      "path": "Models/Characters/rl_camp.glb",
+      "bytes": 282308,
+      "sha256": "60a44179873dd4255c6fb6ab83fb72f0ec42c836d6222dc6b7f0d5519ee17368"
+    },
+    {
+      "path": "Models/Characters/rl_levee.glb",
+      "bytes": 87268,
+      "sha256": "b914b1f1a98efaadcd246b01a503da5cccd464f547351243e5a0aeec41ad7a86"
+    },
+    {
+      "path": "Models/Characters/rl_mill.glb",
+      "bytes": 310148,
+      "sha256": "c4751f839412103a481ba5b5e57558d7c6381c4108bfe556814fd73172d1407d"
+    },
+    {
+      "path": "Models/Characters/rl_pine.glb",
+      "bytes": 70704,
+      "sha256": "7d33b70ae9970baf4b36da55516c292fc07d142f8874079cf70b11b485d1d32c"
+    },
+    {
+      "path": "Models/Characters/rl_watchtower.glb",
+      "bytes": 201340,
+      "sha256": "c8f9124ca2a8fdc81bd740598cc8403375cc1e0600e9a9be8524bdb61b509141"
+    },
+    {
+      "path": "Models/Characters/rl_well.glb",
+      "bytes": 140860,
+      "sha256": "0319bed8c3a451d75e09c425af47243712e20f366828a8e1959a26dd8c7aad15"
+    },
+    {
+      "path": "Models/Characters/rock1.glb",
+      "bytes": 3728,
+      "sha256": "e7714c15183d8d98a31d6fa019ee1fce0915a4cbc518a3b92757904f75818317"
+    },
+    {
+      "path": "Models/Characters/rowan.glb",
+      "bytes": 1891384,
+      "sha256": "805815034d5bcc3d787640271de2a29fdb48f65651d25004437d43fd19fcf0f9"
+    },
+    {
+      "path": "Models/Characters/sera.glb",
+      "bytes": 1171700,
+      "sha256": "be65790466681a2c23795b239f4dc927f2d7921821a7f135574db17e11a5f4fd"
+    },
+    {
+      "path": "Models/Characters/stall.glb",
+      "bytes": 73112,
+      "sha256": "89a5d27faf11990103575b72f50066f6f818116c70ea2a4eb59f3aa692f332e2"
+    },
+    {
+      "path": "Models/Characters/sword_0.glb",
+      "bytes": 42384,
+      "sha256": "6bcf4cbdf39c401804535f0f3341550a34f973d3511d9e727fb8d520280620bc"
+    },
+    {
+      "path": "Models/Characters/tree1.glb",
+      "bytes": 25732,
+      "sha256": "519648b6d4146f30ab1071c8c330810bd15212a2247deaea3fb7a42463fc245b"
+    },
+    {
+      "path": "Models/Characters/tree2.glb",
+      "bytes": 32208,
+      "sha256": "92de156f6dc7ac8902f99f183aeb6b420f8400b28db90adb9ed3f1727ee95a92"
+    },
+    {
+      "path": "Models/Characters/tree3.glb",
+      "bytes": 22876,
+      "sha256": "b8dec7093372b6748371916041192dec7368b7faf9e2470fd5942befbaeb24ee"
+    },
+    {
+      "path": "Models/Characters/villager_cc0.glb",
+      "bytes": 1277608,
+      "sha256": "267b40609a16d735dd43a8f20ad5d13beb6a88e775231ac15d76c616b5a668d1"
+    },
+    {
+      "path": "Models/Characters/warrior_cc0.glb",
+      "bytes": 2786920,
+      "sha256": "7b02cfbe395d88c1d012933e365441791007d86af8e1975d551b7523ad6870e1"
+    },
+    {
+      "path": "Models/Characters/well.glb",
+      "bytes": 46704,
+      "sha256": "b941f9a95d2aae2b697b86dd45074030cbafada59adca5af9c51ba361378287b"
+    },
+    {
+      "path": "Models/Characters/windmill.glb",
+      "bytes": 326600,
+      "sha256": "e3bfa9cad4390cdfac96c69d891e8ffd04b70d71da9167f5eb12eef03475a92b"
+    },
+    {
+      "path": "Models/Characters/worker_cc0.glb",
+      "bytes": 1483904,
+      "sha256": "3e32d9181248ba6c1a127db090929691669f196912486cbb55e5397906f90671"
+    },
+    {
+      "path": "Models/Enemies/boss_demon_lord.glb",
+      "bytes": 439488,
+      "sha256": "6a8e743deba6f43f0f9b1e702016b04ddba1d3bf73b7101d2c86d64ae526f87c"
+    },
+    {
+      "path": "Models/Enemies/boss_demon_warlord.glb",
+      "bytes": 485516,
+      "sha256": "7da854e1d43428b89b1afca0feca3f323b869b1d8ed7df74d17354260b607262"
+    },
+    {
+      "path": "Models/Enemies/boss_dragon.glb",
+      "bytes": 436000,
+      "sha256": "f660d8f48be4ea3f39639f6206a0181127e7fe7503cb4bad8d07d27d80528f3a"
+    },
+    {
+      "path": "Models/Enemies/boss_wyvern.glb",
+      "bytes": 268896,
+      "sha256": "983f28d4864199f45e1ca67005466d35f2381f08ecf2e234735bf65ecd7be252"
+    },
+    {
+      "path": "Models/Enemies/boss_yeti.glb",
+      "bytes": 423024,
+      "sha256": "789fcdd3d32a1bf6ceaa0e30f9ac5d8d2c52d15fa0181d4d1d980a1b2a2ac869"
+    },
+    {
+      "path": "Models/Enemies/enemy_dire_wolf.glb",
+      "bytes": 608660,
+      "sha256": "8382f3d3b97e2338d2fd26190ddcc095d34d642d0e97105bda807ec87ccfd534"
+    },
+    {
+      "path": "Models/Enemies/enemy_orc_warrior.glb",
+      "bytes": 512984,
+      "sha256": "fb5d9da18e16fd3bd6f066692576845d411acf19536d46c7598f5d701b6db19f"
+    },
+    {
+      "path": "Models/Enemies/enemy_skeleton_knight.glb",
+      "bytes": 4863620,
+      "sha256": "178b6fda810b814c250d8a2010c24dfd9b458b9006dd323353e620b7ff118bbe"
+    },
+    {
+      "path": "Models/Enemies/enemy_skeleton_mage.glb",
+      "bytes": 4761048,
+      "sha256": "e05b0f5cfa395271c9f75fd07c0a0613c56f401ece4ab644e080001a79971075"
+    },
+    {
+      "path": "Models/Environment/env_barracks.glb",
+      "bytes": 252052,
+      "sha256": "bc37ca012c242c56b736aba4148fe3a06e93cc2f89fb0365325e8627cad3d4fe"
+    },
+    {
+      "path": "Models/Environment/env_bell_tower.glb",
+      "bytes": 728440,
+      "sha256": "44a78a23ea0a70d3fdcc216fe6d95189214fe7077a106c7571daa324c2cbf6b0"
+    },
+    {
+      "path": "Models/Environment/env_blacksmith.glb",
+      "bytes": 670832,
+      "sha256": "264fc6abe5be8c091a1c6f293dce9e8ae79b96b50ccec45f0a7fb12201db1d7c"
+    },
+    {
+      "path": "Models/Environment/env_sawmill.glb",
+      "bytes": 309568,
+      "sha256": "45b86787f29746003eb6b3eb889555b5d4cd99983f77011cb7d0d461cd6e547e"
+    },
+    {
+      "path": "Models/Environment/env_stable.glb",
+      "bytes": 444596,
+      "sha256": "c5ed9626d931c52b5a2b48d805bccd4232239da5ba677ca169730c036eb5b8c8"
+    },
+    {
+      "path": "Models/Environment/env_stone_gate.glb",
+      "bytes": 67408,
+      "sha256": "876b3c1587839f72f7c494d1caa77cd7496c41fdf2d4177a5bc8f2c8bf56e78a"
+    },
+    {
+      "path": "Models/Environment/env_stone_wall.glb",
+      "bytes": 48252,
+      "sha256": "293da13973ba486460fa7a75ead16c268aaae8370df03ba556805d833efc0029"
+    },
+    {
+      "path": "Models/Environment/env_tavern.glb",
+      "bytes": 468600,
+      "sha256": "106ac5aef624710d5a8e14ce076d73b4fd85312688cc80cebb6bd45cf61daefe"
+    },
+    {
+      "path": "Models/Environment/env_village_house_a.glb",
+      "bytes": 410268,
+      "sha256": "74d4c91022414875ec61ab80835705a9c0e9415aa0dd413fc8e83cbfd861a5c9"
+    },
+    {
+      "path": "Models/Environment/env_village_house_b.glb",
+      "bytes": 509876,
+      "sha256": "39b9d7d4c85e170f64d066a3f762ab88689a614c270e95c52927908fb52fa36a"
+    },
+    {
+      "path": "Models/Environment/mv_baker.glb",
+      "bytes": 981872,
+      "sha256": "aa1bea1457528c23d434b884e1a81b0e888335410ce1126148114da1a2a1a72b"
+    },
+    {
+      "path": "Models/Environment/mv_cottage.glb",
+      "bytes": 866900,
+      "sha256": "decfd18bbbb83d685254d9302874b815d2519d0a96f91f098c75136ec6ed84db"
+    },
+    {
+      "path": "Models/Environment/mv_hall.glb",
+      "bytes": 1548772,
+      "sha256": "e98b54c6a2855a5910b0d77502c70d442629af5056b4ef24f60cc466d85e348a"
+    },
+    {
+      "path": "Models/Environment/mv_watchtower.glb",
+      "bytes": 1555784,
+      "sha256": "f009628d3f15cb190c04c4f905acec6ca0d04ca979be47e5281f08eb0a0a4e75"
+    },
+    {
+      "path": "Models/Environment/nature_kit.glb",
+      "bytes": 5295668,
+      "sha256": "3b69fc9d50ddb5628c91c8b2472515199b16a61b0ce920eeb603285106cddb60"
+    },
+    {
+      "path": "Models/Environment/prop_anvil_forge.glb",
+      "bytes": 441276,
+      "sha256": "c2972180aa6598e2ed65da2b9274db976ddd940bf1939b6850252dea9705d8fc"
+    },
+    {
+      "path": "Models/Environment/prop_barrel_stack.glb",
+      "bytes": 368600,
+      "sha256": "6429194f5b57fb5c58d599e965aa72e609697731d03e2a709adf7c7c5854a091"
+    },
+    {
+      "path": "Models/Environment/prop_blacksmith_workbench.glb",
+      "bytes": 260672,
+      "sha256": "3d2bc4cc23a2537da9c283682c3918b8eb5d8c9eded78fd606d515b7b16db1f7"
+    },
+    {
+      "path": "Models/Environment/prop_campfire.glb",
+      "bytes": 50168,
+      "sha256": "a60ceefb5f7784094174856a0a1deb355f140d3255c60cae5d7ad08200c34949"
+    },
+    {
+      "path": "Models/Environment/prop_market_stall.glb",
+      "bytes": 514168,
+      "sha256": "5c88a2f4c74c7714ad2f30fb81ade4f9ab343a75e4efab0f1dd084fa2657f2d1"
+    },
+    {
+      "path": "Models/Environment/prop_training_dummy.glb",
+      "bytes": 328824,
+      "sha256": "918175ba76e0003be57c1134f3fd0aebfa2888302802d0ccc882d68d87bc487c"
+    },
+    {
+      "path": "Models/Environment/prop_war_banner.glb",
+      "bytes": 270788,
+      "sha256": "d58b7c8595670da7e1f00c479954972bba6409b963430771fb72a48fc3798bad"
+    },
+    {
+      "path": "Models/Environment/prop_weapon_stand.glb",
+      "bytes": 267808,
+      "sha256": "fcc6e9a15782a63874d02aa2d708fc6c1931a315cc9776ac9eb7c0fff675d5b0"
+    },
+    {
+      "path": "Models/Environment/prop_well_stone.glb",
+      "bytes": 110340,
+      "sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db"
+    },
+    {
+      "path": "Models/Environment/prop_wooden_cart.glb",
+      "bytes": 215560,
+      "sha256": "88550499f0a09206a507c494d262d2224240d78ba4fb6a27db686faf909b3bbf"
+    },
+    {
+      "path": "Models/Environment/props_kit.glb",
+      "bytes": 2576200,
+      "sha256": "60a92796e985728481e084cb0ac2bd8e0fd78d6b20825f0f52eb5c7f28f3341e"
+    },
+    {
+      "path": "Models/Mounts/mount_donkey_grey.glb",
+      "bytes": 667168,
+      "sha256": "79cbb14d88a2ca416a858f72dbca81e4280d62e00245116deec28902a08d5cd3"
+    },
+    {
+      "path": "Models/Mounts/mount_warhorse_black.glb",
+      "bytes": 661472,
+      "sha256": "1a334b6689e169efd4ff52d8ea0a370a5579e121cba4373ad340d8d5f69414cf"
+    },
+    {
+      "path": "Models/Mounts/mount_warhorse_brown.glb",
+      "bytes": 682356,
+      "sha256": "fbddb2c97179eca896ec69c985cd9cc74540484510776c400df64e088e9f2414"
+    },
+    {
+      "path": "Models/Mounts/mount_warhorse_white.glb",
+      "bytes": 682260,
+      "sha256": "ce78f3ba853db89d84081f010b9e22dcf28f4cbbfbd6893dfb5cb86c25b8b450"
+    },
+    {
+      "path": "Models/Weapons/wpn_arming_sword.glb",
+      "bytes": 54156,
+      "sha256": "eb3e9037c0579e2f05662442da58b8998541f6b07c460182930fe3dab8dbbccd"
+    },
+    {
+      "path": "Models/Weapons/wpn_battleaxe.glb",
+      "bytes": 63764,
+      "sha256": "6bf561bb3d4c1d1cfbc32d925f2afb47fa06b1ddabe180426d4cc4d3cfd12ee1"
+    },
+    {
+      "path": "Models/Weapons/wpn_claymore.glb",
+      "bytes": 54980,
+      "sha256": "a3ea019a6ac39dfdffd90f115e480122deffea802a120a5a842c165085f5be89"
+    },
+    {
+      "path": "Models/Weapons/wpn_crossbow.glb",
+      "bytes": 53168,
+      "sha256": "28a9e0ca6461365ff1ac11904ed96b5a6743a94f04c0cd183af61b08d2b4a503"
+    },
+    {
+      "path": "Models/Weapons/wpn_dagger.glb",
+      "bytes": 43740,
+      "sha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266"
+    },
+    {
+      "path": "Models/Weapons/wpn_double_battleaxe.glb",
+      "bytes": 101596,
+      "sha256": "932421cd009c116bd97c9b97f6fde87631a879975f8370d43b25054d4e771458"
+    },
+    {
+      "path": "Models/Weapons/wpn_golden_bow.glb",
+      "bytes": 45448,
+      "sha256": "e20a1ffe6ee31e69c50cebe87f9bf9b4c5e84a9e28f24505075a1a38267b06a3"
+    },
+    {
+      "path": "Models/Weapons/wpn_greatsword.glb",
+      "bytes": 50336,
+      "sha256": "2cc50215b851e80821559e76ba7b1d459dfa3fe59a4c9f3bedb61b330f14c222"
+    },
+    {
+      "path": "Models/Weapons/wpn_heater_shield.glb",
+      "bytes": 97820,
+      "sha256": "457649d10c3e29555814ee796a6aa90f2a8f5bab33240ffd23f327de32c6ebe3"
+    },
+    {
+      "path": "Models/Weapons/wpn_kite_shield.glb",
+      "bytes": 63424,
+      "sha256": "0421c6a6bcca2cdd5a18f72f6436e5679a423744979c6019b60bb3139347180f"
+    },
+    {
+      "path": "Models/Weapons/wpn_longbow.glb",
+      "bytes": 42668,
+      "sha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b"
+    },
+    {
+      "path": "Models/Weapons/wpn_longsword.glb",
+      "bytes": 48384,
+      "sha256": "c70d6eb917b8a740727e238e28b8c7d1a87dd1ee47d77faf6e5b78227039f28c"
+    },
+    {
+      "path": "Models/Weapons/wpn_mace.glb",
+      "bytes": 82540,
+      "sha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c"
+    },
+    {
+      "path": "Models/Weapons/wpn_round_shield.glb",
+      "bytes": 60448,
+      "sha256": "562d6101149ff5fe33cbb46e3ea2dd91542421da89ab9a41e9ab9a0dde5fc3ca"
+    },
+    {
+      "path": "Models/Weapons/wpn_royal_shield.glb",
+      "bytes": 47584,
+      "sha256": "189ae922fd481230b35042676a6b4a081fc078fc2ddebcf0b0094374b87af236"
+    },
+    {
+      "path": "Models/Weapons/wpn_royal_sword.glb",
+      "bytes": 58220,
+      "sha256": "5d49392aa725967e36accaddac4740183a092570efc6977db280b884cd607269"
+    },
+    {
+      "path": "Models/Weapons/wpn_spear.glb",
+      "bytes": 69892,
+      "sha256": "782d0df743960a7e5151e646be151272a30d3ed3698af4b7d1b713c41cc445f0"
+    },
+    {
+      "path": "Models/Weapons/wpn_staff.glb",
+      "bytes": 36348,
+      "sha256": "33cfb19daa4adf0abf1dc9e88abe42888511fdf69adfe4ea3d1992b8b6573bb7"
+    },
+    {
+      "path": "Models/Weapons/wpn_tower_shield.glb",
+      "bytes": 52916,
+      "sha256": "234b8bd1481e0753c09bd33081944ab3948e6209d1fbea83cb982d47e51c8e5f"
+    },
+    {
+      "path": "Models/Weapons/wpn_warhammer.glb",
+      "bytes": 105748,
+      "sha256": "5ebe511952f2f7806cce9f2e586742c6744b140f008b37c57bf1b723c04809cc"
+    },
+    {
+      "path": "Portraits/Heroes/alparslan.jpg",
+      "bytes": 162704,
+      "sha256": "9fd32da9e75b610fee40d35c65fe538e44f1aaabd5fedced0f573a828b1c1aec"
+    },
+    {
+      "path": "Portraits/Heroes/bram.jpg",
+      "bytes": 112142,
+      "sha256": "8433fbd86d3e75b9f5c56915a5433aab79360b4e1f1f358e8d9d3b12b74b1790"
+    },
+    {
+      "path": "Portraits/Heroes/elara.jpg",
+      "bytes": 140633,
+      "sha256": "a1d7f392344f6ba145caf109cbc95137b1f70cd500fd07bda232dc6c5efdf6e9"
+    },
+    {
+      "path": "Portraits/Heroes/lina.jpg",
+      "bytes": 119811,
+      "sha256": "ebdc0ceb7f9bfe8ac0a6a720a0dfbff89973d9b909375f14f7c264dededb5acf"
+    },
+    {
+      "path": "Portraits/Heroes/rowan.jpg",
+      "bytes": 131704,
+      "sha256": "ab6a19d0449b3bf7601954817089b559f76d21833bd7581f91a847ecb9b32ae0"
+    },
+    {
+      "path": "Portraits/Heroes/sera.jpg",
+      "bytes": 128584,
+      "sha256": "fb19c077668b208e5ee7f58b61f03eb71b6f558615262cb891d39d85e8a71726"
+    },
+    {
+      "path": "Portraits/NPCs/beast.jpg",
+      "bytes": 104893,
+      "sha256": "a746a7bcb426589a7f9b893161ecc81a444d3be768acc246648a45d0eabe4984"
+    },
+    {
+      "path": "Portraits/NPCs/boss.jpg",
+      "bytes": 194105,
+      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
+    },
+    {
+      "path": "Portraits/NPCs/bram.jpg",
+      "bytes": 98854,
+      "sha256": "56bdf51a87ac8182101ffbc7010684f53233be8087692292876dafb25dee573b"
+    },
+    {
+      "path": "Portraits/NPCs/keeper.jpg",
+      "bytes": 123815,
+      "sha256": "905b68cf81f134cc4e1581cf3e0c7be7d71a93a8a2711970db1bc8b7481e7a99"
+    },
+    {
+      "path": "Portraits/NPCs/lina.jpg",
+      "bytes": 87956,
+      "sha256": "1b6d38e5389bf21e0e4af2b8faabfcedc1dec689ae4bd499ddff0dba3b1f98af"
+    },
+    {
+      "path": "Portraits/NPCs/lord.jpg",
+      "bytes": 104806,
+      "sha256": "a7388f25036972de353a2b6ee13877fe09260520301df5cde528b706e2f3fea2"
+    },
+    {
+      "path": "Portraits/NPCs/mira.jpg",
+      "bytes": 94361,
+      "sha256": "6e60fcf0cc033960252f9ff16b150026b1dd60f82a5e5d6198a25bd0528c71b5"
+    },
+    {
+      "path": "Portraits/NPCs/orin.jpg",
+      "bytes": 82957,
+      "sha256": "10f378397cf14b23723b68548bf7c7c190a9fe9cf779fab09cb37db139f6f8aa"
+    },
+    {
+      "path": "Portraits/NPCs/rowan.jpg",
+      "bytes": 92722,
+      "sha256": "ed5a0b1fbdf8068b231c59d99dca2a859cec8f5a219ee38580229bb7e1049b92"
+    },
+    {
+      "path": "Portraits/NPCs/sera.jpg",
+      "bytes": 95056,
+      "sha256": "dc35c4549fccece7abab48840f68b7dfe9fa8d905d2dc412bb5ceb4e3fe19b01"
+    },
+    {
+      "path": "Portraits/boss_kaynak_bekcisi.jpg",
+      "bytes": 194105,
+      "sha256": "be4c7a83ae2820c788d89434a86671b57d170e3cdbad664496f85bd09135aa05"
+    },
+    {
+      "path": "Store/app_icon_1024.png",
+      "bytes": 1948046,
+      "sha256": "6e0b3bceb52e648cadaccf44667f9beb896f0a23a8c76fd72facdb5a2807c3fb"
+    },
+    {
+      "path": "Store/app_icon_512.png",
+      "bytes": 566451,
+      "sha256": "439d357736f493eced438cdb5cd0ac80f6e6e0bef6fa29b11bbba382725b0255"
+    },
+    {
+      "path": "Textures/Environment/cobble_color.jpg",
+      "bytes": 494431,
+      "sha256": "3f220e2062f38b2c7bfd1f38826b4f01f486ddf87f786042a97f90e8b56e6ce7"
+    },
+    {
+      "path": "Textures/Environment/cobble_normal.jpg",
+      "bytes": 961607,
+      "sha256": "b8a4b62f05ee0ab1c495aa8e2f28e17426cd40783e7863de3df0386a48397828"
+    },
+    {
+      "path": "Textures/Environment/cobble_rough.jpg",
+      "bytes": 368172,
+      "sha256": "30e101c024b7d3f127d77019a43044700cdbef2f42a284ff476465c71efa8d08"
+    },
+    {
+      "path": "Textures/Environment/dirt_color.jpg",
+      "bytes": 254299,
+      "sha256": "4729ea1f02f428d7c2b61b8ef64c323f1431da404ca919680202363a88b18e34"
+    },
+    {
+      "path": "Textures/Environment/dirt_normal.jpg",
+      "bytes": 60033,
+      "sha256": "d955ec6e1469b4f19d185342f5dabad18ca5927111d6203f75e2fd660945f2d1"
+    },
+    {
+      "path": "Textures/Environment/dirt_rough.jpg",
+      "bytes": 8198,
+      "sha256": "f7d8cb06cc0377d48325601e5608a5a7d795cb23a893adde42f383c5c73619ac"
+    },
+    {
+      "path": "Textures/Environment/grass_color.jpg",
+      "bytes": 343578,
+      "sha256": "f80d2db368341f30d474c6ed9ba3015d0691b373f0b2041c73aa75d2d2d4f44a"
+    },
+    {
+      "path": "Textures/Environment/grass_normal.jpg",
+      "bytes": 50813,
+      "sha256": "732e9018a18c3938065fc81a6f28ee1a1736925ce8dd1912b519ea4dc71e63d0"
+    },
+    {
+      "path": "Textures/Environment/grass_rough.jpg",
+      "bytes": 69909,
+      "sha256": "6129a2be177d7d56a7d2a1d1d8f106913145facabdc4cfc2a784d2b839c231a1"
+    },
+    {
+      "path": "Textures/Environment/mud_color.jpg",
+      "bytes": 383572,
+      "sha256": "1eaad28b702a451a6bb27a7c7af6534bb25273fe1350ee6aa5cfd22d332e5a07"
+    },
+    {
+      "path": "Textures/Environment/mud_normal.jpg",
+      "bytes": 796549,
+      "sha256": "cc5a993269829dbf95fa7d90e275a7aea989e76f506f1e2765087acef6cf9581"
+    },
+    {
+      "path": "Textures/Environment/mud_rough.jpg",
+      "bytes": 94663,
+      "sha256": "c881444675aaa0584e80daf41f29523a0e35396aff1409131cfea49005197ad3"
+    },
+    {
+      "path": "Textures/Environment/pebbles_color.jpg",
+      "bytes": 256614,
+      "sha256": "c656c3cea82669a8dff76336700384a4b7cfb783d9e29c4bc1c22a24ff091613"
+    },
+    {
+      "path": "Textures/Environment/pebbles_normal.jpg",
+      "bytes": 105344,
+      "sha256": "cec75bb2e6685ad0a2cd29213a78933c45dc2ba633572b3e8f129d418c69f384"
+    },
+    {
+      "path": "Textures/Environment/pebbles_rough.jpg",
+      "bytes": 32304,
+      "sha256": "476b7b27b5d24a7a53cf423365edc8561b0f7883ac63b3fd699d0998d2872043"
+    },
+    {
+      "path": "Textures/Water/water_caustics_1024.png",
+      "bytes": 1859631,
+      "sha256": "183944babab559d36165338c20f23702e3052374ba579fe050b254ec50133c62"
+    },
+    {
+      "path": "Textures/Water/water_foam_1024.png",
+      "bytes": 626307,
+      "sha256": "88c3123c72b3ce341eb3a8a53234dbe20c106c91b668cc92766bb6fc6939e928"
+    },
+    {
+      "path": "Textures/Water/water_normal_1024.png",
+      "bytes": 1239525,
+      "sha256": "df199171f7b9513cc1b1c1a5abb3240c9094f190314cb7810305499113f3a9df"
+    },
+    {
+      "path": "UI/Frames/frame_sr_turquoise.png",
+      "bytes": 377894,
+      "sha256": "3856e181746bf4c6dfe62f7123b1ec023ff60145dcd8d07a6e66a2b65fa4c50f"
+    },
+    {
+      "path": "UI/Frames/frame_ssr_crimson.png",
+      "bytes": 271366,
+      "sha256": "6c3fcff40ca382c7028715dfdc4df78bd531f1a2455064020542bc49738c22ef"
+    },
+    {
+      "path": "UI/Frames/frame_ur_gold.png",
+      "bytes": 326494,
+      "sha256": "5f1b324a004d72ff8b398e0663dcc56286a4cfff7b20651d027c03a107b0b1b0"
+    },
+    {
+      "path": "UI/Icons/icon_banner.png",
+      "bytes": 80599,
+      "sha256": "89bcbb673df3df9389600d4509c32a25d60eaac1571789bd49a1f8a352f315a5"
+    },
+    {
+      "path": "UI/Icons/icon_boots.png",
+      "bytes": 93946,
+      "sha256": "83fbd06d6e5d708ff16e382d85e2fdf0cca90debb41061591e5bafaaf4a97263"
+    },
+    {
+      "path": "UI/Icons/icon_chest.png",
+      "bytes": 110485,
+      "sha256": "a7e3e125de45186ac032becefd8d0555e23dd1057222bdc0adf6baa180b57208"
+    },
+    {
+      "path": "UI/Icons/icon_diamond.png",
+      "bytes": 87417,
+      "sha256": "8514277754d3b2900294e8912c2ffc56fa1fe6de244cc2d2eeaccc20e09bd00e"
+    },
+    {
+      "path": "UI/Icons/icon_energy.png",
+      "bytes": 57482,
+      "sha256": "cb98f9d01e77f60e5afd7d37bc193c049c44120c1aa480e7f77e1ecb9e110a5f"
+    },
+    {
+      "path": "UI/Icons/icon_forge.png",
+      "bytes": 81873,
+      "sha256": "9231fbebc9bd47c21afd59d8602839b27e45e2f09cbfcdadcb37035845fd995c"
+    },
+    {
+      "path": "UI/Icons/icon_gold.png",
+      "bytes": 96393,
+      "sha256": "aa3ad1a352634fb30cb4d068b6998172a5841b2f6f932ebb9719d8a5b584e485"
+    },
+    {
+      "path": "UI/Icons/icon_helmet.png",
+      "bytes": 84900,
+      "sha256": "dd2c872934268c9faef0156ee2b901c5ef3b64b8a123b73f2bd986859a547b6c"
+    },
+    {
+      "path": "UI/Icons/icon_power.png",
+      "bytes": 98845,
+      "sha256": "839aab388a43218d7ce6758a74a851f86e7ef4a12c4b214da681d4d39c2097dc"
+    },
+    {
+      "path": "UI/Icons/icon_quest.png",
+      "bytes": 86799,
+      "sha256": "0d5f70fe61d86c77146ebb0a344ac21ba0e8115aea45ae496c69d84225be37f1"
+    },
+    {
+      "path": "UI/Icons/icon_research.png",
+      "bytes": 96268,
+      "sha256": "f5e66182ae1e595075c0d4be6d1bae7b08db5a26bfc0a9905f0e6149e4d9f204"
+    },
+    {
+      "path": "UI/Icons/icon_river_pass.png",
+      "bytes": 82308,
+      "sha256": "5bb9511a067ca3aad371e61f291f559f91341c9db75127b829716bc15fba45ed"
+    },
+    {
+      "path": "UI/Icons/icon_settings.png",
+      "bytes": 83869,
+      "sha256": "d00a23282edd91871cdc4e2c294be32e586d8de5b2e64b7d0d9b31d742673bfb"
+    },
+    {
+      "path": "UI/Icons/icon_speedup.png",
+      "bytes": 77704,
+      "sha256": "5178716d3facb660a78d40a213e816eb8e0443232bc508fdfe3b898f32069dfc"
+    },
+    {
+      "path": "UI/Icons/icon_star.png",
+      "bytes": 81886,
+      "sha256": "51132eb039ea80dd3b0860846edd04ee7e5a87f3edebc0bad7e184d70d01fb6f"
+    },
+    {
+      "path": "UI/Icons/icon_summon.png",
+      "bytes": 96150,
+      "sha256": "1dbcb879255b719bff6e2b4e8aff518e3e2cf43ef3bd40f8f7fa00c0f412c2ca"
+    },
+    {
+      "path": "UI/Icons/icon_village.png",
+      "bytes": 82486,
+      "sha256": "21d650e4e79aec222b3bda38b679db8545f46eb4c805c5481fd46ad84deb35c5"
+    },
+    {
+      "path": "UI/Icons/icon_water.png",
+      "bytes": 90691,
+      "sha256": "eaa503bf04861bbc119c5fc305dc9ea7968d067bbe12f8d4778be7128385027d"
+    },
+    {
+      "path": "UI/Splash/keyart_splash_9x16.jpg",
+      "bytes": 859645,
+      "sha256": "cbc8946b3b72c9039a3c624610b09b4a5cb9e63faa6f1e6244348ea7070f0c91"
+    }
+  ]
+}
