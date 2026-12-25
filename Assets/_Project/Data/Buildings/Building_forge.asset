@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
+  m_Name: Building_forge
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
+  buildingId: forge
+  displayNameTr: "Demirci Oca\u011F\u0131"
+  descriptionTr: "K\u0131l\u0131\xE7, kalkan ve m\u0131zrak d\xF6ver; kahraman te\xE7hizat\u0131n\u0131n kalbidir."
+  icon: {fileID: 0}
+  producedResource: 0
+  baseProductionPerMin: 12
+  productionGrowthPerLevel: 1.12
+  baseGoldCost: 80
+  baseWoodCost: 40
+  baseStoneCost: 25
+  costGrowthFactor: 1.18
+  maxWorkerSlots: 4
+  requiredTerritoryStage: 1
+  tierPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}

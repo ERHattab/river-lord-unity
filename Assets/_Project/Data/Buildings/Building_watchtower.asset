@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Building_watchtower
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
   buildingId: watchtower
-  displayNameTr: "G\xF6zc\xFC Kulesi"
-  descriptionTr: "Sera'n\u0131n g\xF6zc\xFC kulesi vadi ticaretini ve savunmas\u0131n\u0131 b\xFCy\xFCt\xFCr."
+  displayNameTr: "G\xF6zetleme Kulesi"
+  descriptionTr: "Sera'n\u0131n kulesi vadi ticaretini ve savunmas\u0131n\u0131 b\xFCy\xFCt\xFCr."
   icon: {fileID: 0}
   producedResource: 0
   baseProductionPerMin: 28

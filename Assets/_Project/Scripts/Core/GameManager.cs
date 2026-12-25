@@ -10,6 +10,7 @@ using RiverLord.Heroes;
 using RiverLord.LiveOps;
 using RiverLord.Research;
 using RiverLord.Territory;
+using RiverLord.World;
 
 namespace RiverLord.Core
 {
@@ -79,6 +80,21 @@ namespace RiverLord.Core
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             AutoWireManagers();
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name == villageSceneName)
+            {
+                CurrentState = GameFlowState.Village;
+                VillageRuntimeBootstrap.Ensure();
+            }
         }
 
         private void Start()
@@ -121,6 +137,13 @@ namespace RiverLord.Core
             var rates = buildingManager.GetTotalProductionPerMinute(researchManager.GetProductionMultiplier());
             saveManager.CalculateAndApplyOfflineEarnings(rates.gold, rates.wood, rates.stone, rates.food);
             resourceManager.SyncFromSave(saveManager.Data);
+
+            if (SceneManager.GetActiveScene().name == villageSceneName)
+            {
+                CurrentState = GameFlowState.Village;
+                audioManager?.PlayVillageMusic();
+                VillageRuntimeBootstrap.Ensure();
+            }
         }
 
         public void EnterVillage()
@@ -131,6 +154,10 @@ namespace RiverLord.Core
                 SceneManager.LoadScene(villageSceneName);
             }
             audioManager?.PlayVillageMusic();
+            if (SceneManager.GetActiveScene().name == villageSceneName)
+            {
+                VillageRuntimeBootstrap.Ensure();
+            }
         }
 
         public void EnterBattle(int stageNumber)

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Building_well
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
   buildingId: well
-  displayNameTr: Temiz Su Kuyusu
-  descriptionTr: "Kurak k\u0131y\u0131ya ilk p\u0131nar\u0131 getirir ve k\xF6y\xFCn can damar\u0131n\u0131 a\xE7ar."
+  displayNameTr: "Beylik Kona\u011F\u0131 / Ocak"
+  descriptionTr: "Nehir Beyli\u011Fi'nin kalbi. Seviye y\xFCkseldik\xE7e vadi geni\u015Fler ve ocak g\xFC\xE7lenir."
   icon: {fileID: 0}
   producedResource: 0
   baseProductionPerMin: 16

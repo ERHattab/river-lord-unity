@@ -75,6 +75,20 @@ namespace RiverLord.Combat
             onImpact?.Invoke();
         }
 
+        private void Awake()
+        {
+            if (outerRingTransform == null)
+            {
+                var outer = transform.Find("OuterRing");
+                if (outer != null) outerRingTransform = outer;
+            }
+            if (innerFillTransform == null)
+            {
+                var inner = transform.Find("InnerFill");
+                if (inner != null) innerFillTransform = inner;
+            }
+        }
+
         private void SetRingsVisible(bool visible)
         {
             if (outerRingTransform != null) outerRingTransform.gameObject.SetActive(visible);

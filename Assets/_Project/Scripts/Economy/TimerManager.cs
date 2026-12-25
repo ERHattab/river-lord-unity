@@ -80,22 +80,23 @@ namespace RiverLord.Economy
 
         /// <summary>
         /// 1-Year progression timer curve:
-        /// Lv.1-2: 5s, Lv.3: 15s, Lv.4-5: 45s, Lv.6-10: 2m-8m, Lv.11-25: 15m-1h,
-        /// Lv.26-50: 1.5h-6h, Lv.51-75: 8h-20h, Lv.76-100: 24h-48h.
+        /// Lv.1: 3s, Lv.2: 6s, Lv.3: 9s, Lv.4: 12s, Lv.5: 15s, then a smooth climb
+        /// through minutes and hours up to 24h-48h at the late empire tiers.
         /// </summary>
         public static double CalculateUpgradeDurationSeconds(int targetLevel, float speedMultiplier = 1f)
         {
             double baseSeconds;
-            if (targetLevel <= 2) baseSeconds = 5.0;
-            else if (targetLevel == 3) baseSeconds = 15.0;
-            else if (targetLevel <= 5) baseSeconds = 45.0;
-            else if (targetLevel <= 10) baseSeconds = 120.0 + (targetLevel - 6) * 90.0; // 2m -> 8m
-            else if (targetLevel <= 25) baseSeconds = 900.0 + (targetLevel - 11) * 195.0; // 15m -> ~1h
-            else if (targetLevel <= 50) baseSeconds = 5400.0 + (targetLevel - 26) * 675.0; // 1.5h -> 6h
-            else if (targetLevel <= 75) baseSeconds = 28800.0 + (targetLevel - 51) * 1800.0; // 8h -> 20h
+            if (targetLevel <= 1) baseSeconds = 3.0;
+            else if (targetLevel == 2) baseSeconds = 6.0;
+            else if (targetLevel == 3) baseSeconds = 9.0;
+            else if (targetLevel == 4) baseSeconds = 12.0;
+            else if (targetLevel == 5) baseSeconds = 15.0;
+            else if (targetLevel <= 10) baseSeconds = 30.0 + (targetLevel - 6) * 35.0; // 30s -> ~3m
+            else if (targetLevel <= 25) baseSeconds = 240.0 + (targetLevel - 11) * 180.0; // 4m -> ~46m
+            else if (targetLevel <= 50) baseSeconds = 3600.0 + (targetLevel - 26) * 540.0; // 1h -> ~4.6h
+            else if (targetLevel <= 75) baseSeconds = 21600.0 + (targetLevel - 51) * 1500.0; // 6h -> 16h
             else
             {
-                // Lv.76 -> Lv.100 scales smoothly from 24h (86,400s) to 48h (172,800s)
                 double t = Mathf.Clamp01((targetLevel - 76) / 24f);
                 baseSeconds = 86400.0 + t * 86400.0;
             }

@@ -33,21 +33,24 @@ Proje açılıp derleme bittiğinde:
 
 1. Üst menüden **River Lord → Setup Project (One-Click)** seçeneğine tıkla.
 2. Bu araç saniyeler içinde şunları otomatik oluşturur:
-   - **5 Bina ScriptableObject'i:** Temiz Su Kuyusu, Ateş & Balıkçı Kampı, Su Değirmeni & Ocak, Taş Nehir Bendi, Gözcü Kulesi
+   - **6 Bina ScriptableObject'i:** Beylik Konağı / Ocak, Nehir Balıkhanesi & İskele, Kereste Atölyesi, Taş Ocağı, Gözetleme Kulesi, Demirci Ocağı
    - **6 Kahraman ScriptableObject'i:** Rowan, Lina, Bram, Sera, Alparslan, Elara *(gerçek portrelerinle bağlı)*
-   - **9 İmparatorluk Araştırması:** Ekonomi, Savaş, İnşa & Bilim dalları (48 saate kadar ölçeklenen sayaçlarla)
-   - **4 Açılış 3D Ara Sahnesi:** Nehrin Andı, İlk Pınar, Vadi Pusu Çekiliyor, Kaynak Bekçisi
-   - **Oynanabilir `Boot.unity` Sahnesi:** *Last Asylum* tarzı açılış paket yükleyici, MB ilerleme çubuğu ve dönen Türkçe ipuçları
-   - **Oynanabilir `Village.unity` Sahnesi:** Sıcak güneş ışığı, nehir, 5 bina ve 3D inşaat iskeleleri, 4 kademeli açılan bölge pusu, 3D ara sahne aktörleri, parlayan zemin rehber izi, 12 gerçek ses dosyası ve kraliyet HUD'u
+   - **9 İmparatorluk Araştırması:** Ekonomi, Savaş, İnşa & Bilim dalları (erken saniyeler, geç 24–48 saat)
+   - **4 Açılış 3D Ara Sahnesi** + canlı vadi açılış sinematiği (`Atla` ile geçilebilir)
+   - **RiverLord/Water** URP su shader'ı, sanat kataloğu (`Assets/_Project/Art/` gelince otomatik override)
+   - **Oynanabilir `Boot.unity` ve `Village.unity`:** Play Mode vadide heykelli nehir, çok parçalı binalar, silahlı karakterler, atlar, yaşayan köy ve boss karşılaşması kurar
    - **Build Settings** otomatik olarak `Boot → Village` sırasıyla ayarlanır.
 
 ---
 
 ## 4. Hemen Test Et (Play)
 
-1. Üst ortadaki **▶ Play** tuşuna bas.
-2. `Village` sahnesinde anında çalışan kaynak üretimini, HUD'u ve sistemleri görebilirsin.
-3. Açılış yükleme ekranından başlamak için `Assets/_Project/Scenes/Boot.unity` sahnesini açıp **▶ Play** tuşuna bas — paket indirme barı dolduktan sonra köye otomatik geçer.
+Ender için 2 adım:
+
+1. Terminalde: `git pull`
+2. Unity 6.7 LTS (`6000.7.1f1`) ile projeyi aç, derleme bitsin, **River Lord → Setup Project (One-Click)** çalıştır, sonra **▶ Play**.
+
+İlk açılışta canlı vadide akın sinematiği başlar. **Atla** ile geçebilir, HUD'daki **Sinematik** ile yeniden izleyebilirsin. Binalara, kahramanlara, görev şeridine ve **Güç** tuşuna dokun — boss aşamalarında çok evreli Kaynak Bekçisi savaşı açılır.
 
 ---
 

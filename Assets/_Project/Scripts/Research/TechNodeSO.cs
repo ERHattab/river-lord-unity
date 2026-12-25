@@ -51,14 +51,13 @@ namespace RiverLord.Research
         }
 
         /// <summary>
-        /// Scales cleanly from 60 seconds at Lv.1 up to 48 hours at Lv.20.
+        /// Early research finishes in a few seconds; late tiers stretch toward 24h-48h.
         /// </summary>
         public double GetDurationSeconds(int targetLevel, float researchSpeedMult = 1f)
         {
             double t = Mathf.Clamp01((targetLevel - 1f) / Mathf.Max(1f, maxLevel - 1f));
-            // Exponential curve from 60s -> 172,800s (48h)
-            double seconds = 60.0 * Math.Pow(2880.0, t);
-            return Math.Max(15.0, Math.Round(seconds / Mathf.Max(0.25f, researchSpeedMult)));
+            double seconds = 8.0 * Math.Pow(21600.0, t);
+            return Math.Max(3.0, Math.Round(seconds / Mathf.Max(0.25f, researchSpeedMult)));
         }
     }
 }

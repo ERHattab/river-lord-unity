@@ -1,0 +1,278 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using RiverLord.Buildings;
+using RiverLord.Characters;
+using RiverLord.Combat;
+using RiverLord.Core;
+using RiverLord.Cutscenes;
+using RiverLord.Presentation;
+using RiverLord.Territory;
+using RiverLord.UI;
+
+namespace RiverLord.World
+{
+    /// <summary>
+    /// Rebuilds the graybox Village scene into the studio riverside valley at Play Mode,
+    /// even if Setup Project has not been re-run yet.
+    /// </summary>
+    public sealed class VillageRuntimeBootstrap : MonoBehaviour
+    {
+        public static VillageRuntimeBootstrap Instance { get; private set; }
+        private bool _built;
+
+        public static void Ensure()
+        {
+            if (SceneManager.GetActiveScene().name != "Village") return;
+            if (Instance != null)
+            {
+                Instance.BuildIfNeeded();
+                return;
+            }
+
+            var host = GameManager.Instance != null ? GameManager.Instance.gameObject : new GameObject("VillageRuntimeBootstrap");
+            var boot = host.GetComponent<VillageRuntimeBootstrap>() ?? host.AddComponent<VillageRuntimeBootstrap>();
+            boot.BuildIfNeeded();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void Start()
+        {
+            BuildIfNeeded();
+        }
+
+        public void BuildIfNeeded()
+        {
+            if (_built) return;
+            if (SceneManager.GetActiveScene().name != "Village") return;
+            _built = true;
+
+            HideGraybox();
+            var world = ValleyEnvironmentBuilder.Build(null);
+
+            EnsureCameraRig();
+            EnsureBuildings();
+            EnsureHeroes(world);
+            EnsureTerritoryMarkers();
+            EnsureSystems(world);
+            PolishHud();
+
+            var opening = GetComponent<OpeningCinematicDirector>() ?? gameObject.AddComponent<OpeningCinematicDirector>();
+            var life = GetComponent<VillageLifeDirector>() ?? gameObject.AddComponent<VillageLifeDirector>();
+            life.Populate(world);
+            opening.Bind(world, life);
+            opening.TryPlayOpening();
+        }
+
+        private static void HideGraybox()
+        {
+            string[] names = { "VillageGround", "GreatRiver" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var go = GameObject.Find(names[i]);
+                if (go != null) go.SetActive(false);
+            }
+
+            var anchors = FindObjectsByType<BuildingVisualAnchor>(FindObjectsSortMode.None);
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                HidePrimitiveChildren(anchors[i].transform);
+            }
+
+            HideActorCapsule("Actor_Lord");
+            HideActorCapsule("Actor_Rowan");
+            HideActorCapsule("Actor_Lina");
+        }
+
+        private static void HideActorCapsule(string name)
+        {
+            var go = GameObject.Find(name);
+            if (go == null) return;
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer != null) renderer.enabled = false;
+        }
+
+        private static void HidePrimitiveChildren(Transform root)
+        {
+            if (root == null) return;
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                var child = root.GetChild(i);
+                if (child.GetComponent<BuildingVisualAnchor>() != null) continue;
+                if (child.name == "VisualRoot")
+                {
+                    HidePrimitiveChildren(child);
+                    continue;
+                }
+                if (child.GetComponent<MeshFilter>() != null)
+                {
+                    Object.Destroy(child.gameObject);
+                    continue;
+                }
+                HidePrimitiveChildren(child);
+            }
+        }
+
+        private void EnsureCameraRig()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (cam.GetComponent<VillageCameraController>() == null) cam.gameObject.AddComponent<VillageCameraController>();
+            if (cam.GetComponent<VillageInteractionController>() == null) cam.gameObject.AddComponent<VillageInteractionController>();
+            cam.transform.position = new Vector3(0f, 18f, -20f);
+            cam.transform.LookAt(Vector3.zero);
+        }
+
+        private void EnsureBuildings()
+        {
+            EnsureBuilding("well", new Vector3(-3.6f, 0f, -1.2f));
+            EnsureBuilding("camp", new Vector3(6.8f, 0f, 4.2f));
+            EnsureBuilding("mill", new Vector3(-7.4f, 0f, 3.8f));
+            EnsureBuilding("levee", new Vector3(8.2f, 0f, -1.6f));
+            EnsureBuilding("watchtower", new Vector3(0.2f, 0f, -8.4f));
+            EnsureBuilding("forge", new Vector3(4.6f, 0f, -3.2f));
+            EnsureForgeDefinition();
+        }
+
+        private static void EnsureForgeDefinition()
+        {
+            var buildings = GameManager.Instance?.Buildings;
+            if (buildings == null || buildings.GetDefinition("forge") != null) return;
+            var so = ScriptableObject.CreateInstance<BuildingDataSO>();
+            so.buildingId = "forge";
+            so.displayNameTr = "Demirci Ocağı";
+            so.descriptionTr = "Kılıç, kalkan ve mızrak döver; kahraman teçhizatının kalbidir.";
+            so.producedResource = RiverLord.Economy.ResourceType.Gold;
+            so.baseProductionPerMin = 12f;
+            so.baseGoldCost = 80;
+            so.baseWoodCost = 40;
+            so.baseStoneCost = 25;
+            so.requiredTerritoryStage = 1;
+            buildings.AddRuntimeDefinition(so);
+        }
+
+        private void EnsureBuilding(string id, Vector3 pos)
+        {
+            var existing = GameObject.Find("Building_" + id);
+            GameObject root = existing != null ? existing : new GameObject("Building_" + id);
+            root.transform.position = pos;
+            var anchor = root.GetComponent<BuildingVisualAnchor>() ?? root.AddComponent<BuildingVisualAnchor>();
+            anchor.buildingId = id;
+            if (anchor.visualRoot == null)
+            {
+                var vis = new GameObject("VisualRoot");
+                vis.transform.SetParent(root.transform, false);
+                anchor.visualRoot = vis.transform;
+            }
+
+            if (root.GetComponent<BoxCollider>() == null)
+            {
+                var box = root.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 1.4f, 0f);
+                box.size = new Vector3(3.6f, 3.2f, 3.6f);
+            }
+
+            if (root.GetComponent<GuideTargetMarker>() == null)
+            {
+                var marker = root.AddComponent<GuideTargetMarker>();
+                marker.targetId = id;
+            }
+
+            int level = GameManager.Instance?.Buildings != null ? GameManager.Instance.Buildings.GetLevel(id) : (id == "well" ? 1 : 0);
+            ProceduralBuildingFactory.Rebuild(anchor.visualRoot, id, Mathf.Max(1, level));
+            GameManager.Instance?.Buildings?.RegisterVisualAnchor(anchor);
+
+            var router = FindFirstObjectByType<OneTapGuideRouter>();
+            router?.RegisterTarget(id, root.transform);
+        }
+
+        private void EnsureHeroes(Transform world)
+        {
+            PlaceHero(world, "lord", "Actor_Lord", new Vector3(0f, 0f, -2.2f), true);
+            PlaceHero(world, "rowan", "Actor_Rowan", new Vector3(-2.4f, 0f, -2.6f), false);
+            PlaceHero(world, "lina", "Actor_Lina", new Vector3(2.4f, 0f, -2.6f), false);
+            ProceduralCharacterFactory.Spawn(world, "bram", new Vector3(3.6f, 0f, -4.2f));
+            ProceduralCharacterFactory.Spawn(world, "sera", new Vector3(-3.8f, 0f, -4.4f));
+            ProceduralCharacterFactory.Spawn(world, "alparslan", new Vector3(5.4f, 0f, -6.2f), mounted: true);
+            ProceduralCharacterFactory.Spawn(world, "elara", new Vector3(-5.2f, 0f, -6.0f));
+        }
+
+        private void PlaceHero(Transform world, string id, string actorName, Vector3 pos, bool mounted)
+        {
+            var rig = ProceduralCharacterFactory.Spawn(world, id, pos, mounted);
+            var actor = GameObject.Find(actorName);
+            if (actor != null)
+            {
+                var marker = actor.GetComponent<CutsceneActorMarker>() ?? actor.AddComponent<CutsceneActorMarker>();
+                marker.actorTag = id;
+                actor.transform.position = pos;
+                GameManager.Instance?.Cutscenes?.RegisterActor(id, rig.transform);
+            }
+            else
+            {
+                var marker = rig.gameObject.AddComponent<CutsceneActorMarker>();
+                marker.actorTag = id;
+                GameManager.Instance?.Cutscenes?.RegisterActor(id, rig.transform);
+            }
+        }
+
+        private void EnsureTerritoryMarkers()
+        {
+            // Existing mist spheres remain; add clickable expansion beacons.
+            CreateBeacon(1, "Kuzey Değirmen Kıyısı", new Vector3(-12f, 0f, 5f));
+            CreateBeacon(2, "Doğu Taş Ocağı", new Vector3(12f, 0f, 5f));
+            CreateBeacon(3, "Güney Gözcü Tepesi", new Vector3(0f, 0f, -16f));
+            CreateBeacon(4, "Yukarı Baraj Kapısı", new Vector3(0f, 0f, 18f));
+        }
+
+        private static void CreateBeacon(int stage, string name, Vector3 pos)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "ExpansionBeacon_" + stage;
+            go.transform.position = pos + Vector3.up * 0.6f;
+            go.transform.localScale = new Vector3(0.7f, 0.6f, 0.7f);
+            StudioMaterials.TintRenderer(go.GetComponent<Renderer>(),
+                StudioMaterials.Emissive("beacon", new Color(1f, 0.82f, 0.28f), new Color(1f, 0.7f, 0.2f), 1.8f));
+            var marker = go.AddComponent<ExpansionClickMarker>();
+            marker.stage = stage;
+            marker.displayNameTr = name;
+        }
+
+        private void EnsureSystems(Transform world)
+        {
+            if (GetComponent<FeedbackVfxController>() == null) gameObject.AddComponent<FeedbackVfxController>();
+            var boss = GetComponent<BossEncounterDirector>() ?? gameObject.AddComponent<BossEncounterDirector>();
+            boss.BindWorld(world);
+        }
+
+        private static void PolishHud()
+        {
+            var canvas = FindFirstObjectByType<Canvas>();
+            if (canvas == null) return;
+            var safe = canvas.transform.Find("SafeArea");
+            if (safe == null)
+            {
+                var go = new GameObject("SafeArea", typeof(RectTransform), typeof(SafeAreaFitter));
+                go.transform.SetParent(canvas.transform, false);
+                var rect = go.GetComponent<RectTransform>();
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = Vector2.zero;
+                rect.offsetMax = Vector2.zero;
+                var children = new System.Collections.Generic.List<Transform>();
+                for (int i = 0; i < canvas.transform.childCount; i++)
+                {
+                    var child = canvas.transform.GetChild(i);
+                    if (child != go.transform) children.Add(child);
+                }
+                for (int i = 0; i < children.Count; i++) children[i].SetParent(go.transform, true);
+            }
+
+            var hud = canvas.GetComponent<UIPanelController>() ?? canvas.GetComponentInChildren<UIPanelController>();
+            hud?.EnsureStudioChrome();
+        }
+    }
+}

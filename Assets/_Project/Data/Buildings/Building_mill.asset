@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Building_mill
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
   buildingId: mill
-  displayNameTr: "Su De\u011Firmeni & Ocak"
-  descriptionTr: "B\xFCy\xFCk Nehir Oca\u011F\u0131'nda kereste ve kervan geliri \xFCretir."
+  displayNameTr: "Kereste At\xF6lyesi"
+  descriptionTr: "Su \xE7arkl\u0131 at\xF6lye kereste \xFCretir ve k\xF6y yap\u0131lar\u0131n\u0131 ayakta tutar."
   icon: {fileID: 0}
   producedResource: 1
   baseProductionPerMin: 15
