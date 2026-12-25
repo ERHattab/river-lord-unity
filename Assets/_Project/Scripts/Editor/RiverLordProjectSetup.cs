@@ -1,0 +1,837 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using RiverLord.Audio;
+using RiverLord.Buildings;
+using RiverLord.Core;
+using RiverLord.Cutscenes;
+using RiverLord.Economy;
+using RiverLord.Heroes;
+using RiverLord.Research;
+using RiverLord.Territory;
+using RiverLord.UI;
+
+namespace RiverLord.EditorTools
+{
+    /// <summary>
+    /// One-click Unity 6 Editor Bootstrapper:
+    /// River Lord -> Setup Project (One-Click)
+    /// Generates all ScriptableObjects (5 Buildings, 6 Heroes, 9 Research Techs, 4 Cutscenes),
+    /// wires real portraits & audio clips, creates playable Boot and Village scenes,
+    /// and configures Build Settings automatically.
+    /// </summary>
+    public static class RiverLordProjectSetup
+    {
+        private const string DataRoot = "Assets/_Project/Data";
+        private const string ScenesRoot = "Assets/_Project/Scenes";
+        private const string ArtHeroesRoot = "Assets/_Project/Art/Heroes";
+        private const string ArtPortraitsRoot = "Assets/_Project/Art/Portraits";
+        private const string AudioRoot = "Assets/_Project/Audio";
+        private const string StudioArtRoot = "Assets/RiverLordArt";
+        private const string KeyArtPath = "Assets/RiverLordArt/UI/Splash/keyart_splash_9x16.jpg";
+        private const string HudIconRoot = "Assets/RiverLordArt/UI/Icons";
+        private const string BossPortraitPath = "Assets/RiverLordArt/Portraits/NPCs/boss.jpg";
+        private const string AppIconPath = "Assets/RiverLordArt/Store/app_icon_1024.png";
+        private const string RuntimeArtRoot = "Assets/_Project/Resources/RiverLordArt";
+
+        [MenuItem("River Lord/Setup Project (One-Click)", priority = 0)]
+        public static void RunOneClickSetup()
+        {
+            EnsureFolder(DataRoot);
+            EnsureFolder($"{DataRoot}/Buildings");
+            EnsureFolder($"{DataRoot}/Heroes");
+            EnsureFolder($"{DataRoot}/Research");
+            EnsureFolder($"{DataRoot}/Cutscenes");
+            EnsureFolder(ScenesRoot);
+
+            ImportSpritesAs2D(ArtHeroesRoot);
+            ImportSpritesAs2D(ArtPortraitsRoot);
+            ImportSpritesAs2D(StudioArtRoot + "/Portraits");
+            ImportSpritesAs2D(StudioArtRoot + "/Portraits/Heroes");
+            ImportSpritesAs2D(StudioArtRoot + "/Portraits/NPCs");
+            ImportSpritesAs2D(StudioArtRoot + "/UI/Icons");
+            ImportSpritesAs2D(StudioArtRoot + "/UI/Splash");
+            ImportSpritesAs2D(StudioArtRoot + "/Store");
+            ImportSpritesAs2D(RuntimeArtRoot);
+            ApplyDefaultAppIcon();
+            EnsureUrpPipelineAsset();
+            ApplyLowRamMobileQuality();
+
+            var buildings = CreateBuildingAssets();
+            var heroes = CreateHeroAssets();
+            var techs = CreateResearchAssets();
+            var cutscenes = CreateCutsceneAssets();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            string bootPath = BuildBootScene();
+            string villagePath = BuildVillageScene(buildings, heroes, techs, cutscenes);
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(bootPath, true),
+                new EditorBuildSettingsScene(villagePath, true),
+            };
+
+            EditorSceneManager.OpenScene(villagePath, OpenSceneMode.Single);
+            Debug.Log("[River Lord] One-Click Setup complete! 5 Buildings, 6 Heroes, 9 Research Techs, 4 Cutscenes, Boot & Village scenes are ready. Press Play!");
+            EditorUtility.DisplayDialog(
+                "River Lord — Kurulum Tamamlandı",
+                "Tüm ScriptableObject verileri (5 Bina, 6 Kahraman, 9 Araştırma, 4 Ara Sahne) ve oynanabilir Boot + Village sahneleri oluşturuldu.\n\nPlay tuşuna basıp hemen test edebilirsin!",
+                "Harika!");
+        }
+
+        private static List<BuildingDataSO> CreateBuildingAssets()
+        {
+            var defs = new (string id, string name, string desc, ResourceType res, float prod, long g, long w, long s, int stage)[]
+            {
+                ("well", "Temiz Su Kuyusu", "Kurak kıyıya ilk pınarı getirir ve köyün can damarını açar.", ResourceType.Gold, 16f, 35, 15, 0, 0),
+                ("camp", "Ateş & Balıkçı Kampı", "Kurtarılan köylüleri besler ve günlük erzak üretir.", ResourceType.Food, 18f, 45, 25, 5, 0),
+                ("mill", "Su Değirmeni & Ocak", "Büyük Nehir Ocağı'nda kereste ve kervan geliri üretir.", ResourceType.Wood, 15f, 65, 35, 15, 1),
+                ("levee", "Taş Nehir Bendi", "Bram'ın taş bendi köyü selden korur ve taş ocağını işletir.", ResourceType.Stone, 14f, 90, 50, 30, 2),
+                ("watchtower", "Gözcü Kulesi", "Sera'nın gözcü kulesi vadi ticaretini ve savunmasını büyütür.", ResourceType.Gold, 28f, 130, 70, 45, 3),
+            };
+
+            var list = new List<BuildingDataSO>();
+            foreach (var d in defs)
+            {
+                string path = $"{DataRoot}/Buildings/Building_{d.id}.asset";
+                var so = LoadOrCreate<BuildingDataSO>(path);
+                so.buildingId = d.id;
+                so.displayNameTr = d.name;
+                so.descriptionTr = d.desc;
+                so.producedResource = d.res;
+                so.baseProductionPerMin = d.prod;
+                so.baseGoldCost = d.g;
+                so.baseWoodCost = d.w;
+                so.baseStoneCost = d.s;
+                so.requiredTerritoryStage = d.stage;
+                EditorUtility.SetDirty(so);
+                list.Add(so);
+            }
+            return list;
+        }
+
+        private static List<HeroDataSO> CreateHeroAssets()
+        {
+            var defs = new (string id, string name, string title, HeroRarity rarity, HeroRole role, bool free, int pwr, string bonus, Color aura)[]
+            {
+                ("rowan", "Rowan", "Kayıkçı", HeroRarity.R, HeroRole.Vanguard, true, 26, "Balık & Kıyı Üretimi +%15", new Color(0.28f, 0.72f, 0.96f)),
+                ("lina", "Lina", "Pınar Ustası", HeroRarity.R, HeroRole.Healer, true, 25, "Temiz Su & Ocak Verimi +%20", new Color(0.25f, 0.85f, 0.65f)),
+                ("bram", "Bram", "Set Ustası", HeroRarity.SR, HeroRole.Guardian, false, 38, "Taş Bendi & Savunma +%22", new Color(0.76f, 0.45f, 0.95f)),
+                ("sera", "Sera", "Kıyı Okçusu", HeroRarity.SR, HeroRole.Ranger, false, 40, "Sefer Ganimeti +%18", new Color(0.86f, 0.42f, 0.92f)),
+                ("alparslan", "Alparslan", "Nehir Komutanı", HeroRarity.SSR, HeroRole.Commander, false, 58, "Tüm Ordu Saldırısı +%28", new Color(0.98f, 0.78f, 0.22f)),
+                ("elara", "Elara", "Pınar Kâhini", HeroRarity.SSR, HeroRole.Arcanist, false, 56, "Araştırma & İnşa Hızı +%25", new Color(1.0f, 0.82f, 0.30f)),
+            };
+
+            var list = new List<HeroDataSO>();
+            foreach (var d in defs)
+            {
+                string path = $"{DataRoot}/Heroes/Hero_{d.id}.asset";
+                var so = LoadOrCreate<HeroDataSO>(path);
+                so.heroId = d.id;
+                so.displayNameTr = d.name;
+                so.titleTr = d.title;
+                so.rarity = d.rarity;
+                so.role = d.role;
+                so.unlockedByDefault = d.free;
+                so.basePower = d.pwr;
+                so.villageBonusLabelTr = d.bonus;
+                so.rarityAuraColor = d.aura;
+                so.cardArt = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtHeroesRoot}/{d.id}.jpg");
+                so.portrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/{d.id}.jpg") ?? so.cardArt;
+                EditorUtility.SetDirty(so);
+                list.Add(so);
+            }
+            return list;
+        }
+
+        private static List<TechNodeSO> CreateResearchAssets()
+        {
+            var defs = new (string id, string name, string desc, ResearchBranch branch, TechModifierType mod, int maxLvl, float bonus, string prereq)[]
+            {
+                ("eco_waterwheel", "Su Çarkı Dişlileri", "Tüm köy binalarının dakikalık üretimini artırır.", ResearchBranch.Economy, TechModifierType.ProductionPct, 15, 0.06f, ""),
+                ("eco_caravan", "Nehir Kervanı Rotaları", "Sefer ve ticaret ganimetlerini büyütür.", ResearchBranch.Economy, TechModifierType.MarchLootPct, 15, 0.05f, "eco_waterwheel"),
+                ("eco_treasury", "İmparatorluk Hazinesi", "Altın ve taş üretimini katlar.", ResearchBranch.Economy, TechModifierType.ProductionPct, 20, 0.07f, "eco_caravan"),
+
+                ("cmb_steel", "Baraj Çeliği", "Tüm kahramanların savaş saldırı gücünü artırır.", ResearchBranch.Combat, TechModifierType.HeroAttackPct, 15, 0.06f, ""),
+                ("cmb_shields", "Kalkan Duvarı", "Kahramanların dayanıklılığını yükseltir.", ResearchBranch.Combat, TechModifierType.HeroHpPct, 15, 0.06f, "cmb_steel"),
+                ("cmb_tactics", "Nehir Beyi Taktikleri", "Dev Boss savaşlarında tüm ekip hasarını artırır.", ResearchBranch.Combat, TechModifierType.HeroAttackPct, 20, 0.08f, "cmb_shields"),
+
+                ("bld_masonry", "Usta Taşçılık", "Bina inşaat ve yükseltme sürelerini kısaltır.", ResearchBranch.BuildAndScience, TechModifierType.BuildSpeedPct, 15, 0.05f, ""),
+                ("bld_scribes", "Vadi Kâtipleri", "İmparatorluk araştırma sürelerini hızlandırır.", ResearchBranch.BuildAndScience, TechModifierType.ResearchSpeedPct, 15, 0.05f, "bld_masonry"),
+                ("bld_grand_arch", "Büyük Mimari", "Yüksek seviyeli 24-48 saatlik inşaatları ciddi oranda kısaltır.", ResearchBranch.BuildAndScience, TechModifierType.BuildSpeedPct, 20, 0.07f, "bld_scribes"),
+            };
+
+            var list = new List<TechNodeSO>();
+            foreach (var d in defs)
+            {
+                string path = $"{DataRoot}/Research/Tech_{d.id}.asset";
+                var so = LoadOrCreate<TechNodeSO>(path);
+                so.techId = d.id;
+                so.displayNameTr = d.name;
+                so.descriptionTr = d.desc;
+                so.branch = d.branch;
+                so.modifierType = d.mod;
+                so.maxLevel = d.maxLvl;
+                so.bonusPerLevel = d.bonus;
+                so.prerequisiteTechId = d.prereq;
+                EditorUtility.SetDirty(so);
+                list.Add(so);
+            }
+            return list;
+        }
+
+        private static List<CutsceneSequenceSO> CreateCutsceneAssets()
+        {
+            var list = new List<CutsceneSequenceSO>();
+
+            var cs1 = LoadOrCreate<CutsceneSequenceSO>($"{DataRoot}/Cutscenes/Cutscene_01_DryRiver.asset");
+            cs1.cutsceneId = "cs_01_dry_river";
+            cs1.titleTr = "Nehrin Andı";
+            cs1.beats = new List<CutsceneBeat>
+            {
+                new CutsceneBeat
+                {
+                    speakerId = "rowan",
+                    speakerNameTr = "Rowan — Kayıkçı",
+                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/rowan.jpg"),
+                    dialogueTr = "Beyim! Kara Baraj Lordları yukarı vadiden suyu kesti... Teknelerimiz çamura saplandı!",
+                    actorMoveTag = "rowan",
+                    actorTargetOffset = new Vector3(-2.5f, 0f, 1.5f),
+                    faceTargetTag = "lord",
+                    durationSeconds = 4.5f
+                },
+                new CutsceneBeat
+                {
+                    speakerId = "lord",
+                    speakerNameTr = "Nehir Beyi",
+                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/lord.jpg"),
+                    dialogueTr = "Korkma Rowan. Önce Temiz Su Kuyusu'nu açacağız, sonra o barajı başlarına yıkıp nehri yeniden akıtacağız!",
+                    actorMoveTag = "lord",
+                    actorTargetOffset = new Vector3(1.5f, 0f, 0f),
+                    faceTargetTag = "rowan",
+                    durationSeconds = 4.5f
+                }
+            };
+            EditorUtility.SetDirty(cs1);
+            list.Add(cs1);
+
+            var cs2 = LoadOrCreate<CutsceneSequenceSO>($"{DataRoot}/Cutscenes/Cutscene_02_FirstSpring.asset");
+            cs2.cutsceneId = "cs_02_first_spring";
+            cs2.titleTr = "İlk Pınar";
+            cs2.beats = new List<CutsceneBeat>
+            {
+                new CutsceneBeat
+                {
+                    speakerId = "lina",
+                    speakerNameTr = "Lina — Pınar Ustası",
+                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/lina.jpg"),
+                    dialogueTr = "Su fışkırdı! Büyük Nehir Ocağı'nı şimdi yakabiliriz, köylüler umutla geri dönüyor.",
+                    actorMoveTag = "lina",
+                    actorTargetOffset = new Vector3(2f, 0f, -1f),
+                    faceTargetTag = "lord",
+                    durationSeconds = 4.2f
+                }
+            };
+            EditorUtility.SetDirty(cs2);
+            list.Add(cs2);
+
+            var cs3 = LoadOrCreate<CutsceneSequenceSO>($"{DataRoot}/Cutscenes/Cutscene_03_TerritoryReveal.asset");
+            cs3.cutsceneId = "cs_03_territory_reveal";
+            cs3.titleTr = "Vadi Pusu Çekiliyor";
+            cs3.beats = new List<CutsceneBeat>
+            {
+                new CutsceneBeat
+                {
+                    speakerId = "bram",
+                    speakerNameTr = "Bram — Set Ustası",
+                    speakerPortrait = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/bram.jpg"),
+                    dialogueTr = "Kuzey sınırı açıldı Beyim! Taş ocağı ve eski değirmen temelleri artık emrinde.",
+                    actorMoveTag = "lord",
+                    actorTargetOffset = new Vector3(0f, 0f, 2f),
+                    faceTargetTag = "rowan",
+                    durationSeconds = 4.0f
+                }
+            };
+            EditorUtility.SetDirty(cs3);
+            list.Add(cs3);
+
+            var cs4 = LoadOrCreate<CutsceneSequenceSO>($"{DataRoot}/Cutscenes/Cutscene_04_DamBoss.asset");
+            cs4.cutsceneId = "cs_04_dam_boss";
+            cs4.titleTr = "Kaynak Bekçisi'ne Meydan Okuma";
+            cs4.beats = new List<CutsceneBeat>
+            {
+                new CutsceneBeat
+                {
+                    speakerId = "keeper",
+                    speakerNameTr = "Kaynak Bekçisi",
+                    speakerPortrait = LoadSprite(BossPortraitPath)
+                        ?? AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPortraitsRoot}/keeper.jpg"),
+                    dialogueTr = "Bu nehir artık Kara Baraj'a aittir! Tek bir damla bile vadine inmeyecek!",
+                    actorMoveTag = "lord",
+                    actorTargetOffset = new Vector3(0f, 0f, 1.5f),
+                    faceTargetTag = "rowan",
+                    durationSeconds = 4.5f
+                }
+            };
+            EditorUtility.SetDirty(cs4);
+            list.Add(cs4);
+
+            return list;
+        }
+
+        private static string BuildBootScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.08f, 0.11f, 0.16f, 1f);
+            camGo.AddComponent<AudioListener>();
+
+            var canvasGo = CreateCanvas("BootCanvas");
+            var bg = CreatePanel(canvasGo.transform, "Background", new Color(0.09f, 0.13f, 0.19f, 1f), Vector2.zero, Vector2.one);
+            var keyArt = CreatePanel(canvasGo.transform, "KeyArtBackground", Color.white, Vector2.zero, Vector2.one);
+            var keyArtImage = keyArt.GetComponent<Image>();
+            Sprite keyArtSprite = LoadSprite(KeyArtPath);
+            if (keyArtSprite != null)
+            {
+                keyArtImage.sprite = keyArtSprite;
+                keyArtImage.color = Color.white;
+                keyArtImage.preserveAspect = false;
+                keyArtImage.type = Image.Type.Simple;
+            }
+            keyArt.transform.SetAsFirstSibling();
+            bg.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.18f);
+            bg.transform.SetSiblingIndex(1);
+
+            CreateLabel(bg.transform, "Title", "RIVER LORD\nNEHRİN ANDI", 44, TextAnchor.MiddleCenter,
+                new Color(0.98f, 0.82f, 0.34f, 1f), new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.84f));
+
+            var statusText = CreateLabel(bg.transform, "StatusText", "Katalog doğrulanıyor...", 20, TextAnchor.MiddleCenter,
+                Color.white, new Vector2(0.1f, 0.25f), new Vector2(0.9f, 0.31f));
+
+            var mbText = CreateLabel(bg.transform, "MbProgressText", "0.0 MB / 102.0 MB (%0)", 18, TextAnchor.MiddleCenter,
+                new Color(0.75f, 0.90f, 1f, 1f), new Vector2(0.1f, 0.19f), new Vector2(0.9f, 0.24f));
+
+            var loreText = CreateLabel(bg.transform, "LoreTipText", "Nehir Vadisi yükleniyor...", 16, TextAnchor.MiddleCenter,
+                new Color(0.95f, 0.88f, 0.72f, 1f), new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.15f));
+
+            var sliderGo = new GameObject("ProgressSlider", typeof(RectTransform), typeof(Slider));
+            sliderGo.transform.SetParent(bg.transform, false);
+            var sRect = sliderGo.GetComponent<RectTransform>();
+            sRect.anchorMin = new Vector2(0.12f, 0.32f);
+            sRect.anchorMax = new Vector2(0.88f, 0.36f);
+            sRect.offsetMin = Vector2.zero;
+            sRect.offsetMax = Vector2.zero;
+
+            var track = CreatePanel(sliderGo.transform, "Track", new Color(0.18f, 0.22f, 0.28f, 1f), Vector2.zero, Vector2.one);
+            var fillArea = new GameObject("FillArea", typeof(RectTransform));
+            fillArea.transform.SetParent(track.transform, false);
+            var faRect = fillArea.GetComponent<RectTransform>();
+            faRect.anchorMin = Vector2.zero;
+            faRect.anchorMax = Vector2.one;
+            faRect.offsetMin = Vector2.zero;
+            faRect.offsetMax = Vector2.zero;
+
+            var fill = CreatePanel(fillArea.transform, "Fill", new Color(0.96f, 0.75f, 0.22f, 1f), Vector2.zero, Vector2.one);
+            var slider = sliderGo.GetComponent<Slider>();
+            slider.fillRect = fill.GetComponent<RectTransform>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 0f;
+
+            var bootCtrlGo = new GameObject("BootLoader");
+            var bootCtrl = bootCtrlGo.AddComponent<BootLoaderController>();
+            bootCtrl.ConfigureUI(slider, statusText, mbText, loreText);
+            bootCtrl.ConfigureKeyArt(keyArtImage, keyArtSprite);
+
+            string bootPath = $"{ScenesRoot}/Boot.unity";
+            EditorSceneManager.SaveScene(scene, bootPath);
+            return bootPath;
+        }
+
+        private static string BuildVillageScene(
+            List<BuildingDataSO> buildings,
+            List<HeroDataSO> heroes,
+            List<TechNodeSO> techs,
+            List<CutsceneSequenceSO> cutscenes)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Warm sunlit directional light
+            var lightGo = new GameObject("Sun Light");
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1.0f, 0.94f, 0.82f, 1f);
+            light.intensity = 1.35f;
+            lightGo.transform.rotation = Quaternion.Euler(46f, -32f, 0f);
+
+            // Camera
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.68f, 0.84f, 0.96f, 1f);
+            camGo.transform.position = new Vector3(0f, 18f, -20f);
+            camGo.transform.LookAt(Vector3.zero);
+            camGo.AddComponent<AudioListener>();
+
+            // Ground & River
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "VillageGround";
+            ground.transform.localScale = new Vector3(6f, 1f, 6f);
+            TintObject(ground, new Color(0.45f, 0.64f, 0.36f, 1f));
+
+            var river = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            river.name = "GreatRiver";
+            river.transform.position = new Vector3(0f, 0.05f, 9f);
+            river.transform.localScale = new Vector3(60f, 0.1f, 7f);
+            TintObject(river, new Color(0.16f, 0.62f, 0.84f, 1f));
+
+            // GameManager & Core Systems
+            var gmGo = new GameObject("GameManager");
+            var gm = gmGo.AddComponent<GameManager>();
+            var save = gmGo.AddComponent<SaveManager>();
+            var res = gmGo.AddComponent<ResourceManager>();
+            var speedUps = gmGo.AddComponent<SpeedUpInventory>();
+            var timers = gmGo.AddComponent<TimerManager>();
+            var bMgr = gmGo.AddComponent<BuildingManager>();
+            var rMgr = gmGo.AddComponent<ResearchManager>();
+            var tMgr = gmGo.AddComponent<TerritoryExpansionManager>();
+            var hMgr = gmGo.AddComponent<HeroRosterManager>();
+            var eMgr = gmGo.AddComponent<RiverLord.Combat.ExpeditionManager>();
+            var cDir = gmGo.AddComponent<CutsceneDirector>();
+            var pass = gmGo.AddComponent<RiverLord.LiveOps.NehirYoluPassManager>();
+            var events = gmGo.AddComponent<RiverLord.LiveOps.WeeklyEventScheduler>();
+            var audio = gmGo.AddComponent<AudioManager>();
+
+            bMgr.SetCatalog(buildings);
+            hMgr.SetCatalog(heroes);
+            rMgr.SetCatalog(techs);
+
+            audio.AssignClips(
+                LoadAudio("bgm_village.mp3"), LoadAudio("bgm_battle.mp3"), LoadAudio("bgm_hearth.mp3"),
+                LoadAudio("sfx_click.mp3"), LoadAudio("sfx_build.mp3"), LoadAudio("sfx_coin.mp3"),
+                LoadAudio("sfx_levelup.mp3"), LoadAudio("sfx_forge.mp3"), LoadAudio("sfx_slash.mp3"),
+                LoadAudio("sfx_hit.mp3"), LoadAudio("sfx_water.mp3"), LoadAudio("sfx_victory.mp3"));
+
+            // 5 Building Visual Anchors with 3D scaffolds & swinging hammers
+            var guideGo = new GameObject("OneTapGuideRouter");
+            var line = guideGo.AddComponent<LineRenderer>();
+            line.startColor = new Color(1f, 0.86f, 0.30f, 0.95f);
+            line.endColor = new Color(1f, 0.65f, 0.15f, 0.85f);
+            line.enabled = false;
+            var guideRouter = guideGo.AddComponent<OneTapGuideRouter>();
+
+            var buildingPositions = new (string id, Vector3 pos, Color color)[]
+            {
+                ("well", new Vector3(-4f, 0f, 0f), new Color(0.28f, 0.78f, 0.92f)),
+                ("camp", new Vector3(4f, 0f, -1f), new Color(0.92f, 0.56f, 0.24f)),
+                ("mill", new Vector3(-7f, 0f, 4f), new Color(0.84f, 0.72f, 0.40f)),
+                ("levee", new Vector3(6f, 0f, 5f), new Color(0.62f, 0.64f, 0.68f)),
+                ("watchtower", new Vector3(0f, 0f, -7f), new Color(0.74f, 0.52f, 0.34f)),
+            };
+
+            foreach (var bp in buildingPositions)
+            {
+                var root = new GameObject($"Building_{bp.id}");
+                root.transform.position = bp.pos;
+                var anchor = root.AddComponent<BuildingVisualAnchor>();
+                anchor.buildingId = bp.id;
+
+                var vis = new GameObject("VisualRoot");
+                vis.transform.SetParent(root.transform, false);
+                anchor.visualRoot = vis.transform;
+
+                var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                body.transform.SetParent(vis.transform, false);
+                body.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+                body.transform.localScale = new Vector3(2.4f, 2.2f, 2.4f);
+                TintObject(body, bp.color);
+
+                var scaffold = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                scaffold.name = "Scaffold3D";
+                scaffold.transform.SetParent(root.transform, false);
+                scaffold.transform.localPosition = new Vector3(0f, 1.4f, 0f);
+                scaffold.transform.localScale = new Vector3(2.9f, 2.7f, 2.9f);
+                TintObject(scaffold, new Color(0.72f, 0.54f, 0.30f, 0.6f));
+                scaffold.SetActive(false);
+                anchor.scaffoldObject = scaffold;
+
+                var hammer = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                hammer.name = "HammerPivot";
+                hammer.transform.SetParent(scaffold.transform, false);
+                hammer.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+                hammer.transform.localScale = new Vector3(0.35f, 0.15f, 0.15f);
+                TintObject(hammer, new Color(0.95f, 0.80f, 0.25f));
+                anchor.hammerPivot = hammer.transform;
+
+                var gMarker = root.AddComponent<GuideTargetMarker>();
+                gMarker.targetId = bp.id;
+                guideRouter.RegisterTarget(bp.id, root.transform);
+            }
+
+            // 3D Cutscene Actors (Lord, Rowan, Lina)
+            var lordActor = CreateActor("Actor_Lord", new Vector3(0f, 0f, -2f), new Color(0.95f, 0.78f, 0.22f));
+            var rowanActor = CreateActor("Actor_Rowan", new Vector3(-2.5f, 0f, -2.5f), new Color(0.25f, 0.68f, 0.92f));
+            var linaActor = CreateActor("Actor_Lina", new Vector3(2.5f, 0f, -2.5f), new Color(0.28f, 0.85f, 0.62f));
+            lordActor.AddComponent<CutsceneActorMarker>().actorTag = "lord";
+            rowanActor.AddComponent<CutsceneActorMarker>().actorTag = "rowan";
+            linaActor.AddComponent<CutsceneActorMarker>().actorTag = "lina";
+            cDir.RegisterActor("lord", lordActor.transform);
+            cDir.RegisterActor("rowan", rowanActor.transform);
+            cDir.RegisterActor("lina", linaActor.transform);
+            guideRouter.SetReferences(line, lordActor.transform);
+
+            // Progressive Territory Mist Stages (Stages 1..4)
+            var zoneBindings = new List<TerritoryZoneBinding>();
+            var zoneDefs = new (int stage, string name, Vector3 pos)[]
+            {
+                (1, "Kuzey Değirmen Kıyısı", new Vector3(-11f, 1.5f, 5f)),
+                (2, "Doğu Taş Bendi", new Vector3(11f, 1.5f, 5f)),
+                (3, "Güney Gözcü Tepesi", new Vector3(0f, 1.5f, -12f)),
+                (4, "Yukarı Baraj Kapısı", new Vector3(0f, 1.5f, 15f)),
+            };
+
+            foreach (var zd in zoneDefs)
+            {
+                var mist = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                mist.name = $"TerritoryMist_Stage{zd.stage}";
+                mist.transform.position = zd.pos;
+                mist.transform.localScale = new Vector3(10f, 3.2f, 8f);
+                TintObject(mist, new Color(0.98f, 0.93f, 0.82f, 0.88f));
+
+                var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                post.name = $"BorderPost_Stage{zd.stage}";
+                post.transform.position = zd.pos + new Vector3(0f, -0.5f, -3.5f);
+                post.transform.localScale = new Vector3(0.35f, 1.4f, 0.35f);
+                TintObject(post, new Color(0.54f, 0.36f, 0.18f));
+
+                zoneBindings.Add(new TerritoryZoneBinding
+                {
+                    unlockStage = zd.stage,
+                    displayNameTr = zd.name,
+                    mistCloudRoot = mist.transform,
+                    borderPostsRoot = post.transform
+                });
+            }
+            tMgr.SetZones(zoneBindings);
+
+            // Royal-Fantasy Canvas HUD
+            var canvasGo = CreateCanvas("VillageHUD");
+            var hudCtrl = canvasGo.AddComponent<UIPanelController>();
+
+            var topBar = CreatePanel(canvasGo.transform, "TopResourceBar", new Color(0.10f, 0.13f, 0.20f, 0.88f),
+                new Vector2(0f, 0.92f), new Vector2(1f, 1f));
+            var goldTxt = CreateLabel(topBar.transform, "GoldTxt", "Altın: 350", 16, TextAnchor.MiddleLeft,
+                new Color(1f, 0.86f, 0.32f), new Vector2(0.02f, 0f), new Vector2(0.22f, 1f));
+            var woodTxt = CreateLabel(topBar.transform, "WoodTxt", "Odun: 180", 16, TextAnchor.MiddleLeft,
+                new Color(0.86f, 0.72f, 0.48f), new Vector2(0.23f, 0f), new Vector2(0.42f, 1f));
+            var stoneTxt = CreateLabel(topBar.transform, "StoneTxt", "Taş: 120", 16, TextAnchor.MiddleLeft,
+                new Color(0.80f, 0.84f, 0.90f), new Vector2(0.43f, 0f), new Vector2(0.61f, 1f));
+            var diaTxt = CreateLabel(topBar.transform, "DiaTxt", "Elmas: 250", 16, TextAnchor.MiddleLeft,
+                new Color(0.45f, 0.88f, 1f), new Vector2(0.62f, 0f), new Vector2(0.80f, 1f));
+            var pwrTxt = CreateLabel(topBar.transform, "PowerTxt", "Ordu Gücü: 51", 16, TextAnchor.MiddleRight,
+                new Color(1f, 0.75f, 0.35f), new Vector2(0.80f, 0f), new Vector2(0.98f, 1f));
+
+            var pill = CreatePanel(canvasGo.transform, "BuilderQueuePill", new Color(0.14f, 0.19f, 0.28f, 0.9f),
+                new Vector2(0.02f, 0.84f), new Vector2(0.58f, 0.90f));
+            var pillTxt = CreateLabel(pill.transform, "BuilderQueueTxt", "Usta: 0/1 (Boşta)", 15, TextAnchor.MiddleLeft,
+                Color.white, new Vector2(0.04f, 0f), new Vector2(0.96f, 1f));
+
+            var toastTxt = CreateLabel(canvasGo.transform, "ToastBanner", "", 18, TextAnchor.MiddleCenter,
+                new Color(1f, 0.92f, 0.55f), new Vector2(0.10f, 0.75f), new Vector2(0.90f, 0.82f));
+
+            // Upgrade Card Panel
+            var upgCard = CreatePanel(canvasGo.transform, "UpgradeCard", new Color(0.11f, 0.15f, 0.22f, 0.95f),
+                new Vector2(0.08f, 0.16f), new Vector2(0.92f, 0.44f));
+            var upgTitle = CreateLabel(upgCard.transform, "Title", "Temiz Su Kuyusu (Sv.1 → Sv.2)", 20, TextAnchor.MiddleCenter,
+                new Color(1f, 0.84f, 0.32f), new Vector2(0.05f, 0.74f), new Vector2(0.95f, 0.94f));
+            var upgDelta = CreateLabel(upgCard.transform, "Delta", "Üretim: 16/dk → 18/dk", 16, TextAnchor.MiddleCenter,
+                Color.white, new Vector2(0.05f, 0.38f), new Vector2(0.95f, 0.72f));
+            var upgTimer = CreateLabel(upgCard.transform, "Timer", "Süre: 5sn", 16, TextAnchor.MiddleCenter,
+                new Color(0.55f, 0.95f, 0.72f), new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.34f));
+
+            // Speed-Up Drawer
+            var speedDrawer = CreatePanel(canvasGo.transform, "SpeedUpDrawer", new Color(0.12f, 0.16f, 0.24f, 0.95f),
+                new Vector2(0.10f, 0.46f), new Vector2(0.90f, 0.68f));
+            var speedTxt = CreateLabel(speedDrawer.transform, "SpeedUpSummary", "Hızlandırma Kartları", 16, TextAnchor.MiddleCenter,
+                Color.white, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.92f));
+
+            hudCtrl.BindWidgets(
+                goldTxt, woodTxt, stoneTxt, diaTxt, pwrTxt,
+                pillTxt, toastTxt,
+                upgCard, upgTitle, upgDelta, upgTimer,
+                speedDrawer, speedTxt);
+
+            var goldIcon = CreateIcon(topBar.transform, "GoldIcon", LoadSprite(HudIconRoot + "/icon_gold.png"),
+                new Vector2(0.005f, 0.12f), new Vector2(0.045f, 0.88f));
+            var waterIcon = CreateIcon(topBar.transform, "WaterIcon", LoadSprite(HudIconRoot + "/icon_water.png"),
+                new Vector2(0.215f, 0.12f), new Vector2(0.255f, 0.88f));
+            var diamondIcon = CreateIcon(topBar.transform, "DiamondIcon", LoadSprite(HudIconRoot + "/icon_diamond.png"),
+                new Vector2(0.605f, 0.12f), new Vector2(0.645f, 0.88f));
+            var powerIcon = CreateIcon(topBar.transform, "PowerIcon", LoadSprite(HudIconRoot + "/icon_power.png"),
+                new Vector2(0.785f, 0.12f), new Vector2(0.825f, 0.88f));
+
+            var bannerIcon = CreateIcon(canvasGo.transform, "BannerIcon", LoadSprite(HudIconRoot + "/icon_banner.png"),
+                new Vector2(0.42f, 0.845f), new Vector2(0.50f, 0.915f));
+            var bossPortrait = CreateIcon(canvasGo.transform, "BossPortrait", LoadSprite(BossPortraitPath),
+                new Vector2(0.86f, 0.74f), new Vector2(0.98f, 0.90f));
+
+            var speedBtn = CreateIconButton(canvasGo.transform, "SpeedUpButton", LoadSprite(HudIconRoot + "/icon_speedup.png"),
+                "Hızlandır", new Vector2(0.02f, 0.02f), new Vector2(0.20f, 0.12f));
+            var forgeBtn = CreateIconButton(canvasGo.transform, "ForgeButton", LoadSprite(HudIconRoot + "/icon_forge.png"),
+                "Demirhane", new Vector2(0.21f, 0.02f), new Vector2(0.39f, 0.12f));
+            var summonBtn = CreateIconButton(canvasGo.transform, "SummonButton", LoadSprite(HudIconRoot + "/icon_summon.png"),
+                "Çağır", new Vector2(0.40f, 0.02f), new Vector2(0.58f, 0.12f));
+            var passBtn = CreateIconButton(canvasGo.transform, "NehirYoluButton", LoadSprite(HudIconRoot + "/icon_river_pass.png"),
+                "Nehir Yolu", new Vector2(0.59f, 0.02f), new Vector2(0.78f, 0.12f));
+            var powerBtn = CreateIconButton(canvasGo.transform, "PowerButton", LoadSprite(HudIconRoot + "/icon_power.png"),
+                "Güç", new Vector2(0.79f, 0.02f), new Vector2(0.98f, 0.12f));
+
+            hudCtrl.BindHudIcons(
+                goldIcon, waterIcon, diamondIcon, powerIcon,
+                forgeBtn, speedBtn, summonBtn, passBtn,
+                bannerIcon, bossPortrait);
+
+            var speedButton = speedBtn.transform.parent.GetComponent<Button>();
+            if (speedButton != null) speedButton.onClick.AddListener(hudCtrl.ToggleSpeedUpDrawer);
+
+            string villagePath = $"{ScenesRoot}/Village.unity";
+            EditorSceneManager.SaveScene(scene, villagePath);
+            return villagePath;
+        }
+
+        private static GameObject CreateActor(string name, Vector3 pos, Color color)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = name;
+            go.transform.position = pos + Vector3.up;
+            go.transform.localScale = new Vector3(0.75f, 1.0f, 0.75f);
+            TintObject(go, color);
+            return go;
+        }
+
+        private static GameObject CreateCanvas(string name)
+        {
+            var canvasGo = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            {
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            }
+            return canvasGo;
+        }
+
+        private static GameObject CreatePanel(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            go.GetComponent<Image>().color = color;
+            return go;
+        }
+
+        private static Text CreateLabel(Transform parent, string name, string content, int fontSize,
+            TextAnchor align, Color color, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var txt = go.GetComponent<Text>();
+            txt.text = content;
+            txt.fontSize = fontSize;
+            txt.alignment = align;
+            txt.color = color;
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return txt;
+        }
+
+        private static void EnsureUrpPipelineAsset(){
+            if(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset) return;
+            EnsureFolder("Assets/_Project/Settings");
+            var urp=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/_Project/Settings/RiverLord_URP.asset");
+            if(urp==null){var rd=ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(rd,"Assets/_Project/Settings/RiverLord_URP_Renderer.asset"); urp=UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(urp,"Assets/_Project/Settings/RiverLord_URP.asset"); AssetDatabase.SaveAssets();}
+            GraphicsSettings.defaultRenderPipeline=urp; QualitySettings.renderPipeline=urp;
+        }
+        private static void TintObject(GameObject go, Color color)
+        {
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer == null) return;
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            if (shader == null) return;
+            var mat = new Material(shader);
+            mat.color = color; if(mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            renderer.sharedMaterial = mat;
+        }
+
+        private static AudioClip LoadAudio(string fileName)
+        {
+            return AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioRoot}/{fileName}");
+        }
+
+        private static Sprite LoadSprite(string assetPath)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            if (sprite != null) return sprite;
+            if (AssetImporter.GetAtPath(assetPath) is TextureImporter importer)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+        }
+
+        private static Image CreateIcon(Transform parent, string name, Sprite sprite, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = sprite != null ? Color.white : new Color(1f, 1f, 1f, 0f);
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static Image CreateIconButton(Transform parent, string name, Sprite sprite, string label,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = CreatePanel(parent, name, new Color(0.10f, 0.13f, 0.20f, 0.90f), anchorMin, anchorMax);
+            go.AddComponent<Button>();
+            var icon = CreateIcon(go.transform, name + "Icon", sprite, new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.96f));
+            CreateLabel(go.transform, name + "Label", label, 14, TextAnchor.MiddleCenter,
+                new Color(1f, 0.90f, 0.62f, 1f), new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.30f));
+            return icon;
+        }
+
+        private static void ApplyDefaultAppIcon()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath);
+            if (icon == null) return;
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Application);
+        }
+
+        [MenuItem("River Lord/Apply Low-RAM Mobile Quality (M1 8 GB)", priority = 20)]
+        public static void ApplyLowRamMobileQuality()
+        {
+            QualitySettings.vSyncCount = 0;
+            QualitySettings.antiAliasing = 0;
+            QualitySettings.shadows = UnityEngine.ShadowQuality.HardOnly;
+            QualitySettings.shadowResolution = UnityEngine.ShadowResolution.Low;
+            QualitySettings.shadowDistance = 28f;
+            QualitySettings.globalTextureMipmapLimit = 1;
+            QualitySettings.lodBias = 0.7f;
+            QualitySettings.realtimeReflectionProbes = false;
+            QualitySettings.skinWeights = SkinWeights.TwoBones;
+            QualitySettings.particleRaycastBudget = 64;
+
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            {
+                urp.renderScale = 0.75f;
+                urp.msaaSampleCount = 1;
+                urp.shadowDistance = 28f;
+                urp.supportsHDR = false;
+                EditorUtility.SetDirty(urp);
+            }
+
+            Debug.Log("[River Lord] Low-RAM mobile quality applied for M1 8 GB: render scale 0.75, MSAA off, half-res textures, short shadows.");
+        }
+
+        private static void ImportSpritesAs2D(string folderPath)
+        {
+            if (!Directory.Exists(folderPath)) return;
+            string[] patterns = { "*.jpg", "*.png" };
+            foreach (string pattern in patterns)
+            {
+                string[] files = Directory.GetFiles(folderPath, pattern);
+                foreach (string file in files)
+                {
+                    string assetPath = file.Replace("\\", "/");
+                    if (AssetImporter.GetAtPath(assetPath) is TextureImporter importer)
+                    {
+                        bool changed = false;
+                        if (importer.textureType != TextureImporterType.Sprite)
+                        {
+                            importer.textureType = TextureImporterType.Sprite;
+                            changed = true;
+                        }
+                        if (importer.spriteImportMode != SpriteImportMode.Single)
+                        {
+                            importer.spriteImportMode = SpriteImportMode.Single;
+                            changed = true;
+                        }
+                        if (assetPath.EndsWith(".png") && !importer.alphaIsTransparency)
+                        {
+                            importer.alphaIsTransparency = true;
+                            changed = true;
+                        }
+                        if (changed) importer.SaveAndReimport();
+                    }
+                }
+            }
+        }
+
+        private static T LoadOrCreate<T>(string assetPath) where T : ScriptableObject
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<T>(assetPath);
+            if (existing != null) return existing;
+            var created = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(created, assetPath);
+            return created;
+        }
+
+        private static void EnsureFolder(string folderPath)
+        {
+            if (AssetDatabase.IsValidFolder(folderPath)) return;
+            string parent = Path.GetDirectoryName(folderPath)?.Replace("\\", "/");
+            string name = Path.GetFileName(folderPath);
+            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
+            {
+                EnsureFolder(parent);
+            }
+            if (!string.IsNullOrEmpty(parent) && !string.IsNullOrEmpty(name))
+            {
+                AssetDatabase.CreateFolder(parent, name);
+            }
+        }
+    }
+}
+#endif

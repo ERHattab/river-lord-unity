@@ -1,0 +1,158 @@
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using RiverLord.Audio;
+using RiverLord.Buildings;
+using RiverLord.Combat;
+using RiverLord.Cutscenes;
+using RiverLord.Economy;
+using RiverLord.Heroes;
+using RiverLord.LiveOps;
+using RiverLord.Research;
+using RiverLord.Territory;
+
+namespace RiverLord.Core
+{
+    public enum GameFlowState
+    {
+        Boot,
+        Village,
+        Battle,
+        Cutscene
+    }
+
+    /// <summary>
+    /// Persistent singleton bootstrapper orchestrating Boot -> Village -> Battle without
+    /// ever presenting a dead-end "New Chapter" wall.
+    /// </summary>
+    public sealed class GameManager : MonoBehaviour
+    {
+        public static GameManager Instance { get; private set; }
+
+        [Header("Scene Names")]
+        [SerializeField] private string bootSceneName = "Boot";
+        [SerializeField] private string villageSceneName = "Village";
+        [SerializeField] private string battleSceneName = "Battle";
+
+        [Header("Core Managers")]
+        [SerializeField] private SaveManager saveManager;
+        [SerializeField] private ResourceManager resourceManager;
+        [SerializeField] private TimerManager timerManager;
+        [SerializeField] private SpeedUpInventory speedUpInventory;
+        [SerializeField] private BuildingManager buildingManager;
+        [SerializeField] private ResearchManager researchManager;
+        [SerializeField] private TerritoryExpansionManager territoryManager;
+        [SerializeField] private HeroRosterManager heroRosterManager;
+        [SerializeField] private ExpeditionManager expeditionManager;
+        [SerializeField] private CutsceneDirector cutsceneDirector;
+        [SerializeField] private NehirYoluPassManager passManager;
+        [SerializeField] private WeeklyEventScheduler weeklyEventScheduler;
+        [SerializeField] private AudioManager audioManager;
+
+        public GameFlowState CurrentState { get; private set; } = GameFlowState.Boot;
+
+        public SaveManager Save => saveManager;
+        public ResourceManager Resources => resourceManager;
+        public TimerManager Timers => timerManager;
+        public SpeedUpInventory SpeedUps => speedUpInventory;
+        public BuildingManager Buildings => buildingManager;
+        public ResearchManager Research => researchManager;
+        public TerritoryExpansionManager Territory => territoryManager;
+        public HeroRosterManager Heroes => heroRosterManager;
+        public ExpeditionManager Expeditions => expeditionManager;
+        public CutsceneDirector Cutscenes => cutsceneDirector;
+        public NehirYoluPassManager Pass => passManager;
+        public WeeklyEventScheduler WeeklyEvents => weeklyEventScheduler;
+        public AudioManager Audio => audioManager;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            AutoWireManagers();
+        }
+
+        private void Start()
+        {
+            InitializeSession();
+        }
+
+        private void AutoWireManagers()
+        {
+            saveManager ??= GetComponentInChildren<SaveManager>() ?? gameObject.AddComponent<SaveManager>();
+            resourceManager ??= GetComponentInChildren<ResourceManager>() ?? gameObject.AddComponent<ResourceManager>();
+            speedUpInventory ??= GetComponentInChildren<SpeedUpInventory>() ?? gameObject.AddComponent<SpeedUpInventory>();
+            timerManager ??= GetComponentInChildren<TimerManager>() ?? gameObject.AddComponent<TimerManager>();
+            buildingManager ??= GetComponentInChildren<BuildingManager>() ?? gameObject.AddComponent<BuildingManager>();
+            researchManager ??= GetComponentInChildren<ResearchManager>() ?? gameObject.AddComponent<ResearchManager>();
+            territoryManager ??= GetComponentInChildren<TerritoryExpansionManager>() ?? gameObject.AddComponent<TerritoryExpansionManager>();
+            heroRosterManager ??= GetComponentInChildren<HeroRosterManager>() ?? gameObject.AddComponent<HeroRosterManager>();
+            expeditionManager ??= GetComponentInChildren<ExpeditionManager>() ?? gameObject.AddComponent<ExpeditionManager>();
+            cutsceneDirector ??= GetComponentInChildren<CutsceneDirector>() ?? gameObject.AddComponent<CutsceneDirector>();
+            passManager ??= GetComponentInChildren<NehirYoluPassManager>() ?? gameObject.AddComponent<NehirYoluPassManager>();
+            weeklyEventScheduler ??= GetComponentInChildren<WeeklyEventScheduler>() ?? gameObject.AddComponent<WeeklyEventScheduler>();
+            audioManager ??= GetComponentInChildren<AudioManager>() ?? gameObject.AddComponent<AudioManager>();
+        }
+
+        public void InitializeSession()
+        {
+            if (saveManager == null) return;
+
+            resourceManager.SyncFromSave(saveManager.Data);
+            speedUpInventory.SyncFromSave(saveManager.Data);
+            buildingManager.InitializeFromSave(saveManager.Data);
+            researchManager.InitializeFromSave(saveManager.Data);
+            heroRosterManager.InitializeFromSave(saveManager.Data);
+            timerManager.InitializeFromSave(saveManager.Data);
+            territoryManager.ApplyStage(saveManager.Data.TerritoryStage, instant: true);
+            passManager.InitializeFromSave(saveManager.Data);
+            weeklyEventScheduler.RefreshSchedule(saveManager.Data);
+
+            // Grant offline earnings capped at 8 hours
+            var rates = buildingManager.GetTotalProductionPerMinute(researchManager.GetProductionMultiplier());
+            saveManager.CalculateAndApplyOfflineEarnings(rates.gold, rates.wood, rates.stone, rates.food);
+            resourceManager.SyncFromSave(saveManager.Data);
+        }
+
+        public void EnterVillage()
+        {
+            CurrentState = GameFlowState.Village;
+            if (SceneManager.GetActiveScene().name != villageSceneName && Application.CanStreamedLevelBeLoaded(villageSceneName))
+            {
+                SceneManager.LoadScene(villageSceneName);
+            }
+            audioManager?.PlayVillageMusic();
+        }
+
+        public void EnterBattle(int stageNumber)
+        {
+            CurrentState = GameFlowState.Battle;
+            audioManager?.PlayBattleMusic();
+            if (Application.CanStreamedLevelBeLoaded(battleSceneName))
+            {
+                SceneManager.LoadScene(battleSceneName);
+            }
+            else
+            {
+                // Seamless in-scene expedition fallback when Battle scene is not separately loaded
+                expeditionManager.RunExpeditionSimulation(stageNumber);
+                CurrentState = GameFlowState.Village;
+                audioManager?.PlayVillageMusic();
+            }
+        }
+
+        public void SetCutsceneState(bool active)
+        {
+            CurrentState = active ? GameFlowState.Cutscene : GameFlowState.Village;
+        }
+    }
+}

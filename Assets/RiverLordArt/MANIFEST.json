@@ -1,0 +1,612 @@
+{
+  "name": "River Lord Unity 6 (URP) art pack",
+  "root": "Assets/RiverLordArt",
+  "fileCount": 98,
+  "totalBytes": 47144237,
+  "files": [
+    {
+      "path": "Assets/RiverLordArt/Audio/BGM/bgm_battle.mp3",
+      "category": "Audio/BGM",
+      "bytes": 335769
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/BGM/bgm_hearth.mp3",
+      "category": "Audio/BGM",
+      "bytes": 441513
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/BGM/bgm_village.mp3",
+      "category": "Audio/BGM",
+      "bytes": 335769
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_build.mp3",
+      "category": "Audio/SFX",
+      "bytes": 7880
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_click.mp3",
+      "category": "Audio/SFX",
+      "bytes": 2865
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_coin.mp3",
+      "category": "Audio/SFX",
+      "bytes": 6313
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_forge.mp3",
+      "category": "Audio/SFX",
+      "bytes": 8507
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_hit.mp3",
+      "category": "Audio/SFX",
+      "bytes": 5373
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_levelup.mp3",
+      "category": "Audio/SFX",
+      "bytes": 11955
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_slash.mp3",
+      "category": "Audio/SFX",
+      "bytes": 5059
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_victory.mp3",
+      "category": "Audio/SFX",
+      "bytes": 20419
+    },
+    {
+      "path": "Assets/RiverLordArt/Audio/SFX/sfx_water.mp3",
+      "category": "Audio/SFX",
+      "bytes": 7567
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/axe_raider.glb",
+      "category": "Models/Characters",
+      "bytes": 87424
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/beast.glb",
+      "category": "Models/Characters",
+      "bytes": 622936
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/boat.glb",
+      "category": "Models/Characters",
+      "bytes": 10504
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/bram.glb",
+      "category": "Models/Characters",
+      "bytes": 1498596
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/cart.glb",
+      "category": "Models/Characters",
+      "bytes": 62312
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/char_female_casual.glb",
+      "category": "Models/Characters",
+      "bytes": 1050268
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/char_female_dress.glb",
+      "category": "Models/Characters",
+      "bytes": 1080276
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/char_male_long.glb",
+      "category": "Models/Characters",
+      "bytes": 1149176
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/char_male_shirt.glb",
+      "category": "Models/Characters",
+      "bytes": 1111112
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/crate.glb",
+      "category": "Models/Characters",
+      "bytes": 21440
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/dam_guard.glb",
+      "category": "Models/Characters",
+      "bytes": 1042824
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/fence.glb",
+      "category": "Models/Characters",
+      "bytes": 10200
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/gazebo.glb",
+      "category": "Models/Characters",
+      "bytes": 37652
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/hay.glb",
+      "category": "Models/Characters",
+      "bytes": 26852
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/helmet_2.glb",
+      "category": "Models/Characters",
+      "bytes": 43632
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/house_a.glb",
+      "category": "Models/Characters",
+      "bytes": 255640
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/house_b.glb",
+      "category": "Models/Characters",
+      "bytes": 266112
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/keeper.glb",
+      "category": "Models/Characters",
+      "bytes": 1617684
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/lina.glb",
+      "category": "Models/Characters",
+      "bytes": 1992272
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/lord.glb",
+      "category": "Models/Characters",
+      "bytes": 2719020
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/mira.glb",
+      "category": "Models/Characters",
+      "bytes": 1355328
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/pauldrons.glb",
+      "category": "Models/Characters",
+      "bytes": 6360
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_boat.glb",
+      "category": "Models/Characters",
+      "bytes": 69680
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_camp.glb",
+      "category": "Models/Characters",
+      "bytes": 282308
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_levee.glb",
+      "category": "Models/Characters",
+      "bytes": 87268
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_mill.glb",
+      "category": "Models/Characters",
+      "bytes": 310148
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_pine.glb",
+      "category": "Models/Characters",
+      "bytes": 70704
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_watchtower.glb",
+      "category": "Models/Characters",
+      "bytes": 201340
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rl_well.glb",
+      "category": "Models/Characters",
+      "bytes": 140860
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rock1.glb",
+      "category": "Models/Characters",
+      "bytes": 3728
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/rowan.glb",
+      "category": "Models/Characters",
+      "bytes": 1891384
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/sera.glb",
+      "category": "Models/Characters",
+      "bytes": 1171700
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/stall.glb",
+      "category": "Models/Characters",
+      "bytes": 73112
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/sword_0.glb",
+      "category": "Models/Characters",
+      "bytes": 42384
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/tree1.glb",
+      "category": "Models/Characters",
+      "bytes": 25732
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/tree2.glb",
+      "category": "Models/Characters",
+      "bytes": 32208
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/tree3.glb",
+      "category": "Models/Characters",
+      "bytes": 22876
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/villager_cc0.glb",
+      "category": "Models/Characters",
+      "bytes": 1277608
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/warrior_cc0.glb",
+      "category": "Models/Characters",
+      "bytes": 2786920
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/well.glb",
+      "category": "Models/Characters",
+      "bytes": 46704
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/windmill.glb",
+      "category": "Models/Characters",
+      "bytes": 326600
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Characters/worker_cc0.glb",
+      "category": "Models/Characters",
+      "bytes": 1483904
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/mv_baker.glb",
+      "category": "Models/Environment",
+      "bytes": 981872
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/mv_cottage.glb",
+      "category": "Models/Environment",
+      "bytes": 866900
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/mv_hall.glb",
+      "category": "Models/Environment",
+      "bytes": 1548772
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/mv_watchtower.glb",
+      "category": "Models/Environment",
+      "bytes": 1555784
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/nature_kit.glb",
+      "category": "Models/Environment",
+      "bytes": 5295668
+    },
+    {
+      "path": "Assets/RiverLordArt/Models/Environment/props_kit.glb",
+      "category": "Models/Environment",
+      "bytes": 2576200
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/alparslan.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 162704,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/bram.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 112142,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/elara.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 140633,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/lina.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 119811,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/rowan.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 131704,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/Heroes/sera.jpg",
+      "category": "Portraits/Heroes",
+      "bytes": 128584,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/beast.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 15802,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/boss.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 194105,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/bram.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 12350,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/keeper.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 14276,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/lina.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 11792,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/lord.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 12143,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/mira.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 13544,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/orin.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 82957,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/rowan.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 11908,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/NPCs/sera.jpg",
+      "category": "Portraits/NPCs",
+      "bytes": 9490,
+      "width": 256,
+      "height": 256,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Portraits/boss_kaynak_bekcisi.jpg",
+      "category": "Portraits",
+      "bytes": 194105,
+      "width": 512,
+      "height": 682,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Store/app_icon_1024.png",
+      "category": "Store",
+      "bytes": 1948046,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Store/app_icon_512.png",
+      "category": "Store",
+      "bytes": 566451,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/dirt_color.jpg",
+      "category": "Textures/Environment",
+      "bytes": 254299,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/dirt_normal.jpg",
+      "category": "Textures/Environment",
+      "bytes": 60033,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/dirt_rough.jpg",
+      "category": "Textures/Environment",
+      "bytes": 8198,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/grass_color.jpg",
+      "category": "Textures/Environment",
+      "bytes": 343578,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/grass_normal.jpg",
+      "category": "Textures/Environment",
+      "bytes": 50813,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/grass_rough.jpg",
+      "category": "Textures/Environment",
+      "bytes": 69909,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/pebbles_color.jpg",
+      "category": "Textures/Environment",
+      "bytes": 256614,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/pebbles_normal.jpg",
+      "category": "Textures/Environment",
+      "bytes": 105344,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/Textures/Environment/pebbles_rough.jpg",
+      "category": "Textures/Environment",
+      "bytes": 32304,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_banner.png",
+      "category": "UI/Icons",
+      "bytes": 80599,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_diamond.png",
+      "category": "UI/Icons",
+      "bytes": 87417,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_forge.png",
+      "category": "UI/Icons",
+      "bytes": 81873,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_gold.png",
+      "category": "UI/Icons",
+      "bytes": 96393,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_power.png",
+      "category": "UI/Icons",
+      "bytes": 98845,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_river_pass.png",
+      "category": "UI/Icons",
+      "bytes": 82308,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_speedup.png",
+      "category": "UI/Icons",
+      "bytes": 77704,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_summon.png",
+      "category": "UI/Icons",
+      "bytes": 96150,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Icons/icon_water.png",
+      "category": "UI/Icons",
+      "bytes": 90691,
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA"
+    },
+    {
+      "path": "Assets/RiverLordArt/UI/Splash/keyart_splash_9x16.jpg",
+      "category": "UI/Splash",
+      "bytes": 859645,
+      "width": 1080,
+      "height": 1920,
+      "mode": "RGB"
+    }
+  ]
+}

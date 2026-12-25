@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
+  m_Name: Building_mill
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
+  buildingId: mill
+  displayNameTr: "Su De\u011Firmeni & Ocak"
+  descriptionTr: "B\xFCy\xFCk Nehir Oca\u011F\u0131'nda kereste ve kervan geliri \xFCretir."
+  icon: {fileID: 0}
+  producedResource: 1
+  baseProductionPerMin: 15
+  productionGrowthPerLevel: 1.12
+  baseGoldCost: 65
+  baseWoodCost: 35
+  baseStoneCost: 15
+  costGrowthFactor: 1.18
+  maxWorkerSlots: 4
+  requiredTerritoryStage: 1
+  tierPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}

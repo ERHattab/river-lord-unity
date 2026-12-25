@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
+  m_Name: Building_watchtower
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
+  buildingId: watchtower
+  displayNameTr: "G\xF6zc\xFC Kulesi"
+  descriptionTr: "Sera'n\u0131n g\xF6zc\xFC kulesi vadi ticaretini ve savunmas\u0131n\u0131 b\xFCy\xFCt\xFCr."
+  icon: {fileID: 0}
+  producedResource: 0
+  baseProductionPerMin: 28
+  productionGrowthPerLevel: 1.12
+  baseGoldCost: 130
+  baseWoodCost: 70
+  baseStoneCost: 45
+  costGrowthFactor: 1.18
+  maxWorkerSlots: 4
+  requiredTerritoryStage: 3
+  tierPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}

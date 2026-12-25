@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfc604d520ad74ca7b82f52cbd9289d4, type: 3}
+  m_Name: Tech_eco_waterwheel
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Research.TechNodeSO
+  techId: eco_waterwheel
+  displayNameTr: "Su \xC7ark\u0131 Di\u015Flileri"
+  descriptionTr: "T\xFCm k\xF6y binalar\u0131n\u0131n dakikal\u0131k \xFCretimini art\u0131r\u0131r."
+  branch: 0
+  modifierType: 0
+  maxLevel: 15
+  bonusPerLevel: 0.06
+  baseGoldCost: 120
+  baseWoodCost: 60
+  baseStoneCost: 40
+  costGrowth: 1.28
+  prerequisiteTechId: 
+  prerequisiteMinLevel: 3

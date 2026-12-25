@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23acea32391fc4a77824786b78d09c41, type: 3}
+  m_Name: Cutscene_04_DamBoss
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Cutscenes.CutsceneSequenceSO
+  cutsceneId: cs_04_dam_boss
+  titleTr: "Kaynak Bek\xE7isi'ne Meydan Okuma"
+  playOnceOnly: 1
+  beats:
+  - speakerId: keeper
+    speakerNameTr: "Kaynak Bek\xE7isi"
+    speakerPortrait: {fileID: 21300000, guid: 73baa9a1ff5d0445fb3d76cc0a7f521d, type: 3}
+    dialogueTr: "Bu nehir art\u0131k Kara Baraj'a aittir! Tek bir damla bile vadine inmeyecek!"
+    actorMoveTag: lord
+    actorTargetOffset: {x: 0, y: 0, z: 1.5}
+    faceTargetTag: rowan
+    cameraOffset: {x: 0, y: 6.5, z: -9}
+    durationSeconds: 4.5

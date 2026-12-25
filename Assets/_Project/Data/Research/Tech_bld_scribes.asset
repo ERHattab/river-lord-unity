@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfc604d520ad74ca7b82f52cbd9289d4, type: 3}
+  m_Name: Tech_bld_scribes
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Research.TechNodeSO
+  techId: bld_scribes
+  displayNameTr: "Vadi K\xE2tipleri"
+  descriptionTr: "\u0130mparatorluk ara\u015Ft\u0131rma s\xFCrelerini h\u0131zland\u0131r\u0131r."
+  branch: 2
+  modifierType: 2
+  maxLevel: 15
+  bonusPerLevel: 0.05
+  baseGoldCost: 120
+  baseWoodCost: 60
+  baseStoneCost: 40
+  costGrowth: 1.28
+  prerequisiteTechId: bld_masonry
+  prerequisiteMinLevel: 3

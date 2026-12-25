@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RiverLord.Audio
+{
+    /// <summary>
+    /// Lightweight mobile-friendly BGM & SFX controller wired to the real River Lord audio clips.
+    /// </summary>
+    public sealed class AudioManager : MonoBehaviour
+    {
+        [Header("Music Clips")]
+        [SerializeField] private AudioClip bgmVillage;
+        [SerializeField] private AudioClip bgmBattle;
+        [SerializeField] private AudioClip bgmHearth;
+
+        [Header("SFX Clips")]
+        [SerializeField] private AudioClip sfxClick;
+        [SerializeField] private AudioClip sfxBuild;
+        [SerializeField] private AudioClip sfxCoin;
+        [SerializeField] private AudioClip sfxLevelUp;
+        [SerializeField] private AudioClip sfxForge;
+        [SerializeField] private AudioClip sfxSlash;
+        [SerializeField] private AudioClip sfxHit;
+        [SerializeField] private AudioClip sfxWater;
+        [SerializeField] private AudioClip sfxVictory;
+
+        [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.45f;
+        [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.85f;
+
+        private AudioSource _musicSource;
+        private AudioSource _sfxSource;
+        private Dictionary<string, AudioClip> _sfxMap;
+
+        private void Awake()
+        {
+            _musicSource = gameObject.AddComponent<AudioSource>();
+            _musicSource.loop = true;
+            _musicSource.playOnAwake = false;
+            _musicSource.volume = musicVolume;
+
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.loop = false;
+            _sfxSource.playOnAwake = false;
+            _sfxSource.volume = sfxVolume;
+
+            RebuildMap();
+        }
+
+        private void RebuildMap()
+        {
+            _sfxMap = new Dictionary<string, AudioClip>
+            {
+                { "click", sfxClick },
+                { "build", sfxBuild },
+                { "coin", sfxCoin },
+                { "levelup", sfxLevelUp },
+                { "forge", sfxForge },
+                { "slash", sfxSlash },
+                { "hit", sfxHit },
+                { "water", sfxWater },
+                { "victory", sfxVictory },
+            };
+        }
+
+        public void AssignClips(
+            AudioClip village, AudioClip battle, AudioClip hearth,
+            AudioClip click, AudioClip build, AudioClip coin, AudioClip levelUp,
+            AudioClip forge, AudioClip slash, AudioClip hit, AudioClip water, AudioClip victory)
+        {
+            bgmVillage = village;
+            bgmBattle = battle;
+            bgmHearth = hearth;
+            sfxClick = click;
+            sfxBuild = build;
+            sfxCoin = coin;
+            sfxLevelUp = levelUp;
+            sfxForge = forge;
+            sfxSlash = slash;
+            sfxHit = hit;
+            sfxWater = water;
+            sfxVictory = victory;
+            RebuildMap();
+        }
+
+        public void PlayVillageMusic() => PlayMusic(bgmVillage != null ? bgmVillage : bgmHearth);
+        public void PlayBattleMusic() => PlayMusic(bgmBattle);
+
+        public void PlayMusic(AudioClip clip)
+        {
+            if (clip == null || _musicSource == null) return;
+            if (_musicSource.clip == clip && _musicSource.isPlaying) return;
+            _musicSource.clip = clip;
+            _musicSource.volume = musicVolume;
+            _musicSource.Play();
+        }
+
+        public void PlaySfx(string key)
+        {
+            if (_sfxSource == null || _sfxMap == null) return;
+            if (_sfxMap.TryGetValue(key, out AudioClip clip) && clip != null)
+            {
+                _sfxSource.PlayOneShot(clip, sfxVolume);
+            }
+        }
+
+        public void SetVolumes(float music, float sfx)
+        {
+            musicVolume = Mathf.Clamp01(music);
+            sfxVolume = Mathf.Clamp01(sfx);
+            if (_musicSource != null) _musicSource.volume = musicVolume;
+            if (_sfxSource != null) _sfxSource.volume = sfxVolume;
+        }
+    }
+}

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23acea32391fc4a77824786b78d09c41, type: 3}
+  m_Name: Cutscene_01_DryRiver
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Cutscenes.CutsceneSequenceSO
+  cutsceneId: cs_01_dry_river
+  titleTr: "Nehrin And\u0131"
+  playOnceOnly: 1
+  beats:
+  - speakerId: rowan
+    speakerNameTr: "Rowan \u2014 Kay\u0131k\xE7\u0131"
+    speakerPortrait: {fileID: 21300000, guid: 9cf173fdaa7b944d4bcc63c398bf0406, type: 3}
+    dialogueTr: "Beyim! Kara Baraj Lordlar\u0131 yukar\u0131 vadiden suyu kesti... Teknelerimiz \xE7amura sapland\u0131!"
+    actorMoveTag: rowan
+    actorTargetOffset: {x: -2.5, y: 0, z: 1.5}
+    faceTargetTag: lord
+    cameraOffset: {x: 0, y: 6.5, z: -9}
+    durationSeconds: 4.5
+  - speakerId: lord
+    speakerNameTr: Nehir Beyi
+    speakerPortrait: {fileID: 21300000, guid: 2ec186875bf704bd1a74d8d9b842268c, type: 3}
+    dialogueTr: "Korkma Rowan. \xD6nce Temiz Su Kuyusu'nu a\xE7aca\u011F\u0131z, sonra o baraj\u0131 ba\u015Flar\u0131na y\u0131k\u0131p nehri yeniden ak\u0131taca\u011F\u0131z!"
+    actorMoveTag: lord
+    actorTargetOffset: {x: 1.5, y: 0, z: 0}
+    faceTargetTag: rowan
+    cameraOffset: {x: 0, y: 6.5, z: -9}
+    durationSeconds: 4.5

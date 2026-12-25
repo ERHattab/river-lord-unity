@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f6af92fdae41473ba30a2c138d39ab9, type: 3}
+  m_Name: Hero_alparslan
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Heroes.HeroDataSO
+  heroId: alparslan
+  displayNameTr: Alparslan
+  titleTr: "Nehir Komutan\u0131"
+  rarity: 2
+  role: 4
+  portrait: {fileID: 21300000, guid: 4837cad35f2164025996e0d24006f218, type: 3}
+  cardArt: {fileID: 21300000, guid: 4837cad35f2164025996e0d24006f218, type: 3}
+  rarityAuraColor: {r: 0.98, g: 0.78, b: 0.22, a: 1}
+  unlockedByDefault: 0
+  unlockShardCost: 20
+  basePower: 58
+  powerPerLevel: 6
+  powerPerStar: 22
+  baseUpgradeGold: 30
+  villageBonusLabelTr: "T\xFCm Ordu Sald\u0131r\u0131s\u0131 +%28"
+  baseVillageBonusPct: 0.15

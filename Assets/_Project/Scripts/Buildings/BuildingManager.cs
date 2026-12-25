@@ -1,0 +1,309 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using RiverLord.Core;
+using RiverLord.Economy;
+
+namespace RiverLord.Buildings
+{
+    public sealed class BuildingVisualAnchor : MonoBehaviour
+    {
+        public string buildingId;
+        public Transform visualRoot;
+        public GameObject scaffoldObject;
+        public Transform hammerPivot;
+
+        private bool _underConstruction;
+
+        private void Start()
+        {
+            GameManager.Instance?.Buildings?.RegisterVisualAnchor(this);
+        }
+        private float _progress;
+
+        public void SetUnderConstruction(bool active, float progress)
+        {
+            _underConstruction = active;
+            _progress = Mathf.Clamp01(progress);
+            if (scaffoldObject != null) scaffoldObject.SetActive(active);
+        }
+
+        private void Update()
+        {
+            if (_underConstruction && hammerPivot != null)
+            {
+                float swing = Mathf.Sin(Time.time * 7f) * 28f;
+                hammerPivot.localRotation = Quaternion.Euler(0f, 0f, swing);
+            }
+        }
+    }
+
+    public sealed class BuildingManager : MonoBehaviour
+    {
+        [SerializeField] private List<BuildingDataSO> buildingCatalog = new List<BuildingDataSO>();
+
+        private RiverLordSaveData _save;
+        private readonly Dictionary<string, BuildingDataSO> _catalogMap = new Dictionary<string, BuildingDataSO>();
+        private readonly Dictionary<string, BuildingVisualAnchor> _visualAnchors = new Dictionary<string, BuildingVisualAnchor>();
+
+        public IReadOnlyList<BuildingDataSO> Catalog => buildingCatalog;
+
+        private void OnEnable()
+        {
+            GameEvents.OnTimerUpdated += HandleTimerUpdated;
+            GameEvents.OnTimerCompleted += HandleTimerCompleted;
+            GameEvents.OnTimerCancelled += HandleTimerCancelled;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnTimerUpdated -= HandleTimerUpdated;
+            GameEvents.OnTimerCompleted -= HandleTimerCompleted;
+            GameEvents.OnTimerCancelled -= HandleTimerCancelled;
+        }
+
+        public void SetCatalog(List<BuildingDataSO> catalog)
+        {
+            buildingCatalog = catalog ?? new List<BuildingDataSO>();
+            RebuildCatalogMap();
+        }
+
+        public void RegisterVisualAnchor(BuildingVisualAnchor anchor)
+        {
+            if (anchor == null || string.IsNullOrEmpty(anchor.buildingId)) return;
+            _visualAnchors[anchor.buildingId] = anchor;
+            RefreshBuildingVisual(anchor.buildingId);
+        }
+
+        public void InitializeFromSave(RiverLordSaveData save)
+        {
+            _save = save;
+            RebuildCatalogMap();
+
+            for (int i = 0; i < buildingCatalog.Count; i++)
+            {
+                var def = buildingCatalog[i];
+                if (def == null) continue;
+                if (GetSaveEntry(def.buildingId) == null)
+                {
+                    _save.Buildings.Add(new BuildingSaveEntry
+                    {
+                        Id = def.buildingId,
+                        Level = def.buildingId == "well" ? 1 : 0,
+                        AssignedWorkers = def.buildingId == "well" ? 1 : 0
+                    });
+                }
+            }
+        }
+
+        public int GetLevel(string buildingId) => GetSaveEntry(buildingId)?.Level ?? 0;
+
+        public BuildingDataSO GetDefinition(string buildingId)
+        {
+            RebuildCatalogMap();
+            return _catalogMap.TryGetValue(buildingId, out var def) ? def : null;
+        }
+
+        public bool TryStartUpgrade(string buildingId, out string failReason)
+        {
+            failReason = null;
+            var def = GetDefinition(buildingId);
+            var entry = GetSaveEntry(buildingId);
+            if (def == null || entry == null)
+            {
+                failReason = "Bina bulunamadı.";
+                return false;
+            }
+            if (entry.Level >= BuildingDataSO.MaxLevel)
+            {
+                failReason = "Maksimum seviyeye ulaşıldı.";
+                return false;
+            }
+            if (_save.TerritoryStage < def.requiredTerritoryStage)
+            {
+                failReason = $"Önce {def.requiredTerritoryStage}. vadi bölgesini açmalısın.";
+                return false;
+            }
+
+            var timers = GameManager.Instance.Timers;
+            if (!timers.HasFreeSlot(TimerQueueType.Builder))
+            {
+                failReason = "Tüm inşaat ustaları meşgul. Hızlandır veya 2. Ustayı aç!";
+                return false;
+            }
+
+            int targetLevel = entry.Level + 1;
+            ResourceBundle cost = def.GetUpgradeCost(targetLevel);
+            if (!GameManager.Instance.Resources.TrySpend(cost))
+            {
+                failReason = "Yetersiz kaynak.";
+                return false;
+            }
+
+            float buildSpeedMult = GameManager.Instance.Research != null
+                ? GameManager.Instance.Research.GetBuildSpeedMultiplier()
+                : 1f;
+            double duration = TimerManager.CalculateUpgradeDurationSeconds(targetLevel, buildSpeedMult);
+
+            var timer = timers.StartTimer(TimerQueueType.Builder, buildingId, targetLevel, duration);
+            if (timer == null)
+            {
+                failReason = "İnşaat sırası başlatılamadı.";
+                return false;
+            }
+
+            if (_visualAnchors.TryGetValue(buildingId, out var anchor))
+            {
+                anchor.SetUnderConstruction(true, 0f);
+            }
+
+            GameManager.Instance.Audio?.PlaySfx("build");
+            GameEvents.RaiseBuildingUpgradeStarted(buildingId, targetLevel);
+            return true;
+        }
+
+        public bool TryAssignWorker(string buildingId, int delta)
+        {
+            var def = GetDefinition(buildingId);
+            var entry = GetSaveEntry(buildingId);
+            if (def == null || entry == null || entry.Level <= 0) return false;
+
+            int unlockedSlots = Mathf.Clamp(1 + (entry.Level / 10), 1, def.maxWorkerSlots);
+            int next = Mathf.Clamp(entry.AssignedWorkers + delta, 0, unlockedSlots);
+            if (next == entry.AssignedWorkers) return false;
+
+            entry.AssignedWorkers = next;
+            return true;
+        }
+
+        public (float gold, float wood, float stone, float food) GetTotalProductionPerMinute(float researchMultiplier)
+        {
+            float gold = 0f, wood = 0f, stone = 0f, food = 0f;
+            if (_save == null) return (0, 0, 0, 0);
+
+            for (int i = 0; i < _save.Buildings.Count; i++)
+            {
+                var entry = _save.Buildings[i];
+                var def = GetDefinition(entry.Id);
+                if (def == null || entry.Level <= 0) continue;
+
+                float rate = def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * researchMultiplier;
+                switch (def.producedResource)
+                {
+                    case ResourceType.Gold: gold += rate; break;
+                    case ResourceType.Wood: wood += rate; break;
+                    case ResourceType.Stone: stone += rate; break;
+                    case ResourceType.Food: food += rate; break;
+                }
+            }
+            return (gold, wood, stone, food);
+        }
+
+        private void HandleTimerUpdated(ActiveTimer timer)
+        {
+            if (timer.QueueType != TimerQueueType.Builder) return;
+            if (_visualAnchors.TryGetValue(timer.TargetId, out var anchor))
+            {
+                anchor.SetUnderConstruction(true, timer.NormalizedProgress);
+            }
+        }
+
+        private void HandleTimerCompleted(ActiveTimer timer)
+        {
+            if (timer.QueueType != TimerQueueType.Builder) return;
+            var entry = GetSaveEntry(timer.TargetId);
+            var def = GetDefinition(timer.TargetId);
+            if (entry == null || def == null) return;
+
+            entry.Level = Math.Max(entry.Level + 1, timer.TargetLevel);
+            if (entry.Level == 1 && entry.AssignedWorkers == 0) entry.AssignedWorkers = 1;
+
+            int visualTier = BuildingDataSO.GetVisualTierForLevel(entry.Level);
+            RefreshBuildingVisual(timer.TargetId);
+
+            GameManager.Instance.Audio?.PlaySfx("levelup");
+            GameEvents.RaiseBuildingUpgraded(timer.TargetId, entry.Level, visualTier);
+            GameManager.Instance.Pass?.AddPoints(15);
+
+            if (BuildingDataSO.IsMilestoneLevel(entry.Level))
+            {
+                var reward = def.GetMilestoneReward(entry.Level);
+                GameManager.Instance.Resources.AddBundle(reward);
+                GameEvents.RaiseBuildingMilestoneReached(timer.TargetId, entry.Level);
+                GameEvents.RaiseToast($"{def.displayNameTr} Sv.{entry.Level} dönüm noktası ödülü alındı!");
+            }
+
+            // Auto-expand territory when key village level thresholds are reached
+            CheckTerritoryMilestones();
+        }
+
+        private void HandleTimerCancelled(string timerId)
+        {
+            foreach (var kv in _visualAnchors)
+            {
+                bool active = GameManager.Instance.Timers.GetTimerForTarget(TimerQueueType.Builder, kv.Key) != null;
+                kv.Value.SetUnderConstruction(active, 0f);
+            }
+        }
+
+        private void CheckTerritoryMilestones()
+        {
+            int totalLevels = 0;
+            for (int i = 0; i < _save.Buildings.Count; i++) totalLevels += _save.Buildings[i].Level;
+
+            int targetStage = 0;
+            if (totalLevels >= 40) targetStage = 4;
+            else if (totalLevels >= 22) targetStage = 3;
+            else if (totalLevels >= 10) targetStage = 2;
+            else if (totalLevels >= 4) targetStage = 1;
+
+            if (targetStage > _save.TerritoryStage)
+            {
+                GameManager.Instance.Territory?.ExpandToStage(targetStage);
+            }
+        }
+
+        private void RefreshBuildingVisual(string buildingId)
+        {
+            if (!_visualAnchors.TryGetValue(buildingId, out var anchor)) return;
+            var activeTimer = GameManager.Instance?.Timers?.GetTimerForTarget(TimerQueueType.Builder, buildingId);
+            anchor.SetUnderConstruction(activeTimer != null, activeTimer != null ? activeTimer.NormalizedProgress : 0f);
+
+            var def = GetDefinition(buildingId);
+            int level = GetLevel(buildingId);
+            int tier = BuildingDataSO.GetVisualTierForLevel(level);
+            if (def != null && def.tierPrefabs != null && tier < def.tierPrefabs.Length && def.tierPrefabs[tier] != null && anchor.visualRoot != null)
+            {
+                for (int i = anchor.visualRoot.childCount - 1; i >= 0; i--)
+                {
+                    Destroy(anchor.visualRoot.GetChild(i).gameObject);
+                }
+                Instantiate(def.tierPrefabs[tier], anchor.visualRoot);
+            }
+        }
+
+        private BuildingSaveEntry GetSaveEntry(string id)
+        {
+            if (_save?.Buildings == null) return null;
+            for (int i = 0; i < _save.Buildings.Count; i++)
+            {
+                if (_save.Buildings[i].Id == id) return _save.Buildings[i];
+            }
+            return null;
+        }
+
+        private void RebuildCatalogMap()
+        {
+            _catalogMap.Clear();
+            if (buildingCatalog == null) return;
+            for (int i = 0; i < buildingCatalog.Count; i++)
+            {
+                var def = buildingCatalog[i];
+                if (def != null && !string.IsNullOrEmpty(def.buildingId))
+                {
+                    _catalogMap[def.buildingId] = def;
+                }
+            }
+        }
+    }
+}

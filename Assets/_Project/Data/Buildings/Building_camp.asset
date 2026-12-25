@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
+  m_Name: Building_camp
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
+  buildingId: camp
+  displayNameTr: "Ate\u015F & Bal\u0131k\xE7\u0131 Kamp\u0131"
+  descriptionTr: "Kurtar\u0131lan k\xF6yl\xFCleri besler ve g\xFCnl\xFCk erzak \xFCretir."
+  icon: {fileID: 0}
+  producedResource: 3
+  baseProductionPerMin: 18
+  productionGrowthPerLevel: 1.12
+  baseGoldCost: 45
+  baseWoodCost: 25
+  baseStoneCost: 5
+  costGrowthFactor: 1.18
+  maxWorkerSlots: 4
+  requiredTerritoryStage: 0
+  tierPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}

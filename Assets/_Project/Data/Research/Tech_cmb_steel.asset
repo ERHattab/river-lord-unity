@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfc604d520ad74ca7b82f52cbd9289d4, type: 3}
+  m_Name: Tech_cmb_steel
+  m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Research.TechNodeSO
+  techId: cmb_steel
+  displayNameTr: "Baraj \xC7eli\u011Fi"
+  descriptionTr: "T\xFCm kahramanlar\u0131n sava\u015F sald\u0131r\u0131 g\xFCc\xFCn\xFC art\u0131r\u0131r."
+  branch: 1
+  modifierType: 3
+  maxLevel: 15
+  bonusPerLevel: 0.06
+  baseGoldCost: 120
+  baseWoodCost: 60
+  baseStoneCost: 40
+  costGrowth: 1.28
+  prerequisiteTechId: 
+  prerequisiteMinLevel: 3
