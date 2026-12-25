@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using RiverLord.Art;
 
 namespace RiverLord.Audio
 {
@@ -26,6 +27,8 @@ namespace RiverLord.Audio
 
         [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.45f;
         [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.85f;
+        private bool _musicMuted;
+        private bool _sfxMuted;
 
         private AudioSource _musicSource;
         private AudioSource _sfxSource;
@@ -43,7 +46,24 @@ namespace RiverLord.Audio
             _sfxSource.playOnAwake = false;
             _sfxSource.volume = sfxVolume;
 
+            EnsureCatalogClips();
             RebuildMap();
+        }
+
+        private void EnsureCatalogClips()
+        {
+            bgmVillage ??= AssetOverrideRegistry.LoadAudio("bgm_village");
+            bgmBattle ??= AssetOverrideRegistry.LoadAudio("bgm_battle");
+            bgmHearth ??= AssetOverrideRegistry.LoadAudio("bgm_hearth");
+            sfxClick ??= AssetOverrideRegistry.LoadAudio("sfx_click");
+            sfxBuild ??= AssetOverrideRegistry.LoadAudio("sfx_build");
+            sfxCoin ??= AssetOverrideRegistry.LoadAudio("sfx_coin");
+            sfxLevelUp ??= AssetOverrideRegistry.LoadAudio("sfx_levelup");
+            sfxForge ??= AssetOverrideRegistry.LoadAudio("sfx_forge");
+            sfxSlash ??= AssetOverrideRegistry.LoadAudio("sfx_slash");
+            sfxHit ??= AssetOverrideRegistry.LoadAudio("sfx_hit");
+            sfxWater ??= AssetOverrideRegistry.LoadAudio("sfx_water");
+            sfxVictory ??= AssetOverrideRegistry.LoadAudio("sfx_victory");
         }
 
         private void RebuildMap()
@@ -88,6 +108,11 @@ namespace RiverLord.Audio
         public void PlayMusic(AudioClip clip)
         {
             if (clip == null || _musicSource == null) return;
+            if (_musicMuted)
+            {
+                _musicSource.Stop();
+                return;
+            }
             if (_musicSource.clip == clip && _musicSource.isPlaying) return;
             _musicSource.clip = clip;
             _musicSource.volume = musicVolume;
@@ -96,11 +121,20 @@ namespace RiverLord.Audio
 
         public void PlaySfx(string key)
         {
-            if (_sfxSource == null || _sfxMap == null) return;
+            if (_sfxMuted || _sfxSource == null || _sfxMap == null) return;
             if (_sfxMap.TryGetValue(key, out AudioClip clip) && clip != null)
             {
                 _sfxSource.PlayOneShot(clip, sfxVolume);
             }
+        }
+
+        public void SetMuted(bool musicMuted, bool sfxMuted)
+        {
+            _musicMuted = musicMuted;
+            _sfxMuted = sfxMuted;
+            if (_musicSource == null) return;
+            if (_musicMuted) _musicSource.Stop();
+            else if (_musicSource.clip != null && !_musicSource.isPlaying) _musicSource.Play();
         }
 
         public void SetVolumes(float music, float sfx)

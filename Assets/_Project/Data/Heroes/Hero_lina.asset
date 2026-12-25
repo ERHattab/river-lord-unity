@@ -19,7 +19,7 @@ MonoBehaviour:
   role: 1
   portrait: {fileID: 21300000, guid: 9fbbd5bc0939549bc9a68bd8a59d5de2, type: 3}
   cardArt: {fileID: 21300000, guid: e552a7711d38b4abd9440552140181c3, type: 3}
-  rarityAuraColor: {r: 0.25, g: 0.85, b: 0.65, a: 1}
+  rarityAuraColor: {r: 0.34, g: 0.46, b: 0.38, a: 1}
   unlockedByDefault: 1
   unlockShardCost: 20
   basePower: 25

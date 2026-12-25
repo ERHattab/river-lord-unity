@@ -73,6 +73,13 @@ namespace RiverLord.Research
                 }
             }
 
+            var features = GameManager.Instance.Features;
+            if (features != null && !features.IsUnlocked(RiverLord.Progression.FeatureId.Research))
+            {
+                failReason = features.LockedReasonTr(RiverLord.Progression.FeatureId.Research);
+                return false;
+            }
+
             var timers = GameManager.Instance.Timers;
             if (!timers.HasFreeSlot(TimerQueueType.Research))
             {

@@ -50,7 +50,34 @@ Ender için 2 adım:
 1. Terminalde: `git pull`
 2. Unity 6.7 LTS (`6000.7.1f1`) ile projeyi aç, derleme bitsin, **River Lord → Setup Project (One-Click)** çalıştır, sonra **▶ Play**.
 
-İlk açılışta canlı vadide akın sinematiği başlar. **Atla** ile geçebilir, HUD'daki **Sinematik** ile yeniden izleyebilirsin. Binalara, kahramanlara, görev şeridine ve **Güç** tuşuna dokun — boss aşamalarında çok evreli Kaynak Bekçisi savaşı açılır.
+İlk açılışta canlı vadide akın sinematiği başlar. **Atla** ile geçebilir, HUD'daki **Sinematik** ile yeniden izleyebilirsin. Görev şeridi 1. dakikadan itibaren yolu gösterir; şeride dokununca kamera hedefe gider. Binalara, kahramanlara ve **Güç** tuşuna dokun — boss aşamalarında çok evreli savaş açılır.
+
+### Yeni stüdyo sistemlerini Play Mode'da dene
+
+1. **Boot** sahnesinden Play: Addressables kataloğu yoksa yerel varlık fallback'i çalışır, MB çubuğu dolar, köye geçilir. **Duraklat / Sürdür / Yeniden Dene** ölü tuş değildir.
+2. Açılış yağmasından sonra görev şeridi **Beylik Konağı'nı yükselt** der. Erken inşaat 3–15 sn sürer.
+3. İskele, değirmen, demirci, kule yükseldikçe Çağ II sinematikleri ve Bram / Sera / Alparslan / Elara katılım görevleri açılır.
+4. **Mağaza** yerel deneme kasasıyla SKU'ları verir (`com.unity.purchasing` açılınca Google Play Billing'e geçer). **Nehir Pass** paneli ücretsiz/premium ödül alır.
+5. `axe_raider.glb` şu an çift başlı balta olduğu için akıncı olarak yüzen balta doğmaz; savaşçı/prosedürel insan yedeklenir.
+6. `Assets/_Project/Art/` klasörüne dokunulmadı. One-Click Setup hâlâ **River Lord → Setup Project (One-Click)**.
+
+### Köy HUD, kahraman ve canlı etkinlikler
+
+1. Play Mode dikey HUD açılır: enerji, savaş gücü, tahıl/kereste/taş, **Mağaza**, VIP, inşaat sırası, Kahraman, Posta, Çanta, Yıldızlar.
+2. Görev şeridine dokun: bitmediyse kamera hedefe gider; bittiyse ödül alınır ve sonraki görev gelir. Kısa süre bekleyince işaret eden el ve nabız halkası şeridi gösterir.
+3. 3D binaya dokun: **Ayrıntılar / Yükselt / Köylüler**. Yükseltme bitince Lord EXP ve savaş gücü gelir.
+4. Sol alttaki çekiç inşa çekmecesini açar. Kart seçince yeşil elmas zemin ve **✕ İptal / ✓ Tamam** çıkar.
+5. Sağ ray: **İlk Yükleme**, **Değerli Etkinlik**, **Özel Etkinlik (Nehir Şafağı)**, **Nehir Yolu**.
+6. Kahraman kartına dokun: Özellikler / Yıldızlar / Beceri. **Kahraman Edin** bilet veya elmas harcar.
+
+### Yokluk, günlük giriş, ayarlar ve dünya haritası
+
+1. Sol üst Lord çerçevesine dokun: **Ayarlar**. Lord seviyesi / EXP çubuğu, ad değiştirme, Müzik / Efekt / Titreşim, grafik Düşük-Orta-Yüksek, **Sinematikleri Yeniden İzle**.
+2. Ayarlar içindeki **Yokluğu Dene (10 dk)** **Yokluğunda Kazanılanlar** penceresini açar. Kalem kalem Tahıl / Kereste / Taş / Altın ve biten işler görünür; yeşil **Topla** kasaya yazar.
+3. Sağ raydaki **Günlük Giriş** 7 günlük seriyi ve 7/14/21/30 mühürlerini açar. Alınmamışsa günde bir kez kendiliğinden gelir.
+4. Sağ alttaki **Dünya** vadi haritasını açar. Sisli bölgeler vadi genişledikçe açılır. Düğüme dokun, birlik gücünü önerilen güçle karşılaştır, **Birliği Gönder**. Yürüyüş ve savaş UTC sayacıyla işler; **Savaş Raporu** Posta'ya düşer.
+5. Haritadaki **Fermanlar**: İmar (+%20 inşaat), Bereket (+%25 üretim), Sefer (+%15 saldırı). 30 dk sürer, ardından soğuma başlar.
+6. `Assets/_Project/Art/` klasörüne dokunulmadı. One-Click Setup hâlâ **River Lord → Setup Project (One-Click)**.
 
 ---
 

@@ -20,10 +20,9 @@ namespace RiverLord.Buildings
             }
 
             string envId = EnvironmentIdFor(buildingId);
-            var prefab = AssetOverrideRegistry.LoadEnvironmentModel(envId);
-            if (prefab != null)
+            var imported = StudioArtSpawner.TrySpawnEnvironment(envId, visualRoot, Vector3.zero);
+            if (imported != null)
             {
-                GltfModelSpawner.TryInstantiatePrefab(prefab, visualRoot, Vector3.zero, 1f);
                 DressTier(visualRoot, buildingId, level);
                 return;
             }
@@ -39,6 +38,7 @@ namespace RiverLord.Buildings
                     }
                     else
                     {
+                        if (go != null) StudioArtSpawner.FinishImported(go, envId, true);
                         DressTier(visualRoot, buildingId, level);
                     }
                 });
@@ -235,10 +235,10 @@ namespace RiverLord.Buildings
             {
                 case "well": return "mv_hall";
                 case "camp": return "mv_baker";
-                case "mill": return "rl_mill";
-                case "levee": return "rl_levee";
+                case "mill": return "env_sawmill";
+                case "levee": return "env_barracks";
                 case "watchtower": return "mv_watchtower";
-                case "forge": return "mv_baker";
+                case "forge": return "env_blacksmith";
                 default: return "mv_cottage";
             }
         }

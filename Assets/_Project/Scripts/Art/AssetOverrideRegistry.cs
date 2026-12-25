@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -46,8 +45,10 @@ namespace RiverLord.Art
             if (string.IsNullOrEmpty(id)) return null;
             if (PrefabCache.TryGetValue("c:" + id, out var cached) && cached != null) return cached;
 
-            GameObject found = Catalog != null ? Catalog.FindCharacter(id) : null;
-            if (found == null) found = LoadPrefabFromKnownPaths(id, character: true);
+            GameObject found = Catalog != null
+                ? (Catalog.FindCharacter(id) ?? Catalog.FindEnemy(id) ?? Catalog.FindMount(id))
+                : null;
+            if (found == null) found = LoadPrefabFromKnownPaths(CharacterCandidates(id));
             if (found != null) PrefabCache["c:" + id] = found;
             return found;
         }
@@ -58,8 +59,41 @@ namespace RiverLord.Art
             if (PrefabCache.TryGetValue("e:" + id, out var cached) && cached != null) return cached;
 
             GameObject found = Catalog != null ? Catalog.FindEnvironment(id) : null;
-            if (found == null) found = LoadPrefabFromKnownPaths(id, character: false);
+            if (found == null) found = LoadPrefabFromKnownPaths(EnvironmentCandidates(id));
             if (found != null) PrefabCache["e:" + id] = found;
+            return found;
+        }
+
+        public static GameObject LoadMountModel(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (PrefabCache.TryGetValue("m:" + id, out var cached) && cached != null) return cached;
+
+            GameObject found = Catalog != null ? Catalog.FindMount(id) : null;
+            if (found == null) found = LoadPrefabFromKnownPaths(MountCandidates(id));
+            if (found != null) PrefabCache["m:" + id] = found;
+            return found;
+        }
+
+        public static GameObject LoadWeaponModel(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (PrefabCache.TryGetValue("w:" + id, out var cached) && cached != null) return cached;
+
+            GameObject found = Catalog != null ? Catalog.FindWeapon(id) : null;
+            if (found == null) found = LoadPrefabFromKnownPaths(WeaponCandidates(id));
+            if (found != null) PrefabCache["w:" + id] = found;
+            return found;
+        }
+
+        public static GameObject LoadEnemyModel(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (PrefabCache.TryGetValue("n:" + id, out var cached) && cached != null) return cached;
+
+            GameObject found = Catalog != null ? (Catalog.FindEnemy(id) ?? Catalog.FindCharacter(id)) : null;
+            if (found == null) found = LoadPrefabFromKnownPaths(EnemyCandidates(id));
+            if (found != null) PrefabCache["n:" + id] = found;
             return found;
         }
 
@@ -69,7 +103,7 @@ namespace RiverLord.Art
             if (SpriteCache.TryGetValue("p:" + id, out var cached) && cached != null) return cached;
 
             Sprite found = Catalog != null ? Catalog.FindPortrait(id) : null;
-            if (found == null) found = LoadSpriteFromKnownPaths(id, portrait: true);
+            if (found == null) found = LoadSpriteFromKnownPaths(PortraitCandidates(id));
             if (found != null) SpriteCache["p:" + id] = found;
             return found;
         }
@@ -81,9 +115,26 @@ namespace RiverLord.Art
             if (SpriteCache.TryGetValue("i:" + key, out var cached) && cached != null) return cached;
 
             Sprite found = Catalog != null ? (Catalog.FindIcon(key) ?? Catalog.FindIcon(id)) : null;
-            if (found == null) found = LoadSpriteFromKnownPaths(key, portrait: false) ?? LoadSpriteFromKnownPaths(id, portrait: false);
+            if (found == null) found = LoadSpriteFromKnownPaths(IconCandidates(key)) ?? LoadSpriteFromKnownPaths(IconCandidates(id));
             if (found != null) SpriteCache["i:" + key] = found;
             return found;
+        }
+
+        public static Sprite LoadFrame(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (SpriteCache.TryGetValue("f:" + id, out var cached) && cached != null) return cached;
+
+            Sprite found = Catalog != null ? Catalog.FindFrame(id) : null;
+            if (found == null) found = LoadSpriteFromKnownPaths(FrameCandidates(id));
+            if (found != null) SpriteCache["f:" + id] = found;
+            return found;
+        }
+
+        public static Sprite LoadSplash()
+        {
+            return LoadSpriteFromKnownPaths(SplashCandidates())
+                   ?? Resources.Load<Sprite>("RiverLordArt/keyart_splash_9x16");
         }
 
         public static Texture2D LoadTexture(string id)
@@ -108,20 +159,16 @@ namespace RiverLord.Art
             return found;
         }
 
-        public static string ResolveCharacterGlbPath(string id)
-        {
-            return FirstExistingAssetPath(CharacterCandidates(id));
-        }
+        public static string ResolveCharacterGlbPath(string id) => FirstExistingAssetPath(CharacterCandidates(id));
+        public static string ResolveEnvironmentGlbPath(string id) => FirstExistingAssetPath(EnvironmentCandidates(id));
+        public static string ResolveMountGlbPath(string id) => FirstExistingAssetPath(MountCandidates(id));
+        public static string ResolveWeaponGlbPath(string id) => FirstExistingAssetPath(WeaponCandidates(id));
+        public static string ResolveEnemyGlbPath(string id) => FirstExistingAssetPath(EnemyCandidates(id));
 
-        public static string ResolveEnvironmentGlbPath(string id)
-        {
-            return FirstExistingAssetPath(EnvironmentCandidates(id));
-        }
-
-        private static GameObject LoadPrefabFromKnownPaths(string id, bool character)
+        private static GameObject LoadPrefabFromKnownPaths(string[] candidates)
         {
 #if UNITY_EDITOR
-            string[] candidates = character ? CharacterCandidates(id) : EnvironmentCandidates(id);
+            if (candidates == null) return null;
             for (int i = 0; i < candidates.Length; i++)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(candidates[i]);
@@ -137,18 +184,24 @@ namespace RiverLord.Art
             return null;
         }
 
-        private static Sprite LoadSpriteFromKnownPaths(string id, bool portrait)
+        private static Sprite LoadSpriteFromKnownPaths(string[] candidates)
         {
 #if UNITY_EDITOR
-            string[] candidates = portrait ? PortraitCandidates(id) : IconCandidates(id);
-            for (int i = 0; i < candidates.Length; i++)
+            if (candidates != null)
             {
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(candidates[i]);
-                if (sprite != null) return sprite;
+                for (int i = 0; i < candidates.Length; i++)
+                {
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(candidates[i]);
+                    if (sprite != null) return sprite;
+                    var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(candidates[i]);
+                    if (tex != null && tex.isReadable)
+                    {
+                        return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+                    }
+                }
             }
 #endif
-            string resourceName = portrait ? id : (id.StartsWith("icon_") ? id : "icon_" + id);
-            return Resources.Load<Sprite>("RiverLordArt/" + resourceName);
+            return null;
         }
 
         private static Texture2D LoadTextureFromKnownPaths(string id)
@@ -161,7 +214,7 @@ namespace RiverLord.Art
                 if (tex != null) return tex;
             }
 #endif
-            return null;
+            return Resources.Load<Texture2D>("RiverLordArt/" + id);
         }
 
         private static AudioClip LoadAudioFromKnownPaths(string id)
@@ -174,7 +227,7 @@ namespace RiverLord.Art
                 if (clip != null) return clip;
             }
 #endif
-            return null;
+            return Resources.Load<AudioClip>("RiverLordArt/" + id);
         }
 
         private static string FirstExistingAssetPath(string[] candidates)
@@ -197,6 +250,19 @@ namespace RiverLord.Art
             return new[]
             {
                 $"{TeammateArtRoot}/Models/Characters/{id}.glb",
+                $"{TeammateArtRoot}/Models/Enemies/{id}.glb",
+                $"{StudioArtRoot}/Models/Characters/{id}.glb",
+                $"{StudioArtRoot}/Models/Enemies/{id}.glb",
+            };
+        }
+
+        public static string[] EnemyCandidates(string id)
+        {
+            return new[]
+            {
+                $"{TeammateArtRoot}/Models/Enemies/{id}.glb",
+                $"{TeammateArtRoot}/Models/Characters/{id}.glb",
+                $"{StudioArtRoot}/Models/Enemies/{id}.glb",
                 $"{StudioArtRoot}/Models/Characters/{id}.glb",
             };
         }
@@ -206,7 +272,28 @@ namespace RiverLord.Art
             return new[]
             {
                 $"{TeammateArtRoot}/Models/Environment/{id}.glb",
+                $"{TeammateArtRoot}/Models/Characters/{id}.glb",
                 $"{StudioArtRoot}/Models/Environment/{id}.glb",
+                $"{StudioArtRoot}/Models/Characters/{id}.glb",
+            };
+        }
+
+        public static string[] MountCandidates(string id)
+        {
+            return new[]
+            {
+                $"{TeammateArtRoot}/Models/Mounts/{id}.glb",
+                $"{StudioArtRoot}/Models/Mounts/{id}.glb",
+            };
+        }
+
+        public static string[] WeaponCandidates(string id)
+        {
+            return new[]
+            {
+                $"{TeammateArtRoot}/Models/Weapons/{id}.glb",
+                $"{TeammateArtRoot}/Models/Characters/{id}.glb",
+                $"{StudioArtRoot}/Models/Weapons/{id}.glb",
                 $"{StudioArtRoot}/Models/Characters/{id}.glb",
             };
         }
@@ -215,12 +302,14 @@ namespace RiverLord.Art
         {
             return new[]
             {
+                $"{TeammateArtRoot}/Portraits/Heroes/{id}.jpg",
+                $"{TeammateArtRoot}/Portraits/NPCs/{id}.jpg",
                 $"{TeammateArtRoot}/Portraits/{id}.jpg",
                 $"{TeammateArtRoot}/Portraits/{id}.png",
                 $"{TeammateArtRoot}/Heroes/{id}.jpg",
-                $"{StudioArtRoot}/Portraits/{id}.jpg",
                 $"{StudioArtRoot}/Portraits/Heroes/{id}.jpg",
                 $"{StudioArtRoot}/Portraits/NPCs/{id}.jpg",
+                $"{StudioArtRoot}/Portraits/{id}.jpg",
             };
         }
 
@@ -235,14 +324,35 @@ namespace RiverLord.Art
             };
         }
 
+        public static string[] FrameCandidates(string id)
+        {
+            return new[]
+            {
+                $"{TeammateArtRoot}/UI/Frames/{id}.png",
+                $"{StudioArtRoot}/UI/Frames/{id}.png",
+            };
+        }
+
+        public static string[] SplashCandidates()
+        {
+            return new[]
+            {
+                $"{TeammateArtRoot}/UI/Splash/keyart_splash_9x16.jpg",
+                $"{StudioArtRoot}/UI/Splash/keyart_splash_9x16.jpg",
+            };
+        }
+
         public static string[] TextureCandidates(string id)
         {
             return new[]
             {
                 $"{TeammateArtRoot}/Textures/Environment/{id}.jpg",
                 $"{TeammateArtRoot}/Textures/Environment/{id}.png",
+                $"{TeammateArtRoot}/Textures/Water/{id}.png",
+                $"{TeammateArtRoot}/Textures/Water/{id}.jpg",
                 $"{StudioArtRoot}/Textures/Environment/{id}.jpg",
                 $"{StudioArtRoot}/Textures/Environment/{id}.png",
+                $"{StudioArtRoot}/Textures/Water/{id}.png",
             };
         }
 
@@ -250,9 +360,9 @@ namespace RiverLord.Art
         {
             return new[]
             {
+                $"{TeammateArtRoot}/Audio/BGM/{id}.mp3",
+                $"{TeammateArtRoot}/Audio/SFX/{id}.mp3",
                 $"{TeammateArtRoot}/Audio/{id}.mp3",
-                $"{TeammateArtRoot}/Audio/{id}.wav",
-                $"{TeammateArtRoot}/Audio/{id}.ogg",
                 $"{StudioArtRoot}/Audio/BGM/{id}.mp3",
                 $"{StudioArtRoot}/Audio/SFX/{id}.mp3",
                 $"Assets/_Project/Audio/{id}.mp3",

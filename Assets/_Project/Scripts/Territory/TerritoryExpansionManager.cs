@@ -35,7 +35,7 @@ namespace RiverLord.Territory
 
         public void ApplyStage(int stage, bool instant)
         {
-            CurrentStage = Mathf.Clamp(stage, 0, 4);
+            CurrentStage = Mathf.Clamp(stage, 0, 8);
             if (SaveManager.Instance?.Data != null)
             {
                 SaveManager.Instance.Data.TerritoryStage = CurrentStage;
@@ -59,7 +59,7 @@ namespace RiverLord.Territory
 
         public void ExpandToStage(int newStage)
         {
-            int clamped = Mathf.Clamp(newStage, 0, 4);
+            int clamped = Mathf.Clamp(newStage, 0, 8);
             if (clamped <= CurrentStage) return;
 
             CurrentStage = clamped;

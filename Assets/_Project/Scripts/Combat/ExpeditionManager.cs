@@ -167,6 +167,8 @@ namespace RiverLord.Combat
 
             LastResult = result;
             GameEvents.RaiseExpeditionFinished(stageNumber, victory);
+            GameManager.Instance?.Features?.Recalculate();
+            GameManager.Instance?.Quests?.Refresh();
             return result;
         }
     }

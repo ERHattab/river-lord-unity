@@ -49,8 +49,27 @@ namespace RiverLord.Cutscenes
 
         public void TryPlayOpening()
         {
-            var save = SaveManager.Instance?.Data;
-            if (save != null && save.CompletedCutsceneIds != null && save.CompletedCutsceneIds.Contains(OpeningId))
+            var saga = RiverLord.Story.SagaDirector.Instance ?? GameManager.Instance?.Saga;
+            if (saga != null)
+            {
+                var save = SaveManager.Instance?.Data;
+                if (save != null && save.CompletedCutsceneIds != null && save.CompletedCutsceneIds.Contains(OpeningId))
+                {
+                    GameEvents.RaiseToast("Yol açık — görev şeridine dokun, hedefe yürü.");
+                    RiverLord.Story.QuestGuidanceManager.Instance?.Refresh();
+                    return;
+                }
+                saga.TryPlay(OpeningId, () =>
+                {
+                    GameEvents.RaiseToast("İlk emir: Beylik Konağı'nı yükselt.");
+                    Object.FindFirstObjectByType<UI.OneTapGuideRouter>()?.RouteToTarget("well", "Beylik Konağı");
+                    RiverLord.Story.QuestGuidanceManager.Instance?.Refresh();
+                });
+                return;
+            }
+
+            var fallbackSave = SaveManager.Instance?.Data;
+            if (fallbackSave != null && fallbackSave.CompletedCutsceneIds != null && fallbackSave.CompletedCutsceneIds.Contains(OpeningId))
             {
                 GameEvents.RaiseToast("Beylik Konağı'nı yükselt — ilk taş senin elinde.");
                 Object.FindFirstObjectByType<UI.UIPanelController>()?.OpenBuildingUpgradeCard("well");
@@ -61,6 +80,12 @@ namespace RiverLord.Cutscenes
 
         public void ReplayOpening()
         {
+            var saga = RiverLord.Story.SagaDirector.Instance ?? GameManager.Instance?.Saga;
+            if (saga != null)
+            {
+                saga.ReplayLatest();
+                return;
+            }
             if (_playing) return;
             StartCoroutine(RunOpening());
         }
@@ -174,8 +199,10 @@ namespace RiverLord.Cutscenes
             if (_world == null) return;
             _raiders.Clear();
             _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "axe_raider", new Vector3(7f, 0f, -7f)));
-            _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "axe_raider", new Vector3(9f, 0f, -5.5f)));
+            _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "enemy_dire_wolf", new Vector3(9f, 0f, -5.5f)));
             _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "dam_guard", new Vector3(8.2f, 0f, -8.4f)));
+            _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "beast", new Vector3(10.4f, 0f, -7.2f)));
+            _raiders.Add(ProceduralCharacterFactory.Spawn(_world, "enemy_orc_warrior", new Vector3(11.2f, 0f, -6.1f)));
             for (int i = 0; i < _raiders.Count; i++)
             {
                 _raiders[i].animator?.PlayAttack();
@@ -259,7 +286,7 @@ namespace RiverLord.Cutscenes
             _portrait = portraitGo.GetComponent<Image>();
             _portrait.preserveAspect = true;
 
-            _speaker = CreateText(card.transform, "Speaker", 20, new Color(1f, 0.84f, 0.38f), new Vector2(0.27f, 0.62f), new Vector2(0.96f, 0.92f));
+            _speaker = CreateText(card.transform, "Speaker", 20, new Color(0.78f, 0.66f, 0.38f), new Vector2(0.27f, 0.62f), new Vector2(0.96f, 0.92f));
             _dialogue = CreateText(card.transform, "Line", 18, Color.white, new Vector2(0.27f, 0.10f), new Vector2(0.96f, 0.62f));
 
             var skipGo = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -272,7 +299,7 @@ namespace RiverLord.Cutscenes
             skipGo.GetComponent<Image>().color = new Color(0.16f, 0.12f, 0.08f, 0.92f);
             _skip = skipGo.GetComponent<Button>();
             _skip.onClick.AddListener(() => _skipRequested = true);
-            CreateText(skipGo.transform, "SkipLabel", 18, new Color(1f, 0.88f, 0.55f), Vector2.zero, Vector2.one).text = "Atla";
+            CreateText(skipGo.transform, "SkipLabel", 18, new Color(0.80f, 0.72f, 0.50f), Vector2.zero, Vector2.one).text = "Atla";
         }
 
         private void ShowCard(string speaker, string line, string portraitId)

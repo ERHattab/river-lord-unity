@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using RiverLord.Buildings;
+using RiverLord.Presentation;
 using RiverLord.Characters;
 using RiverLord.Combat;
 using RiverLord.Core;
 using RiverLord.Cutscenes;
-using RiverLord.Presentation;
+using RiverLord.Story;
 using RiverLord.Territory;
 using RiverLord.UI;
 
@@ -51,19 +52,44 @@ namespace RiverLord.World
             _built = true;
 
             HideGraybox();
+            VillagePostProcess.Ensure();
             var world = ValleyEnvironmentBuilder.Build(null);
 
             EnsureCameraRig();
+            VillagePlotCatalog.EnsureRuntimeDefinitions(GameManager.Instance?.Buildings);
+            GameManager.Instance?.Heroes?.EnsureRuntimeHeroes();
             EnsureBuildings();
+            EnsureExtraPlots();
             EnsureHeroes(world);
             EnsureTerritoryMarkers();
             EnsureSystems(world);
+            if (GameManager.Instance != null && SaveManager.Instance?.Data != null)
+            {
+                GameManager.Instance.Features?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Hospital?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Store?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Quests?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Vitals?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Vip?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Mail?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Bag?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Stars?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Raids?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.LiveOps?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Settings?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.Decrees?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.DailyLogin?.InitializeFromSave(SaveManager.Instance.Data);
+                GameManager.Instance.WorldMap?.InitializeFromSave(SaveManager.Instance.Data);
+            }
             PolishHud();
 
             var opening = GetComponent<OpeningCinematicDirector>() ?? gameObject.AddComponent<OpeningCinematicDirector>();
             var life = GetComponent<VillageLifeDirector>() ?? gameObject.AddComponent<VillageLifeDirector>();
+            var saga = GetComponent<SagaDirector>() ?? gameObject.AddComponent<SagaDirector>();
+            if (GetComponent<CinematicOverlayController>() == null) gameObject.AddComponent<CinematicOverlayController>();
             life.Populate(world);
             opening.Bind(world, life);
+            saga.Bind(world, life);
             opening.TryPlayOpening();
         }
 
@@ -226,6 +252,10 @@ namespace RiverLord.World
             CreateBeacon(2, "Doğu Taş Ocağı", new Vector3(12f, 0f, 5f));
             CreateBeacon(3, "Güney Gözcü Tepesi", new Vector3(0f, 0f, -16f));
             CreateBeacon(4, "Yukarı Baraj Kapısı", new Vector3(0f, 0f, 18f));
+            CreateBeacon(5, "Demir Geçit", new Vector3(16f, 0f, 10f));
+            CreateBeacon(6, "Gümüş Kanyon", new Vector3(-16f, 0f, 12f));
+            CreateBeacon(7, "Vasal Kıyı", new Vector3(14f, 0f, -14f));
+            CreateBeacon(8, "İmparatorluk Ucu", new Vector3(0f, 0f, 24f));
         }
 
         private static void CreateBeacon(int stage, string name, Vector3 pos)
@@ -235,7 +265,7 @@ namespace RiverLord.World
             go.transform.position = pos + Vector3.up * 0.6f;
             go.transform.localScale = new Vector3(0.7f, 0.6f, 0.7f);
             StudioMaterials.TintRenderer(go.GetComponent<Renderer>(),
-                StudioMaterials.Emissive("beacon", new Color(1f, 0.82f, 0.28f), new Color(1f, 0.7f, 0.2f), 1.8f));
+                StudioMaterials.Emissive("beacon", new Color(0.62f, 0.50f, 0.26f), new Color(0.58f, 0.42f, 0.18f), 1.2f));
             var marker = go.AddComponent<ExpansionClickMarker>();
             marker.stage = stage;
             marker.displayNameTr = name;
@@ -246,6 +276,20 @@ namespace RiverLord.World
             if (GetComponent<FeedbackVfxController>() == null) gameObject.AddComponent<FeedbackVfxController>();
             var boss = GetComponent<BossEncounterDirector>() ?? gameObject.AddComponent<BossEncounterDirector>();
             boss.BindWorld(world);
+            if (GetComponent<VillageWorldFeedback>() == null) gameObject.AddComponent<VillageWorldFeedback>();
+            if (GetComponent<VillagePlacementController>() == null) gameObject.AddComponent<VillagePlacementController>();
+        }
+
+        private void EnsureExtraPlots()
+        {
+            var save = SaveManager.Instance?.Data;
+            if (save?.BuildingPlots == null) return;
+            for (int i = 0; i < save.BuildingPlots.Count; i++)
+            {
+                var plot = save.BuildingPlots[i];
+                if (plot == null || !plot.Placed) continue;
+                EnsureBuilding(plot.Id, new Vector3(plot.X, 0f, plot.Z));
+            }
         }
 
         private static void PolishHud()
@@ -273,6 +317,16 @@ namespace RiverLord.World
 
             var hud = canvas.GetComponent<UIPanelController>() ?? canvas.GetComponentInChildren<UIPanelController>();
             hud?.EnsureStudioChrome();
+            var tracker = canvas.GetComponent<QuestTrackerHud>() ?? canvas.gameObject.AddComponent<QuestTrackerHud>();
+            tracker.EnsureBuilt(canvas.transform);
+            var store = canvas.GetComponent<StorefrontPanel>() ?? canvas.gameObject.AddComponent<StorefrontPanel>();
+            store.EnsureBuilt(canvas.transform);
+            var villageHud = canvas.GetComponent<VillageHudDirector>() ?? canvas.gameObject.AddComponent<VillageHudDirector>();
+            villageHud.EnsureBuilt(canvas);
+            var guide = canvas.GetComponent<VillageGuidanceDirector>() ?? canvas.gameObject.AddComponent<VillageGuidanceDirector>();
+            var guideRoot = canvas.transform.Find("SafeArea");
+            guide.EnsureBuilt(guideRoot != null ? guideRoot : canvas.transform);
+            VillageWorldFeedback.Instance?.RefreshAll();
         }
     }
 }

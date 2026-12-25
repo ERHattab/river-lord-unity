@@ -3,6 +3,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using RiverLord.Art;
+using RiverLord.Core.AddressablesFlow;
 
 namespace RiverLord.UI
 {
@@ -93,7 +95,8 @@ namespace RiverLord.UI
             "İpucu: Köy binalarını yükselttikçe sıcak gün ışığı pusu çekilir ve yeni vadi bölgeleri açılır."
         };
 
-        private IAssetPackDownloader _downloader;
+        private AddressablesDownloadManager _addressables;
+        private AddressablesDownloadOverlay _overlay;
 
         public void ConfigureUI(Slider slider, Text status, Text mbText, Text loreText)
         {
@@ -118,7 +121,10 @@ namespace RiverLord.UI
         private void Start()
         {
             ApplyKeyArt();
-            _downloader = new SimulatedAddressablesPackDownloader();
+            _addressables = GetComponent<AddressablesDownloadManager>() ?? gameObject.AddComponent<AddressablesDownloadManager>();
+            _overlay = GetComponent<AddressablesDownloadOverlay>() ?? gameObject.AddComponent<AddressablesDownloadOverlay>();
+            var canvas = FindFirstObjectByType<Canvas>();
+            _overlay.Bind(_addressables, canvas != null ? canvas.transform : transform);
             StartCoroutine(BootSequenceCoroutine());
         }
 
@@ -130,7 +136,8 @@ namespace RiverLord.UI
         {
             if (keyArtSprite == null)
             {
-                keyArtSprite = Resources.Load<Sprite>(KeyArtResourcePath);
+                keyArtSprite = AssetOverrideRegistry.LoadSplash()
+                    ?? Resources.Load<Sprite>(KeyArtResourcePath);
             }
             if (keyArtBackground == null)
             {
@@ -160,11 +167,11 @@ namespace RiverLord.UI
                 loreTipText.text = _loreTipsTr[UnityEngine.Random.Range(0, _loreTipsTr.Length)];
             }
 
-            Coroutine dl = StartCoroutine(_downloader.DownloadCatalogAndPacksCoroutine());
+            Coroutine dl = StartCoroutine(_addressables.DownloadBootPacksCoroutine());
             float tipTimer = 0f;
             int tipIndex = 0;
 
-            while (!_downloader.IsComplete)
+            while (!_addressables.IsComplete)
             {
                 tipTimer += Time.unscaledDeltaTime;
                 if (tipTimer >= 2.2f && loreTipText != null)
@@ -174,12 +181,13 @@ namespace RiverLord.UI
                     loreTipText.text = _loreTipsTr[tipIndex];
                 }
 
-                if (progressSlider != null) progressSlider.value = _downloader.NormalizedProgress;
-                if (statusText != null) statusText.text = _downloader.CurrentPackLabel;
+                if (progressSlider != null) progressSlider.value = _addressables.NormalizedProgress;
+                if (statusText != null) statusText.text = _addressables.StatusTr;
                 if (mbProgressText != null)
                 {
-                    mbProgressText.text = $"{_downloader.DownloadedMegabytes:0.0} MB / {_downloader.TotalMegabytes:0.0} MB  (%{Mathf.RoundToInt(_downloader.NormalizedProgress * 100f)})";
+                    mbProgressText.text = $"{_addressables.DownloadedMegabytes:0.0} MB / {_addressables.TotalMegabytes:0.0} MB  (%{Mathf.RoundToInt(_addressables.NormalizedProgress * 100f)})";
                 }
+                _overlay?.Refresh();
                 yield return null;
             }
 

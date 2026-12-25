@@ -1,0 +1,92 @@
+{
+  "packageNameHint": "com.vaddo.riverlord",
+  "currencyBase": "USD",
+  "note": "Google Play Console converts these USD base prices to TRY and all local currencies.",
+  "products": [
+    {
+      "sku": "rl_starter_lord_099",
+      "type": "non_consumable",
+      "usd": 0.99,
+      "tryHint": 52.99,
+      "titleTr": "İlk Yükleme",
+      "descriptionTr": "UR kahraman, elmas, çağrı bileti ve 3 günlük hediye. Tek seferlik.",
+      "grants": { "diamonds": 100, "urHero": "kagan", "day2Tickets": 10, "day3HeroXp": 100000 }
+    },
+    {
+      "sku": "rl_builder_queue_299",
+      "type": "non_consumable",
+      "usd": 2.99,
+      "tryHint": 159.00,
+      "titleTr": "SSR İnşaatçı Paketi",
+      "descriptionTr": "İkinci usta kalıcı olarak açılır. 300 elmas, VIP puanı ve kaynak tedariki.",
+      "grants": { "secondBuilder": true, "diamonds": 300, "vipXp": 500, "resourceChests": 5 }
+    },
+    {
+      "sku": "rl_twin_dragon_499",
+      "type": "non_consumable",
+      "usd": 4.99,
+      "tryHint": 264.99,
+      "titleTr": "İkiz Ejder Broşu Paketi",
+      "descriptionTr": "Yadigâr broş, elmas ve kahraman parçası.",
+      "grants": { "diamonds": 420, "forgeStones": 20, "heroShards": 15 }
+    },
+    {
+      "sku": "rl_builder_hammer_199",
+      "type": "consumable",
+      "usd": 1.99,
+      "tryHint": 104.99,
+      "titleTr": "İnşaatçı Çekici Paketi",
+      "descriptionTr": "3 günlük 2. usta kirası ve inşa hızlandırmaları.",
+      "grants": { "builderLeaseHours": 72, "diamonds": 80, "speedupMinutes": 60 }
+    },
+    {
+      "sku": "rl_valuable_special_499",
+      "type": "non_consumable",
+      "usd": 4.99,
+      "tryHint": 264.99,
+      "titleTr": "Özel Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 200, "valuableBundle": true }
+    },
+    {
+      "sku": "rl_valuable_precious_699",
+      "type": "non_consumable",
+      "usd": 6.99,
+      "tryHint": 369.99,
+      "titleTr": "Değerli Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 360, "valuableBundle": true }
+    },
+    {
+      "sku": "rl_valuable_magnificent_999",
+      "type": "non_consumable",
+      "usd": 9.99,
+      "tryHint": 529.99,
+      "titleTr": "Muhteşem Paket",
+      "descriptionTr": "Değerli Etkinlik — yalnızca bir paket seçilir.",
+      "grants": { "diamonds": 560, "valuableBundle": true }
+    },
+    {
+      "sku": "rl_monthly_card_499",
+      "type": "subscription",
+      "usd": 4.99,
+      "titleTr": "Aylık Beylik Kartı",
+      "descriptionTr": "30 gün boyunca her gün elmas ve hızlandırma.",
+      "grants": { "dailyDiamonds": 80, "dailySpeedupMin15": 2, "durationDays": 30 }
+    },
+    {
+      "sku": "rl_river_pass_999",
+      "type": "non_consumable",
+      "usd": 9.99,
+      "titleTr": "Nehir Pass",
+      "descriptionTr": "Sezonluk görev ödül yolu — premium hat açılır.",
+      "grants": { "riverPassPremium": true }
+    },
+    { "sku": "rl_gems_099", "type": "consumable", "usd": 0.99, "titleTr": "Elmas Kesesi", "firstPurchaseDouble": true, "grants": { "diamonds": 80, "speedupMinutes": 15 } },
+    { "sku": "rl_gems_499", "type": "consumable", "usd": 4.99, "titleTr": "Elmas Sandığı", "firstPurchaseDouble": true, "grants": { "diamonds": 500, "speedupMinutes": 60 } },
+    { "sku": "rl_gems_999", "type": "consumable", "usd": 9.99, "titleTr": "Elmas Mahzeni", "firstPurchaseDouble": true, "grants": { "diamonds": 1100, "speedupMinutes": 180 } },
+    { "sku": "rl_gems_1999", "type": "consumable", "usd": 19.99, "titleTr": "Beylik Hazinesi", "firstPurchaseDouble": true, "grants": { "diamonds": 2400, "speedupMinutes": 360 } },
+    { "sku": "rl_gems_4999", "type": "consumable", "usd": 49.99, "titleTr": "İmparatorluk Kasası", "firstPurchaseDouble": true, "grants": { "diamonds": 6500, "speedupMinutes": 960 } },
+    { "sku": "rl_gems_9999", "type": "consumable", "usd": 99.99, "titleTr": "Nehir Tacı", "firstPurchaseDouble": true, "grants": { "diamonds": 14000, "speedupMinutes": 1920 } }
+  ]
+}

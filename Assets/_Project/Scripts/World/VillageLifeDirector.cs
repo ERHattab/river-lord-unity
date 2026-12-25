@@ -39,12 +39,20 @@ namespace RiverLord.World
             var workerB = ProceduralCharacterFactory.Spawn(worldRoot, "worker", new Vector3(6.4f, 0f, 4.4f));
             workerB.animator?.PlayGather();
 
-            var lordHorse = HorseFactory.Spawn(worldRoot, "Warhorse_Lord", new Vector3(-12.2f, 0f, -7.2f), new Color(0.28f, 0.18f, 0.12f), true);
+            var lordHorse = HorseFactory.Spawn(worldRoot, "Warhorse_Lord", new Vector3(-12.2f, 0f, -7.2f), new Color(0.28f, 0.18f, 0.12f), true, "lord");
             lordHorse.moving = false;
-            var supply = HorseFactory.Spawn(worldRoot, "SupplyHorse", new Vector3(-14.4f, 0f, -6.4f), new Color(0.50f, 0.36f, 0.22f), false);
+            var supply = HorseFactory.Spawn(worldRoot, "SupplyHorse", new Vector3(-14.4f, 0f, -6.4f), new Color(0.50f, 0.36f, 0.22f), false, "donkey");
             supply.moving = false;
-            var cavalry = HorseFactory.Spawn(worldRoot, "CavalryHorse", new Vector3(12.5f, 0f, -8.5f), new Color(0.40f, 0.30f, 0.20f), true);
+            var cavalry = HorseFactory.Spawn(worldRoot, "CavalryHorse", new Vector3(12.5f, 0f, -8.5f), new Color(0.40f, 0.30f, 0.20f), true, "alparslan");
             cavalry.moving = false;
+            var brown = HorseFactory.Spawn(worldRoot, "Warhorse_Brown", new Vector3(-11.0f, 0f, -9.0f), new Color(0.40f, 0.30f, 0.20f), true, "patrol");
+            brown.moving = false;
+
+            ProceduralCharacterFactory.Spawn(worldRoot, "char_female_casual", new Vector3(-5.6f, 0f, -5.4f));
+            ProceduralCharacterFactory.Spawn(worldRoot, "char_female_dress", new Vector3(-4.2f, 0f, -6.6f));
+            ProceduralCharacterFactory.Spawn(worldRoot, "char_male_shirt", new Vector3(5.8f, 0f, -5.8f));
+            ProceduralCharacterFactory.Spawn(worldRoot, "char_male_long", new Vector3(6.6f, 0f, -7.2f));
+            ProceduralCharacterFactory.Spawn(worldRoot, "warrior_cc0", new Vector3(1.2f, 0f, -9.6f));
         }
 
         public void SetRaidPanic(bool panic)

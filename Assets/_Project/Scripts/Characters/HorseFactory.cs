@@ -1,4 +1,5 @@
 using UnityEngine;
+using RiverLord.Art;
 using RiverLord.World;
 
 namespace RiverLord.Characters
@@ -39,11 +40,36 @@ namespace RiverLord.Characters
 
     public static class HorseFactory
     {
-        public static HorseActor Spawn(Transform parent, string name, Vector3 worldPos, Color coat, bool armored)
+        public static HorseActor Spawn(Transform parent, string name, Vector3 worldPos, Color coat, bool armored, string riderId = null)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.position = worldPos;
+
+            string mountId = MountIdFor(riderId, coat, armored);
+            var imported = StudioArtSpawner.TrySpawnMount(mountId, root.transform, Vector3.zero);
+            if (imported == null)
+            {
+                string glb = AssetOverrideRegistry.ResolveMountGlbPath(mountId);
+                if (!string.IsNullOrEmpty(glb))
+                {
+                    GltfModelSpawner.SpawnGlbAsync(glb, root.transform, Vector3.zero, 1f, go =>
+                    {
+                        if (go != null) StudioArtSpawner.FinishImported(go, mountId, true);
+                    });
+                    var pending = root.AddComponent<HorseActor>();
+                    var pendingSocket = StudioPrims.Empty(root.transform, "RiderSocket", new Vector3(0f, 1.42f, 0.02f));
+                    pending.riderSocket = pendingSocket.transform;
+                    return pending;
+                }
+            }
+            else
+            {
+                var actorImported = root.AddComponent<HorseActor>();
+                var socketImported = StudioPrims.Empty(root.transform, "RiderSocket", new Vector3(0f, 1.42f, 0.02f));
+                actorImported.riderSocket = socketImported.transform;
+                return actorImported;
+            }
 
             var bodyMat = StudioMaterials.Lit("horse_" + ColorUtility.ToHtmlStringRGB(coat), coat, 0.04f, 0.32f);
             var maneMat = StudioMaterials.Lit("horse_mane", new Color(0.18f, 0.12f, 0.08f), 0.02f, 0.2f);
@@ -89,6 +115,16 @@ namespace RiverLord.Characters
             actor.tail = tail.transform;
             actor.neck = neck.transform;
             return actor;
+        }
+
+        public static string MountIdFor(string riderId, Color coat, bool armored)
+        {
+            if (riderId == "lord") return "mount_warhorse_black";
+            if (riderId == "alparslan") return "mount_warhorse_white";
+            if (riderId == "donkey") return "mount_donkey_grey";
+            if (armored) return "mount_warhorse_brown";
+            if (coat.r > 0.45f) return "mount_donkey_grey";
+            return "mount_warhorse_brown";
         }
     }
 }

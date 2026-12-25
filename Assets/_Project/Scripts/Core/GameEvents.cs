@@ -45,6 +45,7 @@ namespace RiverLord.Core
         // Live-Ops
         public static event Action<int> OnPassPointsAdded;
         public static event Action<string> OnWeeklyEventChanged;
+        public static event Action<string, string> OnFeatureUnlocked;
 
         public static void RaiseResourceChanged(ResourceType type, long oldVal, long newVal)
             => OnResourceChanged?.Invoke(type, oldVal, newVal);
@@ -99,5 +100,8 @@ namespace RiverLord.Core
 
         public static void RaiseWeeklyEventChanged(string eventId)
             => OnWeeklyEventChanged?.Invoke(eventId);
+
+        public static void RaiseFeatureUnlocked(string featureId, string displayNameTr)
+            => OnFeatureUnlocked?.Invoke(featureId, displayNameTr);
     }
 }
