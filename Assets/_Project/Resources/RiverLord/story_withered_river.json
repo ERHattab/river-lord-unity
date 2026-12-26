@@ -1,0 +1,757 @@
+{
+ "storyId": "the_withered_river",
+ "titleEn": "The Withered River",
+ "defaultLanguage": "en",
+ "mainHeroId": "alparslan",
+ "mainHeroDisplayName": "Lord",
+ "mainHeroModel": "alparslan.glb",
+ "characters": [
+  {
+   "id": "lord",
+   "name": "Lord",
+   "heroId": "alparslan",
+   "role": "Main hero (internal id alparslan, model alparslan.glb)"
+  },
+  {
+   "id": "alden",
+   "name": "Alden",
+   "heroId": "",
+   "role": "Village elder"
+  },
+  {
+   "id": "mira",
+   "name": "Mira",
+   "heroId": "",
+   "role": "First rescued woman, first worker, inn cook"
+  },
+  {
+   "id": "aldric",
+   "name": "Aldric",
+   "heroId": "",
+   "role": "Wounded knight found at the inn, becomes a hero"
+  },
+  {
+   "id": "dorian",
+   "name": "Dorian",
+   "heroId": "",
+   "role": "Rich merchant guest"
+  },
+  {
+   "id": "oswin",
+   "name": "Oswin",
+   "heroId": "",
+   "role": "Innkeeper"
+  },
+  {
+   "id": "perrin",
+   "name": "Perrin",
+   "heroId": "",
+   "role": "Waiter"
+  },
+  {
+   "id": "sable",
+   "name": "Sable",
+   "heroId": "",
+   "role": "Caretaker of the wounded"
+  },
+  {
+   "id": "aric",
+   "name": "Aric",
+   "heroId": "",
+   "role": "Guest hero who helps at the mid-boss"
+  },
+  {
+   "id": "varek",
+   "name": "Varek",
+   "heroId": "",
+   "role": "Lord of the Wellspring, cuts off the river"
+  },
+  {
+   "id": "ulgar",
+   "name": "Ulgar",
+   "heroId": "",
+   "role": "Alpha Wolf"
+  },
+  {
+   "id": "rowan",
+   "name": "Rowan",
+   "heroId": "",
+   "role": "Boatman, fisher"
+  },
+  {
+   "id": "nolan",
+   "name": "Nolan",
+   "heroId": "",
+   "role": "Woodcutter"
+  },
+  {
+   "id": "tamsin",
+   "name": "Tamsin",
+   "heroId": "",
+   "role": "Miller"
+  },
+  {
+   "id": "orin",
+   "name": "Orin",
+   "heroId": "",
+   "role": "Quarryman"
+  },
+  {
+   "id": "talia",
+   "name": "Talia",
+   "heroId": "",
+   "role": "Storehouse keeper"
+  },
+  {
+   "id": "seraphine",
+   "name": "Seraphine",
+   "heroId": "",
+   "role": "Watchtower archer"
+  },
+  {
+   "id": "garin",
+   "name": "Garin",
+   "heroId": "",
+   "role": "Smith"
+  },
+  {
+   "id": "iris",
+   "name": "Iris",
+   "heroId": "",
+   "role": "Market trader"
+  },
+  {
+   "id": "rusk",
+   "name": "Rusk",
+   "heroId": "",
+   "role": "Bandit Chief"
+  },
+  {
+   "id": "dagan",
+   "name": "Dagan",
+   "heroId": "",
+   "role": "Weir Captain"
+  },
+  {
+   "id": "skarn",
+   "name": "Skarn",
+   "heroId": "",
+   "role": "Pack Leader"
+  },
+  {
+   "id": "grimmor",
+   "name": "Grimmor",
+   "heroId": "",
+   "role": "Iron Fang"
+  },
+  {
+   "id": "corvus_vane",
+   "name": "Corvus Vane",
+   "heroId": "",
+   "role": "Varek's bannerlord"
+  },
+  {
+   "id": "nyra",
+   "name": "Nyra",
+   "heroId": "",
+   "role": "Hero who appears after the water returns"
+  },
+  {
+   "id": "guest",
+   "name": "Guest",
+   "heroId": "",
+   "role": "Inn guest"
+  },
+  {
+   "id": "clan_chief",
+   "name": "Clan Chief",
+   "heroId": "",
+   "role": "Conquest: rival clans"
+  },
+  {
+   "id": "castle_lord",
+   "name": "Castle Lord",
+   "heroId": "",
+   "role": "Conquest: iron castles"
+  },
+  {
+   "id": "realm_ruler",
+   "name": "Realm Ruler",
+   "heroId": "",
+   "role": "Conquest: rival realms"
+  },
+  {
+   "id": "ulgar_pack",
+   "name": "Wolves",
+   "heroId": "",
+   "role": "Wolf pack"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "opening",
+   "kind": "opening",
+   "titleEn": "The Withered River",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "tapHintEn": "Tap to continue",
+   "tapHintTr": "Devam etmek için dokun",
+   "approxSeconds": 60,
+   "stages": [
+    {
+     "id": "opening_night_farroad",
+     "titleEn": "Night, Farroad",
+     "note": "The Lord comes on foot along the far road and sees the dry riverbed. No mounts."
+    },
+    {
+     "id": "opening_wolf_raid",
+     "titleEn": "Wolf raid",
+     "note": "Short bridge fight; the player presses only the single skill button."
+    },
+    {
+     "id": "opening_wounded_elder",
+     "titleEn": "Wounded elder",
+     "note": "Alden"
+    },
+    {
+     "id": "opening_wounded_mira",
+     "titleEn": "Wounded woman",
+     "note": "First quest: bring Mira water and bread. The half-ruined Riverhold Inn opens."
+    },
+    {
+     "id": "opening_first_worker",
+     "titleEn": "First worker",
+     "note": "Mira becomes the first worker. Control passes to the player on the dry bank."
+    }
+   ],
+   "lines": [
+    {
+     "speakerId": "lord",
+     "lineEn": "This place… used to be a river.",
+     "lineTr": "Burası… eskiden bir nehirdi."
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "Lord! Wolves have overrun the village! To the bridge!",
+     "lineTr": "Lord! Kurtlar köyü bastı! Köprüye!"
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "Get behind me. No one on this bank will stand alone.",
+     "lineTr": "Arkama geçin. Kimse bu kıyıda yalnız kalmayacak."
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "The water pulled back in a single night. Someone upstream is cutting off the river. And the wolves are fleeing from them.",
+     "lineTr": "Su bir gecede çekildi. Biri yukarıda nehri kesiyor. Kurtlar da ondan kaçıyor."
+    },
+    {
+     "speakerId": "mira",
+     "lineEn": "Water… a little water…",
+     "lineTr": "Su… biraz su…"
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "Take her water and bread. The inn is half ruined, but its hearth still burns.",
+     "lineTr": "Ona su ve ekmek götür. Han yarı yıkık ama ocağı hâlâ yanar."
+    },
+    {
+     "speakerId": "mira",
+     "lineEn": "Thank you, Lord. I am yours to command. If we repair the inn, those who fled will come back.",
+     "lineTr": "Teşekkür ederim, Lord. Sana bağlıyım. Hanı onarırsak kaçanlar geri döner."
+    }
+   ]
+  },
+  {
+   "id": "first_rescues",
+   "kind": "dialogue",
+   "titleEn": "First rescues",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "rowan",
+     "lineEn": "Help! My boat is stuck in the mud!",
+     "lineTr": "Yardım edin! Kayığım çamura saplandı!"
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "Give me your hand. The bank is close.",
+     "lineTr": "Elini ver. Kıyı yakın."
+    },
+    {
+     "speakerId": "rowan",
+     "lineEn": "You pulled me from the water, Lord. My net is on your bank, and my life is at your side.",
+     "lineTr": "Beni sudan çıkardın, Lord. Ağım senin kıyında, ömrüm senin yanında."
+    },
+    {
+     "speakerId": "nolan",
+     "lineEn": "I have an axe, but no strength left to cut.",
+     "lineTr": "Baltam var ama kesecek güç kalmadı."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "There is bread at the inn. Come.",
+     "lineTr": "Handa ekmek var. Gel."
+    },
+    {
+     "speakerId": "nolan",
+     "lineEn": "My belly is full. This forest will be cut for you from now on.",
+     "lineTr": "Karnım doydu. Bu orman artık senin için kesilir."
+    },
+    {
+     "speakerId": "perrin",
+     "lineEn": "The road was closed. I have been walking for three days.",
+     "lineTr": "Yol kapalıydı, üç gündür yürüyorum."
+    },
+    {
+     "speakerId": "perrin",
+     "lineEn": "I will carry the tables, Lord. I am at your service.",
+     "lineTr": "Masaları ben taşırım, Lord. Emrindeyim."
+    }
+   ]
+  },
+  {
+   "id": "building_repairs",
+   "kind": "dialogue",
+   "titleEn": "Building repairs",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "rowan",
+     "lineEn": "The pier is rotten and the nets are torn. Let us tie them up once more.",
+     "lineTr": "İskele çürük, ağlar yırtık. Bir kez daha bağlayalım.",
+     "buildingId": "driftnet_fishery"
+    },
+    {
+     "speakerId": "nolan",
+     "lineEn": "The axes are rusty, but the trees still stand.",
+     "lineTr": "Baltalar paslı ama ağaçlar hâlâ ayakta.",
+     "buildingId": "timber_camp"
+    },
+    {
+     "speakerId": "tamsin",
+     "lineEn": "The mill stood without water. It will turn by hand, as long as there is bread.",
+     "lineTr": "Değirmen susuz durdu. Elle de döner, yeter ki ekmek olsun.",
+     "buildingId": "millhouse"
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "The well has run dry, but its bottom is still cool. Let us dig.",
+     "lineTr": "Kuyu kurudu ama dibi hâlâ serin. Kazalım.",
+     "buildingId": "clearwell"
+    },
+    {
+     "speakerId": "orin",
+     "lineEn": "The stone is here. We will raise the weirs with this stone too.",
+     "lineTr": "Taş burada. Bentleri de bu taşla kaldırırız.",
+     "buildingId": "stone_quarry"
+    },
+    {
+     "speakerId": "talia",
+     "lineEn": "What we have not counted is not ours. I will count it.",
+     "lineTr": "Saymadığımız şey bizim değildir. Ben sayarım.",
+     "buildingId": "storehouse"
+    },
+    {
+     "speakerId": "seraphine",
+     "lineEn": "The wolves come down from the hill. If the tower is not raised, the night will find us.",
+     "lineTr": "Kurtlar tepeden iniyor. Kule dikilmezse gece bizi bulur.",
+     "buildingId": "watchtower"
+    },
+    {
+     "speakerId": "garin",
+     "lineEn": "The forge is cold. Light the fire, and I will sharpen your sword.",
+     "lineTr": "Ocak soğuk. Ateşi yak, kılıcını ben bilerim.",
+     "buildingId": "ironforge"
+    },
+    {
+     "speakerId": "aldric",
+     "lineEn": "Everyone who can hold a sword gathers here.",
+     "lineTr": "Kılıç tutan herkes burada toplanır.",
+     "buildingId": "barracks"
+    },
+    {
+     "speakerId": "iris",
+     "lineEn": "If no trader comes, no gold comes either. Let us set up the stall.",
+     "lineTr": "Tüccar gelmezse altın da gelmez. Tezgâhı kuralım.",
+     "buildingId": "riverside_market"
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "If the gate holds, we sleep easy at night.",
+     "lineTr": "Kapı sağlamsa gece rahat uyuruz.",
+     "buildingId": "riverwall"
+    }
+   ]
+  },
+  {
+   "id": "inn_guests",
+   "kind": "dialogue",
+   "titleEn": "Inn guests",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "oswin",
+     "lineEn": "Welcome, traveler. Your table is ready.",
+     "lineTr": "Hoş geldin, yolcu. Masa hazır."
+    },
+    {
+     "speakerId": "guest",
+     "lineEn": "A fish stew, and make it hot.",
+     "lineTr": "Bir balık yahnisi, sıcak olsun."
+    },
+    {
+     "speakerId": "dorian",
+     "lineEn": "A good inn means a good purse. I saw strange things upstream: stone sluice gates and wolves with bronze collars.",
+     "lineTr": "İyi bir han, iyi bir kese demektir. Yukarıda tuhaf şeyler gördüm: taş kapaklar ve bronz tasmalı kurtlar."
+    },
+    {
+     "speakerId": "aldric",
+     "lineEn": "I cannot lift my sword… but I am still breathing.",
+     "lineTr": "Kılıcımı kaldıramıyorum… ama hâlâ nefes alıyorum."
+    },
+    {
+     "speakerId": "aldric",
+     "lineEn": "You got me back on my feet. My sword is yours, Lord.",
+     "lineTr": "Beni ayağa kaldırdın. Kılıcım senindir, Lord."
+    },
+    {
+     "speakerId": "guest",
+     "lineEn": "Those coming from upstream say the water has a new master.",
+     "lineTr": "Yukarıdan gelenler suyun sahibinin değiştiğini söylüyor."
+    }
+   ]
+  },
+  {
+   "id": "ulgar_raid",
+   "kind": "dialogue",
+   "titleEn": "Ulgar raid (Inn Lv.4)",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "seraphine",
+     "lineEn": "I can see it from the tower! A great wolf, with the pack behind it!",
+     "lineTr": "Kuleden görüyorum! Büyük kurt, yanında sürü!"
+    },
+    {
+     "speakerId": "ulgar",
+     "lineEn": "(Howl)",
+     "lineTr": "(Uluma)"
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "Hold the inn door!",
+     "lineTr": "Hanın kapısını tutun!"
+    },
+    {
+     "speakerId": "varek",
+     "lineEn": "The water is mine now.",
+     "lineTr": "Su artık benim."
+    },
+    {
+     "speakerId": "mira",
+     "lineEn": "Lord… watch out…",
+     "lineTr": "Lord… dikkat…"
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "Mira is hurt. Carry her inside.",
+     "lineTr": "Mira yaralandı. Onu içeri taşıyın."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "I will follow its trail. This river will flow again.",
+     "lineTr": "İzini süreceğim. Bu nehir geri akacak."
+    }
+   ]
+  },
+  {
+   "id": "conquest",
+   "kind": "dialogue",
+   "titleEn": "Conquest",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "clan_chief",
+     "lineEn": "Your water is yours, and ours is ours.",
+     "lineTr": "Suyunuz size, bizimki bize."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "If the water is shared, no one goes thirsty.",
+     "lineTr": "Su paylaşılırsa kimse susuz kalmaz."
+    },
+    {
+     "speakerId": "castle_lord",
+     "lineEn": "My iron gate does not open.",
+     "lineTr": "Demir kapım açılmaz."
+    },
+    {
+     "speakerId": "realm_ruler",
+     "lineEn": "Varek has fallen, but that does not make the river yours.",
+     "lineTr": "Varek düştü diye nehir senin olmaz."
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_rusk",
+   "kind": "battle_intro",
+   "bossId": "rusk",
+   "titleEn": "Rusk, Bandit Chief — Highwater Road",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "rusk",
+     "lineEn": "This riverbed is ours now, stranger.",
+     "lineTr": "Bu yatak artık bizim, yabancı."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "The riverbed is not yours. The river belongs to everyone.",
+     "lineTr": "Yatak sizin değil. Nehir herkesin."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_rusk",
+   "kind": "battle_outro",
+   "bossId": "rusk",
+   "titleEn": "Rusk, Bandit Chief — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "rusk",
+     "lineEn": "The barrels… Varek sent them…",
+     "lineTr": "Fıçıları… Varek gönderdi…"
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_dagan",
+   "kind": "battle_intro",
+   "bossId": "dagan",
+   "titleEn": "Dagan, Weir Captain — Broken Weirs",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "dagan",
+     "lineEn": "These weirs belong to Varek.",
+     "lineTr": "Bu bentler Varek'indir."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_dagan",
+   "kind": "battle_outro",
+   "bossId": "dagan",
+   "titleEn": "Dagan, Weir Captain — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "dagan",
+     "lineEn": "The collars… the mark of the Wellspring…",
+     "lineTr": "Tasmalar… kaynağın işareti…"
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_skarn",
+   "kind": "battle_intro",
+   "bossId": "skarn",
+   "titleEn": "Skarn, Pack Leader — Reedsea",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "aric",
+     "lineEn": "Leave this one to me!",
+     "lineTr": "Bunu bana bırakın!"
+    },
+    {
+     "speakerId": "skarn",
+     "lineEn": "The pack is hungry. The pack takes.",
+     "lineTr": "Sürü aç. Sürü alır."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_skarn",
+   "kind": "battle_outro",
+   "bossId": "skarn",
+   "titleEn": "Skarn, Pack Leader — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "skarn",
+     "lineEn": "(The pack flees toward the Wellspring.)",
+     "lineTr": "(Sürü kaynağa doğru kaçar)"
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_grimmor",
+   "kind": "battle_intro",
+   "bossId": "grimmor",
+   "titleEn": "Grimmor, Iron Fang — Stone Gorge",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "grimmor",
+     "lineEn": "Iron fang, dry bone.",
+     "lineTr": "Demir diş, kuru kemik."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_grimmor",
+   "kind": "battle_outro",
+   "bossId": "grimmor",
+   "titleEn": "Grimmor, Iron Fang — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "grimmor",
+     "lineEn": "The scales… measure the water… Varek measures it…",
+     "lineTr": "Terazi… suyu ölçer… Varek ölçer…"
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_corvus_vane",
+   "kind": "battle_intro",
+   "bossId": "corvus_vane",
+   "titleEn": "Corvus Vane, Bannerlord — Mistgate",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "corvus_vane",
+     "lineEn": "The banner of the Wellspring flies here.",
+     "lineTr": "Kaynağın sancağı burada dalgalanır."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_corvus_vane",
+   "kind": "battle_outro",
+   "bossId": "corvus_vane",
+   "titleEn": "Corvus Vane, Bannerlord — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "corvus_vane",
+     "lineEn": "The gate… beyond it…",
+     "lineTr": "Kapı… ardında…"
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_varek",
+   "kind": "battle_intro",
+   "bossId": "varek",
+   "titleEn": "Varek, Lord of the Wellspring — Wellspring",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "varek",
+     "lineEn": "I cut off this water. I will open it.",
+     "lineTr": "Bu suyu ben kestim. Ben açarım."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "You cannot leave others thirsty to protect your own people.",
+     "lineTr": "Kendi halkını korumak için başkasını susuz bırakamazsın."
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_varek",
+   "kind": "battle_outro",
+   "bossId": "varek",
+   "titleEn": "Varek, Lord of the Wellspring — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "varek",
+     "lineEn": "Perhaps… there is enough water for both banks.",
+     "lineTr": "Belki… su iki kıyıya da yeter."
+    },
+    {
+     "speakerId": "nyra",
+     "lineEn": "The river has woken. The road is long, Lord.",
+     "lineTr": "Nehir uyandı. Yol uzun, Lord."
+    }
+   ]
+  },
+  {
+   "id": "battle_intro_ulgar",
+   "kind": "battle_intro",
+   "bossId": "ulgar",
+   "titleEn": "Ulgar, Alpha Wolf — Riverhold",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "seraphine",
+     "lineEn": "I can see it from the tower! A great wolf, with the pack behind it!",
+     "lineTr": "Kuleden görüyorum! Büyük kurt, yanında sürü!"
+    },
+    {
+     "speakerId": "ulgar",
+     "lineEn": "(Howl)",
+     "lineTr": "(Uluma)"
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "Hold the inn door!",
+     "lineTr": "Hanın kapısını tutun!"
+    }
+   ]
+  },
+  {
+   "id": "battle_outro_ulgar",
+   "kind": "battle_outro",
+   "bossId": "ulgar",
+   "titleEn": "Ulgar, Alpha Wolf — defeated",
+   "advanceOnTapOnly": true,
+   "allowSkip": false,
+   "lines": [
+    {
+     "speakerId": "varek",
+     "lineEn": "The water is mine now.",
+     "lineTr": "Su artık benim."
+    },
+    {
+     "speakerId": "mira",
+     "lineEn": "Lord… watch out…",
+     "lineTr": "Lord… dikkat…"
+    },
+    {
+     "speakerId": "alden",
+     "lineEn": "Mira is hurt. Carry her inside.",
+     "lineTr": "Mira yaralandı. Onu içeri taşıyın."
+    },
+    {
+     "speakerId": "lord",
+     "lineEn": "I will follow its trail. This river will flow again.",
+     "lineTr": "İzini süreceğim. Bu nehir geri akacak."
+    }
+   ]
+  }
+ ]
+}

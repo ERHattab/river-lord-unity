@@ -25,21 +25,22 @@ namespace RiverLord.Buildings
     {
         public static readonly VillagePlotDef[] All =
         {
-            Card("warehouse", "warehouse", "Kereste Deposu", "Ekonomi", 2, ResourceType.Food, ResourceType.Wood, new Vector3(-9.2f, 0f, 2.4f), false),
+            Card("warehouse", "warehouse", "Storehouse", "Ekonomi", 2, ResourceType.Food, ResourceType.Wood, new Vector3(-9.2f, 0f, 2.4f), false),
             Card("farm", "farm", "Çiftlik", "Ekonomi", 2, ResourceType.Food, ResourceType.Wood, new Vector3(-10.4f, 0f, -1.6f), false),
             Card("garden", "garden", "Bitki Bahçesi", "Ekonomi", 2, ResourceType.Food, ResourceType.Wood, new Vector3(-8.6f, 0f, -4.8f), false),
-            Card("levee", "levee", "Taş Ocağı", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(8.2f, 0f, -1.6f), true),
-            Card("camp", "camp", "Balıkhane", "Ekonomi", 1, ResourceType.Food, ResourceType.Wood, new Vector3(6.8f, 0f, 4.2f), true),
+            Card("driftnet_fishery", "driftnet_fishery", "Driftnet Fishery", "Ekonomi", 1, ResourceType.Food, ResourceType.Wood, new Vector3(6.8f, 0f, 4.2f), true),
             Card("house", "house", "Konut", "Ekonomi", 2, ResourceType.Food, ResourceType.Wood, new Vector3(2.2f, 0f, -7.4f), false),
-            Card("mill", "mill", "Kereste Atölyesi", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(-7.4f, 0f, 3.8f), true),
-            Card("forge", "forge", "Demirci Ocağı", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(4.6f, 0f, -3.2f), true),
-            Card("well", "well", "Beylik Konağı", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(-3.6f, 0f, -1.2f), true),
-            Card("barracks", "barracks", "Kışla", "Askeriye", 1, ResourceType.Food, ResourceType.Wood, new Vector3(9.4f, 0f, -6.2f), false),
-            Card("watchtower", "watchtower", "Gözetleme Kulesi", "Askeriye", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(0.2f, 0f, -8.4f), true),
+            Card("millhouse", "millhouse", "Millhouse", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(-7.4f, 0f, 3.8f), true),
+            Card("ironforge", "ironforge", "Ironforge", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(4.6f, 0f, -3.2f), true),
+            Card("clearwell", "clearwell", "Clearwell", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(-3.6f, 0f, -1.2f), true),
+            Card("riverhold_inn", "riverhold_inn", "Riverhold Inn", "Ekonomi", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(-3.6f, 0f, -1.2f), true),
+            Card("barracks", "barracks", "Barracks", "Askeriye", 1, ResourceType.Food, ResourceType.Wood, new Vector3(9.4f, 0f, -6.2f), false),
+            Card("watchtower", "watchtower", "Watchtower", "Askeriye", 1, ResourceType.Wood, ResourceType.Stone, new Vector3(0.2f, 0f, -8.4f), true),
         };
 
         public static VillagePlotDef FindCard(string cardId)
         {
+            cardId = BuildingIds.Canonical(cardId);
             for (int i = 0; i < All.Length; i++)
             {
                 if (All[i].CardId == cardId) return All[i];
@@ -49,6 +50,7 @@ namespace RiverLord.Buildings
 
         public static VillagePlotDef FindByBuilding(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             for (int i = 0; i < All.Length; i++)
             {
                 if (buildingId == All[i].BuildingId || buildingId.StartsWith(All[i].BuildingId + "_"))

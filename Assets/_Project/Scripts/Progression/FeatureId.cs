@@ -14,7 +14,6 @@ namespace RiverLord.Progression
         Alliances = 9,
         Decrees = 10,
         RelicForging = 11,
-        Hospital = 12,
         Store = 13,
         RiverPass = 14,
         SecondBuilder = 15

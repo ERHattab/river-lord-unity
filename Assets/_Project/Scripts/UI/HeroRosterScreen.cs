@@ -184,8 +184,6 @@ namespace RiverLord.UI
                 VillageUiKit.Label(card.transform, "N", def.displayNameTr + "\n" + line, 11, new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.32f), TextAnchor.MiddleCenter);
                 if (entry != null && (heroes.CanLevelUp(id) || heroes.CanStarUp(id)))
                     VillageUiKit.DotBadge(card.transform, "Dot", new Vector2(0.78f, 0.82f), new Vector2(0.96f, 0.98f));
-                if (entry != null && entry.Wounded)
-                    VillageUiKit.Label(card.transform, "Heal", "İyileştirme", 10, new Vector2(0.04f, 0.82f), new Vector2(0.70f, 0.98f), TextAnchor.MiddleCenter, new Color(0.62f, 0.42f, 0.72f));
             }
         }
 

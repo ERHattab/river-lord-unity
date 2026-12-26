@@ -87,6 +87,7 @@ namespace RiverLord.Buildings
         public void RegisterVisualAnchor(BuildingVisualAnchor anchor)
         {
             if (anchor == null || string.IsNullOrEmpty(anchor.buildingId)) return;
+            anchor.buildingId = BuildingIds.Canonical(anchor.buildingId);
             _visualAnchors[anchor.buildingId] = anchor;
             RefreshBuildingVisual(anchor.buildingId);
         }
@@ -94,6 +95,7 @@ namespace RiverLord.Buildings
         public void InitializeFromSave(RiverLordSaveData save)
         {
             _save = save;
+            MigrateLegacyBuildingIds(_save);
             RebuildCatalogMap();
 
             for (int i = 0; i < buildingCatalog.Count; i++)
@@ -105,9 +107,79 @@ namespace RiverLord.Buildings
                     _save.Buildings.Add(new BuildingSaveEntry
                     {
                         Id = def.buildingId,
-                        Level = def.buildingId == "well" ? 1 : 0,
-                        AssignedWorkers = def.buildingId == "well" ? 1 : 0
+                        Level = BuildingIds.IsHeadquarters(def.buildingId) ? 1 : 0,
+                        AssignedWorkers = BuildingIds.IsHeadquarters(def.buildingId) ? 1 : 0
                     });
+                }
+            }
+        }
+
+        /// <summary>Rewrites legacy ids (well, camp, mill, levee, forge) to the GDD ids.</summary>
+        public static void MigrateLegacyBuildingIds(RiverLordSaveData save)
+        {
+            if (save == null) return;
+            if (save.Buildings != null)
+            {
+                // The legacy "well" entry held the main level. The GDD main level is the Riverhold Inn,
+                // and the well itself is Clearwell, which starts ruined.
+                BuildingSaveEntry legacyWell = null;
+                bool hasInn = false;
+                for (int i = 0; i < save.Buildings.Count; i++)
+                {
+                    var e = save.Buildings[i];
+                    if (e == null) continue;
+                    if (e.Id == BuildingIds.LegacyWell) legacyWell = e;
+                    if (e.Id == BuildingIds.RiverholdInn) hasInn = true;
+                }
+                if (legacyWell != null && !hasInn)
+                {
+                    save.Buildings.Add(new BuildingSaveEntry
+                    {
+                        Id = BuildingIds.RiverholdInn,
+                        Level = Mathf.Max(1, legacyWell.Level),
+                        AssignedWorkers = legacyWell.AssignedWorkers
+                    });
+                    legacyWell.Level = 0;
+                    legacyWell.AssignedWorkers = 0;
+                }
+                else if (legacyWell == null && !hasInn && save.SchemaVersion < 5)
+                {
+                    save.Buildings.Add(new BuildingSaveEntry { Id = BuildingIds.RiverholdInn, Level = 1, AssignedWorkers = 1 });
+                }
+
+                for (int i = save.Buildings.Count - 1; i >= 0; i--)
+                {
+                    var e = save.Buildings[i];
+                    if (e == null) { save.Buildings.RemoveAt(i); continue; }
+                    string c = BuildingIds.Canonical(e.Id);
+                    if (c == e.Id) continue;
+                    BuildingSaveEntry existing = null;
+                    for (int j = 0; j < save.Buildings.Count; j++)
+                    {
+                        if (j != i && save.Buildings[j] != null && save.Buildings[j].Id == c) { existing = save.Buildings[j]; break; }
+                    }
+                    if (existing != null)
+                    {
+                        existing.Level = Mathf.Max(existing.Level, e.Level);
+                        existing.AssignedWorkers = Mathf.Max(existing.AssignedWorkers, e.AssignedWorkers);
+                        save.Buildings.RemoveAt(i);
+                    }
+                    else e.Id = c;
+                }
+            }
+            if (save.BuildingPlots != null)
+            {
+                for (int i = 0; i < save.BuildingPlots.Count; i++)
+                {
+                    if (save.BuildingPlots[i] != null) save.BuildingPlots[i].Id = BuildingIds.Canonical(save.BuildingPlots[i].Id);
+                }
+            }
+            if (save.ActiveTimers != null)
+            {
+                for (int i = 0; i < save.ActiveTimers.Count; i++)
+                {
+                    var t = save.ActiveTimers[i];
+                    if (t != null && t.QueueType == TimerQueueType.Builder) t.TargetId = BuildingIds.Canonical(t.TargetId);
                 }
             }
         }
@@ -118,6 +190,7 @@ namespace RiverLord.Buildings
 
         public int GetUnlockedWorkerSlots(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             var def = GetDefinition(buildingId);
             var entry = GetSaveEntry(buildingId);
             if (def == null || entry == null || entry.Level <= 0) return 0;
@@ -126,19 +199,24 @@ namespace RiverLord.Buildings
 
         public bool HasOpenWorkerSlot(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             int slots = GetUnlockedWorkerSlots(buildingId);
             return slots > 0 && GetAssignedWorkers(buildingId) < slots;
         }
 
         public bool CanAffordUpgrade(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             var def = GetDefinition(buildingId);
             var entry = GetSaveEntry(buildingId);
             if (def == null || entry == null || entry.Level >= BuildingDataSO.MaxLevel) return false;
             if (_save != null && _save.TerritoryStage < def.requiredTerritoryStage) return false;
             if (GameManager.Instance?.Timers != null && GameManager.Instance.Timers.GetTimerForTarget(TimerQueueType.Builder, buildingId) != null)
                 return false;
-            return GameManager.Instance?.Resources != null && GameManager.Instance.Resources.CanAfford(def.GetUpgradeCost(entry.Level + 1));
+            if (GameManager.Instance?.Resources == null) return false;
+            var upCost = def.GetUpgradeCost(entry.Level + 1);
+            upCost.Fish = FishLoop.UpgradeFishCost(buildingId, entry.Level, FishLoop.InnLevel(_save));
+            return GameManager.Instance.Resources.CanAfford(upCost);
         }
 
         public int CountAffordableBuilds()
@@ -155,12 +233,14 @@ namespace RiverLord.Buildings
 
         public BuildingDataSO GetDefinition(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             RebuildCatalogMap();
             return _catalogMap.TryGetValue(buildingId, out var def) ? def : null;
         }
 
         public bool TryStartUpgrade(string buildingId, out string failReason)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             failReason = null;
             var def = GetDefinition(buildingId);
             var entry = GetSaveEntry(buildingId);
@@ -189,6 +269,7 @@ namespace RiverLord.Buildings
 
             int targetLevel = entry.Level + 1;
             ResourceBundle cost = def.GetUpgradeCost(targetLevel);
+            cost.Fish = FishLoop.UpgradeFishCost(buildingId, entry.Level, RiverLord.Economy.FishLoop.InnLevel(_save));
             if (!GameManager.Instance.Resources.TrySpend(cost))
             {
                 failReason = "Yetersiz kaynak.";
@@ -223,6 +304,7 @@ namespace RiverLord.Buildings
 
         public bool TryAssignWorker(string buildingId, int delta)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             var def = GetDefinition(buildingId);
             var entry = GetSaveEntry(buildingId);
             if (def == null || entry == null || entry.Level <= 0) return false;
@@ -257,6 +339,7 @@ namespace RiverLord.Buildings
 
         public int QuickAssignWorkers(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             int assigned = 0;
             while (HasOpenWorkerSlot(buildingId) && GetAvailableVillagers() > 0)
             {
@@ -268,6 +351,7 @@ namespace RiverLord.Buildings
 
         public float GetHourlyProduction(string buildingId)
         {
+            buildingId = BuildingIds.Canonical(buildingId);
             var def = GetDefinition(buildingId);
             var entry = GetSaveEntry(buildingId);
             if (def == null || entry == null || entry.Level <= 0) return 0f;
@@ -303,6 +387,7 @@ namespace RiverLord.Buildings
                 float decree = RiverLord.WorldMap.LordshipDecreeManager.Instance != null
                     ? RiverLord.WorldMap.LordshipDecreeManager.Instance.ProductionMultiplier
                     : 1f;
+                if (def.producedResource == ResourceType.Fish) continue; // Driftnet Fishery is driven by FishLoop
                 float rate = def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * researchMultiplier * decree;
                 switch (def.producedResource)
                 {
@@ -416,12 +501,13 @@ namespace RiverLord.Buildings
                 return;
             }
 
-            ProceduralBuildingFactory.Rebuild(anchor.visualRoot, buildingId, Mathf.Max(1, level));
+            ProceduralBuildingFactory.Rebuild(anchor.visualRoot, BuildingIds.LegacyVisual(buildingId), Mathf.Max(1, level));
         }
 
         private BuildingSaveEntry GetSaveEntry(string id)
         {
             if (_save?.Buildings == null) return null;
+            id = BuildingIds.Canonical(id);
             for (int i = 0; i < _save.Buildings.Count; i++)
             {
                 if (_save.Buildings[i].Id == id) return _save.Buildings[i];

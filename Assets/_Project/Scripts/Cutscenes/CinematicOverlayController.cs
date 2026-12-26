@@ -21,6 +21,45 @@ namespace RiverLord.Cutscenes
 
         public bool SkipRequested => _skipRequested;
 
+        private UnityEngine.UI.Button _skipButton;
+        private Text _tapHint;
+        private bool _tapMode;
+        private bool _tapPending;
+        private int _tapEnabledFrame;
+
+        /// <summary>Tap-only dialogue cards: hides Skip and shows the "tap to continue" hint.</summary>
+        public void SetTapMode(bool on, string hint)
+        {
+            EnsureOverlay();
+            _tapMode = on;
+            _tapPending = false;
+            if (_skipButton != null) _skipButton.gameObject.SetActive(!on);
+            if (on && _tapHint == null && _overlay != null)
+            {
+                _tapHint = CreateText(_overlay.transform, "TapHint", 15, new Color(0.80f, 0.72f, 0.50f), new Vector2(0.55f, 0.115f), new Vector2(0.95f, 0.16f));
+                _tapHint.alignment = TextAnchor.MiddleRight;
+            }
+            if (_tapHint != null)
+            {
+                _tapHint.gameObject.SetActive(on);
+                _tapHint.text = hint ?? string.Empty;
+            }
+        }
+
+        /// <summary>True once per tap while in tap mode. The press that opened the card is ignored.</summary>
+        public bool ConsumeTap()
+        {
+            if (!_tapMode) return false;
+            if (Time.frameCount <= _tapEnabledFrame) return false;
+            bool tapped = _tapPending;
+            if (!tapped && Input.GetMouseButtonDown(0)) tapped = true;
+            if (!tapped && Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) tapped = true;
+            _tapPending = false;
+            return tapped;
+        }
+
+        public void NotifyTap() => _tapPending = true;
+
         private void Awake()
         {
             Instance = this;
@@ -30,6 +69,8 @@ namespace RiverLord.Cutscenes
         {
             EnsureOverlay();
             _skipRequested = false;
+            _tapEnabledFrame = Time.frameCount;
+            _tapPending = false;
             if (_overlay != null) _overlay.SetActive(true);
         }
 
@@ -84,7 +125,7 @@ namespace RiverLord.Cutscenes
             _speaker = CreateText(card.transform, "Speaker", 20, new Color(0.78f, 0.66f, 0.38f), new Vector2(0.27f, 0.56f), new Vector2(0.96f, 0.80f));
             _dialogue = CreateText(card.transform, "Line", 18, Color.white, new Vector2(0.27f, 0.08f), new Vector2(0.96f, 0.56f));
 
-            VillageUiKit.Button(_overlay.transform, "SkipButton", "Atla", new Vector2(0.76f, 0.91f), new Vector2(0.97f, 0.985f), RequestSkip, VillageUiKit.Wood, 17);
+            _skipButton = VillageUiKit.Button(_overlay.transform, "SkipButton", "Skip", new Vector2(0.76f, 0.91f), new Vector2(0.97f, 0.985f), RequestSkip, VillageUiKit.Wood, 17);
 
             _overlay.SetActive(false);
         }

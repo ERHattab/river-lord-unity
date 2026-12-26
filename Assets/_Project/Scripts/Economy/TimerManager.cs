@@ -11,7 +11,7 @@ namespace RiverLord.Economy
         Research = 1,
         Forging = 2,
         HeroTraining = 3,
-        Hospital = 4,
+        // 4 was the removed hospital recovery queue; kept unused so saved timers keep their values.
         Expedition = 5
     }
 
@@ -116,13 +116,13 @@ namespace RiverLord.Economy
         public bool HasFreeSlot(TimerQueueType queueType)
         {
             int limit = queueType == TimerQueueType.Builder ? MaxBuilderQueues
-                : queueType == TimerQueueType.Hospital ? 2
-                : 1;
+                                : 1;
             return GetActiveCount(queueType) < limit;
         }
 
         public ActiveTimer GetTimerForTarget(TimerQueueType queueType, string targetId)
         {
+            if (queueType == TimerQueueType.Builder) targetId = RiverLord.Buildings.BuildingIds.Canonical(targetId);
             if (_save == null) return null;
             for (int i = 0; i < _save.ActiveTimers.Count; i++)
             {
@@ -134,6 +134,7 @@ namespace RiverLord.Economy
 
         public ActiveTimer StartTimer(TimerQueueType queueType, string targetId, int targetLevel, double durationSeconds)
         {
+            if (queueType == TimerQueueType.Builder) targetId = RiverLord.Buildings.BuildingIds.Canonical(targetId);
             if (_save == null || !HasFreeSlot(queueType)) return null;
             if (GetTimerForTarget(queueType, targetId) != null) return null;
 

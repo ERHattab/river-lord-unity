@@ -95,7 +95,7 @@ namespace RiverLord.Story
         {
             var gm = GameManager.Instance;
             if (gm == null || _playing) return;
-            int hq = gm.Buildings != null ? gm.Buildings.GetLevel("well") : 1;
+            int hq = gm.Buildings != null ? gm.Buildings.GetLevel("riverhold_inn") : 1;
             int camp = gm.Buildings != null ? gm.Buildings.GetLevel("camp") : 0;
             int forge = gm.Buildings != null ? gm.Buildings.GetLevel("forge") : 0;
             int tower = gm.Buildings != null ? gm.Buildings.GetLevel("watchtower") : 0;
@@ -136,10 +136,29 @@ namespace RiverLord.Story
             }
             if (raid) SpawnRaidCast();
 
-            for (int i = 0; i < sequence.beats.Length; i++)
+            bool opening = sequence.sequenceId == OpeningCinematicDirector.OpeningId;
+            var storyOpening = opening ? WitheredRiverStory.FindScene(WitheredRiverStory.OpeningSceneId) : null;
+            if (storyOpening != null)
             {
-                if (overlay.SkipRequested) break;
-                yield return PlayBeat(sequence.beats[i], overlay);
+                // GDD opening: dialogue cards advance only on tap, no skip button.
+                overlay.SetTapMode(true, WitheredRiverStory.Language == "tr" ? storyOpening.tapHintTr : storyOpening.tapHintEn);
+                var cursor = new DialogueCardCursor(storyOpening);
+                while (!cursor.Finished)
+                {
+                    overlay.ShowCard(storyOpening.titleEn, cursor.CurrentSpeaker, cursor.CurrentLine, PortraitFor(cursor.Current?.speakerId));
+                    yield return null; // ignore the frame the card appeared
+                    while (!overlay.ConsumeTap()) yield return null;
+                    cursor.Tap();
+                }
+                overlay.SetTapMode(false, null);
+            }
+            else
+            {
+                for (int i = 0; i < sequence.beats.Length; i++)
+                {
+                    if (overlay.SkipRequested) break;
+                    yield return PlayBeat(sequence.beats[i], overlay);
+                }
             }
 
             CleanupRaid();
@@ -221,7 +240,7 @@ namespace RiverLord.Story
             {
                 _raiders[i].animator?.PlayAttack();
             }
-            _lord = ProceduralCharacterFactory.Spawn(_world, "lord", new Vector3(-1f, 0f, -16f), mounted: true);
+            _lord = ProceduralCharacterFactory.Spawn(_world, "lord", new Vector3(-1f, 0f, -16f), mounted: false);
             _life?.SetRaidPanic(true);
             VillageCameraController.Instance?.Shake(0.22f, 0.55f);
         }
@@ -239,6 +258,12 @@ namespace RiverLord.Story
                 _lord = null;
             }
             _life?.SetRaidPanic(false);
+        }
+
+        private static string PortraitFor(string speakerId)
+        {
+            if (speakerId == "lord") return "lord";
+            return string.IsNullOrEmpty(speakerId) ? "lord" : speakerId;
         }
 
         private Transform FindActor(string actorId)

@@ -175,7 +175,7 @@ namespace RiverLord.World
                 var pin = _pins[i];
                 if (pin.root == null) continue;
                 var entry = heroes?.GetEntry(pin.heroId);
-                bool show = entry != null && entry.Unlocked && (heroes.CanLevelUp(pin.heroId) || heroes.CanStarUp(pin.heroId) || entry.Wounded);
+                bool show = entry != null && entry.Unlocked && (heroes.CanLevelUp(pin.heroId) || heroes.CanStarUp(pin.heroId));
                 pin.root.SetActive(show);
             }
         }
@@ -218,13 +218,6 @@ namespace RiverLord.World
                 var gift = MakeWorldCanvas(hall.transform, "GiftBubble", new Vector3(-1.2f, 3.6f, 0f), new Vector2(64f, 64f));
                 MakeWorldButton(gift.transform, "G", "🎁", Vector2.zero, Vector2.one, () => VillageHudDirector.Instance?.OpenMail());
                 _bubbles.Add(new WorldBubble { follow = hall.transform, root = gift.gameObject, action = "gift" });
-
-                var heal = MakeWorldCanvas(hall.transform, "HealBubble", new Vector3(1.2f, 3.6f, 0f), new Vector2(64f, 64f));
-                MakeWorldButton(heal.transform, "H", "🏥", Vector2.zero, Vector2.one, () =>
-                {
-                    VillageHudDirector.Instance?.OpenHeroRoster();
-                });
-                _bubbles.Add(new WorldBubble { follow = hall.transform, root = heal.gameObject, action = "heal" });
             }
             TickBubbles();
         }
@@ -233,23 +226,12 @@ namespace RiverLord.World
         {
             bool claim = QuestGuidanceManager.Instance != null && QuestGuidanceManager.Instance.IsReadyToClaim;
             bool mail = (MailCount() > 0);
-            bool wounded = false;
-            var heroes = GameManager.Instance?.Heroes;
-            if (heroes != null)
-            {
-                for (int i = 0; i < heroes.Catalog.Count; i++)
-                {
-                    var e = heroes.Catalog[i] != null ? heroes.GetEntry(heroes.Catalog[i].heroId) : null;
-                    if (e != null && e.Wounded) wounded = true;
-                }
-            }
 
             for (int i = 0; i < _bubbles.Count; i++)
             {
                 var b = _bubbles[i];
                 if (b.root == null) continue;
                 if (b.action == "gift") b.root.SetActive(claim || mail);
-                else if (b.action == "heal") b.root.SetActive(wounded);
                 else b.root.SetActive(QuestGuidanceManager.Instance?.Current != null);
             }
         }

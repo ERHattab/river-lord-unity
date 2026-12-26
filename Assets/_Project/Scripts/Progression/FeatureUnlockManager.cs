@@ -46,7 +46,6 @@ namespace RiverLord.Progression
                 case FeatureId.Alliances: return "İttifak sancağı, Beylik Konağı Sv.10 olunca açılır.";
                 case FeatureId.Decrees: return "Beylik fermanları, Beylik Konağı Sv.5 olunca açılır.";
                 case FeatureId.RelicForging: return "Yadigâr dövme, Demirci Sv.8 olunca açılır.";
-                case FeatureId.Hospital: return "Şifa ocağı, ilk yaralı kahramandan sonra açılır.";
                 case FeatureId.RiverPass: return "Nehir Yolu, Beylik Konağı Sv.3 olunca açılır.";
                 default: return "Bu kapı henüz mühürlü.";
             }
@@ -70,7 +69,6 @@ namespace RiverLord.Progression
             TryUnlock(FeatureId.Research, hq >= 4, silent);
             TryUnlock(FeatureId.HeroRecruitment, hq >= 5, silent);
             TryUnlock(FeatureId.WorldMap, hq >= 5 || expedition >= 1, silent);
-            TryUnlock(FeatureId.Hospital, hq >= 4 || expedition >= 2, silent);
             TryUnlock(FeatureId.BossRaids, hq >= 8 || expedition >= 10, silent);
             TryUnlock(FeatureId.Alliances, hq >= 10 || territory >= 4, silent);
             TryUnlock(FeatureId.RelicForging, forge >= 8 || hq >= 12, silent);
@@ -105,7 +103,6 @@ namespace RiverLord.Progression
                 case FeatureId.Alliances: return "İttifaklar";
                 case FeatureId.Decrees: return "Dünya Fermanları";
                 case FeatureId.RelicForging: return "Yadigâr Dövme";
-                case FeatureId.Hospital: return "Şifa Ocağı";
                 case FeatureId.RiverPass: return "Nehir Yolu";
                 case FeatureId.Store: return "Mağaza";
                 default: return feature.ToString();
@@ -114,17 +111,17 @@ namespace RiverLord.Progression
 
         private int HqLevel()
         {
-            return BuildingLevel("well");
+            return BuildingLevel("riverhold_inn");
         }
 
         private int BuildingLevel(string id)
         {
-            if (_save?.Buildings == null) return id == "well" ? 1 : 0;
+            if (_save?.Buildings == null) return id == "riverhold_inn" ? 1 : 0;
             for (int i = 0; i < _save.Buildings.Count; i++)
             {
                 if (_save.Buildings[i].Id == id) return _save.Buildings[i].Level;
             }
-            return id == "well" ? 1 : 0;
+            return id == "riverhold_inn" ? 1 : 0;
         }
     }
 }

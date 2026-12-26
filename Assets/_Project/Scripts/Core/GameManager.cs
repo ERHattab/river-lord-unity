@@ -62,7 +62,6 @@ namespace RiverLord.Core
         [SerializeField] private SagaDirector sagaDirector;
         [SerializeField] private StoreManager storeManager;
         [SerializeField] private AddressablesDownloadManager addressablesDownloadManager;
-        [SerializeField] private HospitalDirector hospitalDirector;
         [SerializeField] private LordVitalsManager lordVitalsManager;
         [SerializeField] private MailInboxManager mailInboxManager;
         [SerializeField] private BagInventoryManager bagInventoryManager;
@@ -97,7 +96,6 @@ namespace RiverLord.Core
         public SagaDirector Saga => sagaDirector;
         public StoreManager Store => storeManager;
         public AddressablesDownloadManager Addressables => addressablesDownloadManager;
-        public HospitalDirector Hospital => hospitalDirector;
         public LordVitalsManager Vitals => lordVitalsManager;
         public MailInboxManager Mail => mailInboxManager;
         public BagInventoryManager Bag => bagInventoryManager;
@@ -163,6 +161,7 @@ namespace RiverLord.Core
         {
             saveManager ??= GetComponentInChildren<SaveManager>() ?? gameObject.AddComponent<SaveManager>();
             resourceManager ??= GetComponentInChildren<ResourceManager>() ?? gameObject.AddComponent<ResourceManager>();
+            if (GetComponentInChildren<RiverLord.Economy.FishLoopDirector>() == null) gameObject.AddComponent<RiverLord.Economy.FishLoopDirector>();
             speedUpInventory ??= GetComponentInChildren<SpeedUpInventory>() ?? gameObject.AddComponent<SpeedUpInventory>();
             timerManager ??= GetComponentInChildren<TimerManager>() ?? gameObject.AddComponent<TimerManager>();
             buildingManager ??= GetComponentInChildren<BuildingManager>() ?? gameObject.AddComponent<BuildingManager>();
@@ -179,7 +178,6 @@ namespace RiverLord.Core
             sagaDirector ??= GetComponentInChildren<SagaDirector>() ?? gameObject.AddComponent<SagaDirector>();
             storeManager ??= GetComponentInChildren<StoreManager>() ?? gameObject.AddComponent<StoreManager>();
             addressablesDownloadManager ??= GetComponentInChildren<AddressablesDownloadManager>() ?? gameObject.AddComponent<AddressablesDownloadManager>();
-            hospitalDirector ??= GetComponentInChildren<HospitalDirector>() ?? gameObject.AddComponent<HospitalDirector>();
             lordVitalsManager ??= GetComponentInChildren<LordVitalsManager>() ?? gameObject.AddComponent<LordVitalsManager>();
             mailInboxManager ??= GetComponentInChildren<MailInboxManager>() ?? gameObject.AddComponent<MailInboxManager>();
             bagInventoryManager ??= GetComponentInChildren<BagInventoryManager>() ?? gameObject.AddComponent<BagInventoryManager>();
@@ -209,7 +207,7 @@ namespace RiverLord.Core
             passManager.InitializeFromSave(saveManager.Data);
             weeklyEventScheduler.RefreshSchedule(saveManager.Data);
             featureUnlockManager.InitializeFromSave(saveManager.Data);
-            hospitalDirector.InitializeFromSave(saveManager.Data);
+            RiverLord.Economy.FishLoop.EnsureSave(saveManager.Data);
             storeManager.InitializeFromSave(saveManager.Data);
             questGuidanceManager.InitializeFromSave(saveManager.Data);
             lordVitalsManager.InitializeFromSave(saveManager.Data);

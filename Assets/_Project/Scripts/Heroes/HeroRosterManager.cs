@@ -253,7 +253,7 @@ namespace RiverLord.Heroes
         {
             var def = GetDefinition(heroId);
             var entry = GetEntry(heroId);
-            if (def == null || entry == null || !entry.Unlocked || entry.Wounded) return false;
+            if (def == null || entry == null || !entry.Unlocked) return false;
             if (entry.Level >= HeroDataSO.MaxLevel) return false;
             var save = SaveManager.Instance?.Data;
             long xp = GetLevelUpXpCost(entry.Level + 1);
@@ -279,7 +279,6 @@ namespace RiverLord.Heroes
             for (int i = 0; i < _save.Heroes.Count; i++)
             {
                 var e = _save.Heroes[i];
-                if (e.Wounded) return true;
                 if (CanLevelUp(e.Id) || CanStarUp(e.Id)) return true;
             }
             return false;
@@ -454,12 +453,6 @@ namespace RiverLord.Heroes
             GameEvents.RaiseHeroUpdated(heroId, entry.Level, entry.Stars);
             GameEvents.RaiseToast("Beceri güçlendi.");
             return true;
-        }
-
-        public void SetWounded(string heroId, bool wounded)
-        {
-            var entry = GetEntry(heroId);
-            if (entry != null) entry.Wounded = wounded;
         }
 
         private void RebuildMap()
