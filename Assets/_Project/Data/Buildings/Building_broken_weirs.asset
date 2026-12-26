@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
-  m_Name: Building_levee
+  m_Name: Building_broken_weirs
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
-  buildingId: levee
-  displayNameTr: "Ta\u015F Oca\u011F\u0131"
-  descriptionTr: "Bram'\u0131n oca\u011F\u0131 ta\u015F \xE7\u0131kar\u0131r; setler ve surlar bu ta\u015Fla y\xFCkselir."
+  buildingId: broken_weirs
+  displayNameTr: Broken Weirs
+  descriptionTr: "Broken Weirs repair on the expedition road. Not a village building."
   icon: {fileID: 0}
   producedResource: 2
   baseProductionPerMin: 14

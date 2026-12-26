@@ -66,7 +66,6 @@ namespace RiverLord.Core
         public int RelicEnhance;
         public int GlovesEnhance;
         public int BootsEnhance;
-        public bool Wounded;
         public int Skill0 = 1;
         public int Skill1;
         public int Skill2;
@@ -148,6 +147,11 @@ namespace RiverLord.Core
         public long Wood = 180;
         public long Stone = 120;
         public long Food = 200;
+        public long Fish = 50;
+        public bool FishInitialized;
+        public double FishFraction;
+        public int WorkerLevel = 1;
+        public int[] FurnitureLevels;
         public long Diamonds = 250;
         public long ForgeStones = 25;
         public long HeroShards = 25;
@@ -217,7 +221,7 @@ namespace RiverLord.Core
         public bool FourthBuilderUnlocked;
 
         // Retention, settings, world map
-        public string LordDisplayName = "Nehir Beyi";
+        public string LordDisplayName = "Lord";
         public long LastPauseUtcTicks;
         public bool CatchUpPending;
         public double CatchUpElapsedSeconds;
@@ -421,7 +425,10 @@ namespace RiverLord.Core
             Data.ClaimedLoginMilestones ??= new List<int>();
             Data.WorldMarches ??= new List<WorldMarchSaveEntry>();
             Data.ClearedWorldNodeIds ??= new List<string>();
-            if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Nehir Beyi";
+            RemoveRetiredHospitalData(Data);
+            RiverLord.Buildings.BuildingManager.MigrateLegacyBuildingIds(Data);
+            if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Lord";
+            if (Data.LordDisplayName == "Nehir Beyi") Data.LordDisplayName = "Lord";
             if (Data.DailyLoginStreak <= 0) Data.DailyLoginStreak = 1;
             if (Data.GraphicsQuality < 0 || Data.GraphicsQuality > 2) Data.GraphicsQuality = 1;
             if (Data.MaxEnergy <= 0) Data.MaxEnergy = 120;
@@ -442,9 +449,20 @@ namespace RiverLord.Core
                 Data.SfxEnabled = true;
                 Data.HapticsEnabled = true;
                 Data.GraphicsQuality = 1;
-                if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Nehir Beyi";
+                if (string.IsNullOrWhiteSpace(Data.LordDisplayName)) Data.LordDisplayName = "Lord";
                 if (Data.DailyLoginStreak <= 0) Data.DailyLoginStreak = 1;
                 Data.SchemaVersion = 4;
+            }
+        }
+
+        /// <summary>Drops save data of the removed patient-healing loop (hospital queue timers).</summary>
+        public static void RemoveRetiredHospitalData(RiverLordSaveData data)
+        {
+            if (data?.ActiveTimers == null) return;
+            for (int i = data.ActiveTimers.Count - 1; i >= 0; i--)
+            {
+                var t = data.ActiveTimers[i];
+                if (t == null || (int)t.QueueType == 4) data.ActiveTimers.RemoveAt(i);
             }
         }
 
@@ -465,7 +483,7 @@ namespace RiverLord.Core
                 ResourceChests = 2,
                 PowerEventEndUtcTicks = UtcClock.Now.AddDays(7).UtcTicks,
                 NewcomerPathDay = 1,
-                LordDisplayName = "Nehir Beyi",
+                LordDisplayName = "Lord",
                 MusicEnabled = true,
                 SfxEnabled = true,
                 HapticsEnabled = true,

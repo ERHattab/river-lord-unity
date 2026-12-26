@@ -10,21 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9bd1af3b129f64524ad5f485a2aac866, type: 3}
-  m_Name: Building_forge
+  m_Name: Building_clearwell
   m_EditorClassIdentifier: Assembly-CSharp::RiverLord.Buildings.BuildingDataSO
-  buildingId: forge
-  displayNameTr: "Demirci Oca\u011F\u0131"
-  descriptionTr: "K\u0131l\u0131\xE7, kalkan ve m\u0131zrak d\xF6ver; kahraman te\xE7hizat\u0131n\u0131n kalbidir."
+  buildingId: clearwell
+  displayNameTr: Clearwell
+  descriptionTr: "Clean water well. Supplies water for inn guests and rescued refugees."
   icon: {fileID: 0}
   producedResource: 0
-  baseProductionPerMin: 12
+  baseProductionPerMin: 16
   productionGrowthPerLevel: 1.12
-  baseGoldCost: 80
-  baseWoodCost: 40
-  baseStoneCost: 25
+  baseGoldCost: 35
+  baseWoodCost: 15
+  baseStoneCost: 0
   costGrowthFactor: 1.18
   maxWorkerSlots: 4
-  requiredTerritoryStage: 1
+  requiredTerritoryStage: 0
   tierPrefabs:
   - {fileID: 0}
   - {fileID: 0}

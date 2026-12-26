@@ -332,7 +332,7 @@ namespace RiverLord.LiveOps
 
         public bool RightRailVisible(string id)
         {
-            int hq = GameManager.Instance?.Buildings?.GetLevel("well") ?? 1;
+            int hq = GameManager.Instance?.Buildings?.GetLevel("riverhold_inn") ?? 1;
             return id switch
             {
                 "first" => !FirstPurchaseOwned || FirstPurchaseUnlockedDay < 3 || !IsFirstPurchaseDayClaimed(3),
@@ -350,7 +350,7 @@ namespace RiverLord.LiveOps
             {
                 int d = day;
                 _tasks.Add(Task($"login_{d}", d, "login", $"Gün {d} giriş yap", 10, () => (_save?.NewcomerLoginDays ?? 0) >= d));
-                _tasks.Add(Task($"hq_{d}", d, "build", $"Beylik Konağı Sv.{d + 1}", 20, () => (GameManager.Instance?.Buildings?.GetLevel("well") ?? 0) >= d + 1));
+                _tasks.Add(Task($"hq_{d}", d, "build", $"Beylik Konağı Sv.{d + 1}", 20, () => (GameManager.Instance?.Buildings?.GetLevel("riverhold_inn") ?? 0) >= d + 1));
                 _tasks.Add(Task($"adv_{d}", d, "adventure", d == 1 ? "Bir binayı yükselt" : $"Sefer {d} veya kahraman güçlendir", 15,
                     () => (GameManager.Instance?.Expeditions?.HighestClearedStage ?? 0) >= Math.Max(0, d - 1)
                           || (GameManager.Instance?.Heroes?.GetTotalSquadPower() ?? 0) >= 40 + d * 4));

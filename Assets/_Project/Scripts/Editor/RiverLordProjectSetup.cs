@@ -130,12 +130,12 @@ namespace RiverLord.EditorTools
         {
             var defs = new (string id, string name, string desc, ResourceType res, float prod, long g, long w, long s, int stage)[]
             {
-                ("well", "Beylik Konağı / Ocak", "Nehir Beyliği'nin kalbi. Seviye yükseldikçe vadi genişler ve ocak güçlenir.", ResourceType.Gold, 16f, 35, 15, 0, 0),
-                ("camp", "Nehir Balıkhanesi & İskele", "İskeleden erzak ve balık geliri sağlar; rıhtım hayatı köyü besler.", ResourceType.Food, 18f, 45, 25, 5, 0),
-                ("mill", "Kereste Atölyesi", "Su çarklı atölye kereste üretir ve köy yapılarını ayakta tutar.", ResourceType.Wood, 15f, 65, 35, 15, 1),
-                ("levee", "Taş Ocağı", "Bram'ın ocağı taş çıkarır; setler ve surlar bu taşla yükselir.", ResourceType.Stone, 14f, 90, 50, 30, 2),
-                ("watchtower", "Gözetleme Kulesi", "Sera'nın kulesi vadi ticaretini ve savunmasını büyütür.", ResourceType.Gold, 28f, 130, 70, 45, 3),
-                ("forge", "Demirci Ocağı", "Kılıç, kalkan ve mızrak döver; kahraman teçhizatının kalbidir.", ResourceType.Gold, 12f, 80, 40, 25, 1),
+                ("clearwell", "Clearwell", "Nehir Beyliği'nin kalbi. Seviye yükseldikçe vadi genişler ve ocak güçlenir.", ResourceType.Gold, 16f, 35, 15, 0, 0),
+                ("driftnet_fishery", "Driftnet Fishery", "İskeleden erzak ve balık geliri sağlar; rıhtım hayatı köyü besler.", ResourceType.Food, 18f, 45, 25, 5, 0),
+                ("millhouse", "Millhouse", "Su çarklı atölye kereste üretir ve köy yapılarını ayakta tutar.", ResourceType.Wood, 15f, 65, 35, 15, 1),
+                ("broken_weirs", "Broken Weirs", "Bram'ın ocağı taş çıkarır; setler ve surlar bu taşla yükselir.", ResourceType.Stone, 14f, 90, 50, 30, 2),
+                ("watchtower", "Watchtower", "Sera'nın kulesi vadi ticaretini ve savunmasını büyütür.", ResourceType.Gold, 28f, 130, 70, 45, 3),
+                ("ironforge", "Ironforge", "Kılıç, kalkan ve mızrak döver; kahraman teçhizatının kalbidir.", ResourceType.Gold, 12f, 80, 40, 25, 1),
             };
 
             var list = new List<BuildingDataSO>();
@@ -481,7 +481,6 @@ namespace RiverLord.EditorTools
             gmGo.AddComponent<RiverLord.Cutscenes.CinematicOverlayController>();
             gmGo.AddComponent<RiverLord.Monetization.StoreManager>();
             gmGo.AddComponent<RiverLord.Core.AddressablesFlow.AddressablesDownloadManager>();
-            gmGo.AddComponent<RiverLord.Combat.HospitalDirector>();
             gmGo.AddComponent<RiverLord.Village.LordVitalsManager>();
             gmGo.AddComponent<RiverLord.Village.MailInboxManager>();
             gmGo.AddComponent<RiverLord.Village.BagInventoryManager>();

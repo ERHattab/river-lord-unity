@@ -210,7 +210,7 @@ namespace RiverLord.Cutscenes
                 CombatVfx.CreateLooping(_raiders[i].transform, "RaidFire", new Vector3(0f, 0.2f, 0.6f), new Color(1f, 0.4f, 0.08f, 0.9f), 0.22f, 12f, 0.7f, new Vector3(0f, 1.1f, 0f));
             }
 
-            _lord = ProceduralCharacterFactory.Spawn(_world, "lord", new Vector3(-1f, 0f, -16f), mounted: true);
+            _lord = ProceduralCharacterFactory.Spawn(_world, "lord", new Vector3(-1f, 0f, -16f), mounted: false);
         }
 
         private void CleanupRaid()

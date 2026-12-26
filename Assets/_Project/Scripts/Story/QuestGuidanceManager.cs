@@ -268,9 +268,9 @@ namespace RiverLord.Story
         {
             return new[]
             {
-                Q("q_hq2", StoryEra.OpeningRaid, "Beylik Konağı'nı yükselt", "İlk taş senin elinde.", "well", QuestGoalKind.UpgradeBuilding, "well", 2),
+                Q("q_hq2", StoryEra.OpeningRaid, "Beylik Konağı'nı yükselt", "İlk taş senin elinde.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 2),
                 Q("q_pier", StoryEra.ValleyConsolidation, "İskeleyi ve balıkhaneyi onar", "Kıyı yeniden nefes alsın.", "camp", QuestGoalKind.UpgradeBuilding, "camp", 1, StorySagaCatalog.PierRestored.sequenceId),
-                Q("q_hq3", StoryEra.ValleyConsolidation, "Beylik Konağı Sv.3", "Kışla sancağı görünsün.", "well", QuestGoalKind.UpgradeBuilding, "well", 3),
+                Q("q_hq3", StoryEra.ValleyConsolidation, "Beylik Konağı Sv.3", "Kışla sancağı görünsün.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 3),
                 Q("q_mill", StoryEra.ValleyConsolidation, "Kereste atölyesini ayağa kaldır", "Köprü kerestesi buradan çıkar.", "mill", QuestGoalKind.UpgradeBuilding, "mill", 1),
                 Q("q_forge", StoryEra.ValleyConsolidation, "Demirci ocağını yak", "Kılıç yoksa merhamet de olmaz.", "forge", QuestGoalKind.UpgradeBuilding, "forge", 1, StorySagaCatalog.BridgeAndForge.sequenceId),
                 Q("q_exp1", StoryEra.ValleyConsolidation, "İlk vadi seferini kazan", "Kurt izleri güneyde.", "watchtower", QuestGoalKind.ClearExpedition, "1", 1),
@@ -281,19 +281,19 @@ namespace RiverLord.Story
                 Q("q_exp3", StoryEra.ValleyConsolidation, "Nehir haydutlarını dağıt", "Sis içindeki kayıkları kır.", "watchtower", QuestGoalKind.ClearExpedition, "3", 3, StorySagaCatalog.RiverBandits.sequenceId),
                 Q("q_alp", StoryEra.ValleyConsolidation, "Lord'u saflara kat", "Komutan atını bekliyor.", "watchtower", QuestGoalKind.UnlockHero, "alparslan", 1),
                 Q("q_elara", StoryEra.ValleyConsolidation, "Elara'yı saflara kat", "Pınar kâhini suyu okur.", "well", QuestGoalKind.UnlockHero, "elara", 1),
-                Q("q_hq4", StoryEra.ValleyConsolidation, "Beylik Konağı Sv.4", "Araştırma masası açılsın.", "well", QuestGoalKind.UpgradeBuilding, "well", 4),
+                Q("q_hq4", StoryEra.ValleyConsolidation, "Beylik Konağı Sv.4", "Araştırma masası açılsın.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 4),
                 Q("q_research", StoryEra.ValleyConsolidation, "İlk araştırmayı başlat", "Su çarkı dişlileri.", "well", QuestGoalKind.StartResearch, "eco_waterwheel", 1),
                 Q("q_terr2", StoryEra.ValleyConsolidation, "Doğu taş bendini aç", "Pus çekilsin.", "levee", QuestGoalKind.ExpandTerritory, "2", 2),
-                Q("q_hq8", StoryEra.RivalWarlords, "Beylik Konağı Sv.8", "Boss akını kapısı.", "well", QuestGoalKind.UpgradeBuilding, "well", 8),
+                Q("q_hq8", StoryEra.RivalWarlords, "Beylik Konağı Sv.8", "Boss akını kapısı.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 8),
                 Q("q_exp10", StoryEra.RivalWarlords, "Baraj bekçisine meydan oku", "Kaynak yukarıda kesildi.", "watchtower", QuestGoalKind.ClearExpedition, "10", 10, StorySagaCatalog.DamSiege.sequenceId),
                 Q("q_terr4", StoryEra.RivalWarlords, "Yukarı baraj kapısını aç", "Yeni vadi sisin ardında.", "watchtower", QuestGoalKind.ExpandTerritory, "4", 4),
                 Q("q_exp20", StoryEra.RivalWarlords, "Demir savaş beylerini kır", "Doğu geçidi düşmeli.", "watchtower", QuestGoalKind.ClearExpedition, "20", 20, StorySagaCatalog.IronWarlords.sequenceId),
-                Q("q_hq14", StoryEra.ImperialAscent, "Beylik Konağı Sv.14", "Ferman salonu açılsın.", "well", QuestGoalKind.UpgradeBuilding, "well", 14),
+                Q("q_hq14", StoryEra.ImperialAscent, "Beylik Konağı Sv.14", "Ferman salonu açılsın.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 14),
                 Q("q_exp40", StoryEra.ImperialAscent, "Wyvern Hükümdarı'na yürü", "Gök yarıldı.", "watchtower", QuestGoalKind.ClearExpedition, "40", 40, StorySagaCatalog.WyvernSovereign.sequenceId),
                 Q("q_relic", StoryEra.ImperialAscent, "Lord'un yadigârını döv", "Yadigâr ocağı seni bekler.", "forge", QuestGoalKind.ForgeGear, "alparslan", 1),
-                Q("q_hq20", StoryEra.ImperialAscent, "Beylik Konağı Sv.20", "İmparatorluk silueti.", "well", QuestGoalKind.UpgradeBuilding, "well", 20),
+                Q("q_hq20", StoryEra.ImperialAscent, "Beylik Konağı Sv.20", "İmparatorluk silueti.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 20),
                 Q("q_decree", StoryEra.ImperialAscent, "Günün dünya fermanını oku", "Hüküm her sabah yenilenir.", "well", QuestGoalKind.ClaimDecree, "decree", 1, StorySagaCatalog.ImperialDecree.sequenceId),
-                Q("q_hq30", StoryEra.EndlessRule, "Beylik Konağı Sv.30", "Bir yıllık taş tamamlanır.", "well", QuestGoalKind.UpgradeBuilding, "well", 30),
+                Q("q_hq30", StoryEra.EndlessRule, "Beylik Konağı Sv.30", "Bir yıllık taş tamamlanır.", "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", 30),
             };
         }
 
@@ -301,7 +301,7 @@ namespace RiverLord.Story
         {
             var gm = GameManager.Instance;
             int day = gm != null ? gm.LordshipDay : 1;
-            int hq = gm?.Buildings != null ? gm.Buildings.GetLevel("well") : 1;
+            int hq = gm?.Buildings != null ? gm.Buildings.GetLevel("riverhold_inn") : 1;
             int exp = gm?.Expeditions != null ? gm.Expeditions.HighestClearedStage : 0;
             int terr = gm?.Territory != null ? gm.Territory.CurrentStage : 0;
 
@@ -316,7 +316,7 @@ namespace RiverLord.Story
                 int next = hq + 1;
                 return Q("q_endless_hq_" + next, StoryEra.EndlessRule,
                     $"Beylik Konağı Sv.{next}", "İmparatorluk taşı yükselmeye devam eder.",
-                    "well", QuestGoalKind.UpgradeBuilding, "well", next);
+                    "riverhold_inn", QuestGoalKind.UpgradeBuilding, "riverhold_inn", next);
             }
 
             if (terr < 8)

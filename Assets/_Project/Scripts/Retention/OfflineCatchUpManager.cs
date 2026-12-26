@@ -89,6 +89,8 @@ namespace RiverLord.Retention
             double elapsed = fromDebug ? Math.Max(PromptAfterSeconds, 600.0) : UtcClock.SecondsSince(stamp);
             var priorNotes = Pending?.CompletedNotes != null ? new List<string>(Pending.CompletedNotes) : new List<string>();
             var report = BuildReport(elapsed);
+            // Fish loop keeps producing while away (balance sim: offline hours count, half rate after 8 h).
+            RiverLord.Economy.FishLoop.Produce(_save, RiverLord.Economy.FishLoop.OfflineEffectiveSeconds(elapsed));
             CollectCompletedNotes(report);
             for (int i = 0; i < priorNotes.Count; i++)
             {
@@ -188,6 +190,7 @@ namespace RiverLord.Retention
                 double minutes = used / 60.0;
                 float rate = def.GetProductionPerMin(entry.Level, entry.AssignedWorkers) * mult;
                 long gained = (long)Math.Floor(rate * minutes);
+                if (def.producedResource == ResourceType.Fish) continue; // fish loop handled below
                 switch (def.producedResource)
                 {
                     case ResourceType.Gold: report.Gold += gained; break;
@@ -230,10 +233,6 @@ namespace RiverLord.Retention
                 else if (snap.QueueType == TimerQueueType.Research)
                 {
                     report.CompletedNotes.Add("Araştırma tamamlandı");
-                }
-                else if (snap.QueueType == TimerQueueType.Hospital)
-                {
-                    report.CompletedNotes.Add("Şifa ocağı bir kahramanı ayağa kaldırdı");
                 }
                 else if (snap.QueueType == TimerQueueType.Expedition)
                 {

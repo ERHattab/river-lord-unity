@@ -58,14 +58,6 @@ namespace RiverLord.Progression
             return Scale(BuildingUpgradeSecondsUnscaled(Mathf.Max(1, heroLevel)) * 0.65, speedMultiplier);
         }
 
-        public double HospitalSeconds(int woundSeverity, float speedMultiplier = 1f)
-        {
-            double seconds = woundSeverity <= 1 ? 8.0 : woundSeverity <= 3 ? 25.0 : 90.0 + woundSeverity * 40.0;
-            if (woundSeverity >= 8) seconds = 3600.0 + (woundSeverity - 8) * 1800.0;
-            if (woundSeverity >= 16) seconds = 86400.0;
-            return Scale(seconds, speedMultiplier);
-        }
-
         public double ExpeditionSeconds(int stageNumber, float speedMultiplier = 1f)
         {
             double seconds = stageNumber <= 3 ? 6.0 : stageNumber <= 10 ? 18.0 : 45.0 + stageNumber * 8.0;

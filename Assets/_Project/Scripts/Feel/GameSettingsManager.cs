@@ -30,7 +30,7 @@ namespace RiverLord.Feel
         {
             get
             {
-                if (_save == null || string.IsNullOrWhiteSpace(_save.LordDisplayName)) return "Nehir Beyi";
+                if (_save == null || string.IsNullOrWhiteSpace(_save.LordDisplayName)) return "Lord";
                 return _save.LordDisplayName;
             }
         }

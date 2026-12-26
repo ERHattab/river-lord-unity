@@ -66,7 +66,6 @@ namespace RiverLord.World
             if (GameManager.Instance != null && SaveManager.Instance?.Data != null)
             {
                 GameManager.Instance.Features?.InitializeFromSave(SaveManager.Instance.Data);
-                GameManager.Instance.Hospital?.InitializeFromSave(SaveManager.Instance.Data);
                 GameManager.Instance.Store?.InitializeFromSave(SaveManager.Instance.Data);
                 GameManager.Instance.Quests?.InitializeFromSave(SaveManager.Instance.Data);
                 GameManager.Instance.Vitals?.InitializeFromSave(SaveManager.Instance.Data);

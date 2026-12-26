@@ -117,7 +117,7 @@ namespace RiverLord.Village
             return new AchievementDef { Id = id, TitleTr = title, DetailTr = detail, GemReward = gems, ShardReward = shards, IsComplete = complete };
         }
 
-        private static int Hq() => GameManager.Instance?.Buildings?.GetLevel("well") ?? 0;
+        private static int Hq() => GameManager.Instance?.Buildings?.GetLevel("riverhold_inn") ?? 0;
         private static int Lvl(string id) => GameManager.Instance?.Buildings?.GetLevel(id) ?? 0;
 
         private static int UnlockedHeroes()

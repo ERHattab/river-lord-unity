@@ -12,7 +12,8 @@ namespace RiverLord.Economy
         Food,
         Diamonds,
         ForgeStones,
-        HeroShards
+        HeroShards,
+        Fish
     }
 
     [Serializable]
@@ -25,9 +26,10 @@ namespace RiverLord.Economy
         public long Diamonds;
         public long ForgeStones;
         public long HeroShards;
+        public long Fish;
 
         public ResourceBundle(long gold = 0, long wood = 0, long stone = 0, long food = 0,
-            long diamonds = 0, long forgeStones = 0, long heroShards = 0)
+            long diamonds = 0, long forgeStones = 0, long heroShards = 0, long fish = 0)
         {
             Gold = gold;
             Wood = wood;
@@ -36,6 +38,7 @@ namespace RiverLord.Economy
             Diamonds = diamonds;
             ForgeStones = forgeStones;
             HeroShards = heroShards;
+            Fish = fish;
         }
     }
 
@@ -108,6 +111,7 @@ namespace RiverLord.Economy
                 ResourceType.Diamonds => _save.Diamonds,
                 ResourceType.ForgeStones => _save.ForgeStones,
                 ResourceType.HeroShards => _save.HeroShards,
+                ResourceType.Fish => _save.Fish,
                 _ => 0
             };
         }
@@ -117,6 +121,12 @@ namespace RiverLord.Economy
             if (_save == null || amount == 0) return;
             long oldVal = Get(type);
             long newVal = Math.Max(0, oldVal + amount);
+            if (type == ResourceType.Fish && amount > 0)
+            {
+                long cap = RiverLord.Economy.FishLoop.StorageCap(RiverLord.Economy.FishLoop.InnLevel(_save), RiverLord.Economy.FishLoop.StorehouseLevel(_save));
+                if (oldVal >= cap) return;
+                newVal = Math.Min(newVal, cap);
+            }
             SetInternal(type, newVal);
             GameEvents.RaiseResourceChanged(type, oldVal, newVal);
         }
@@ -130,6 +140,7 @@ namespace RiverLord.Economy
             if (bundle.Diamonds != 0) Add(ResourceType.Diamonds, bundle.Diamonds);
             if (bundle.ForgeStones != 0) Add(ResourceType.ForgeStones, bundle.ForgeStones);
             if (bundle.HeroShards != 0) Add(ResourceType.HeroShards, bundle.HeroShards);
+            if (bundle.Fish != 0) Add(ResourceType.Fish, bundle.Fish);
         }
 
         public bool CanAfford(ResourceBundle cost)
@@ -140,7 +151,8 @@ namespace RiverLord.Economy
                 && Get(ResourceType.Food) >= cost.Food
                 && Get(ResourceType.Diamonds) >= cost.Diamonds
                 && Get(ResourceType.ForgeStones) >= cost.ForgeStones
-                && Get(ResourceType.HeroShards) >= cost.HeroShards;
+                && Get(ResourceType.HeroShards) >= cost.HeroShards
+                && Get(ResourceType.Fish) >= cost.Fish;
         }
 
         public bool TrySpend(ResourceBundle cost)
@@ -153,6 +165,7 @@ namespace RiverLord.Economy
             if (cost.Diamonds > 0) Add(ResourceType.Diamonds, -cost.Diamonds);
             if (cost.ForgeStones > 0) Add(ResourceType.ForgeStones, -cost.ForgeStones);
             if (cost.HeroShards > 0) Add(ResourceType.HeroShards, -cost.HeroShards);
+            if (cost.Fish > 0) Add(ResourceType.Fish, -cost.Fish);
             return true;
         }
 
@@ -183,6 +196,7 @@ namespace RiverLord.Economy
                 case ResourceType.Diamonds: _save.Diamonds = value; break;
                 case ResourceType.ForgeStones: _save.ForgeStones = value; break;
                 case ResourceType.HeroShards: _save.HeroShards = value; break;
+                case ResourceType.Fish: _save.Fish = value; break;
             }
         }
     }

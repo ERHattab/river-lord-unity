@@ -76,7 +76,7 @@ namespace RiverLord.Village
                 TitleTr = victory ? $"Sefer {stage} zafer raporu" : $"Sefer {stage} geri çekilme",
                 BodyTr = victory
                     ? "Birliklerin vadiyi tuttu. Ganimet sandığı postaya düştü."
-                    : "Yaralılar şifa ocağına alındı. Toparlanıp yeniden dene.",
+                    : "Birlik geri çekildi. Gücünü toplayıp yeniden dene.",
                 Kind = "battle",
                 Gold = victory ? 120 + stage * 8 : 30,
                 Wood = victory ? 40 : 10,
